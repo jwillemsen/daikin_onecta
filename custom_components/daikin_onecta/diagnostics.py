@@ -46,6 +46,7 @@ TO_REDACT = {
 }
 
 REDACTED_SENSOR_TRANSLATION_KEYS = {
+    "ipaddress",
     "sgtin",
     "ssid",
     "wificonnectionssid",
@@ -58,15 +59,16 @@ def _entity_diagnostics(
     """Return registry and state details for all entities of an entry."""
     entity_registry = er.async_get(hass)
     entities: dict[str, dict[str, Any]] = {}
-    for entity_entry in er.async_entries_for_config_entry(
-        entity_registry, entry.entry_id
+    for index, entity_entry in enumerate(
+        sorted(
+            er.async_entries_for_config_entry(entity_registry, entry.entry_id),
+            key=lambda entity_entry: entity_entry.entity_id,
+        )
     ):
         state = hass.states.get(entity_entry.entity_id)
         entity_info: dict[str, Any] = {
-            "entity_id": entity_entry.entity_id,
             "unique_id": entity_entry.unique_id,
             "platform": entity_entry.platform,
-            "original_name": entity_entry.original_name,
             "disabled": entity_entry.disabled,
             "translation_key": entity_entry.translation_key,
         }
@@ -76,10 +78,10 @@ def _entity_diagnostics(
                 if entity_entry.translation_key in REDACTED_SENSOR_TRANSLATION_KEYS
                 else state.state
             )
-            entity_info["attributes"] = async_redact_data(
-                dict(state.attributes), TO_REDACT
-            )
-        entities[entity_entry.entity_id] = entity_info
+            attributes = dict(state.attributes)
+            attributes.pop("friendly_name", None)
+            entity_info["attributes"] = async_redact_data(attributes, TO_REDACT)
+        entities[f"entity_{index}"] = entity_info
     return entities
 
 

@@ -1,5 +1,8 @@
 """Test migrations from earlier Daikin Onecta custom releases."""
 
+from copy import deepcopy
+from unittest.mock import MagicMock, patch
+
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
@@ -11,7 +14,7 @@ from custom_components.daikin_onecta.device import DaikinOnectaDevice
 from custom_components.daikin_onecta.migration import migrate_legacy_registry_entries
 from custom_components.daikin_onecta.utils import management_point_unique_id
 
-from .conftest import FAKE_ACCESS_TOKEN
+from .conftest import FAKE_ACCESS_TOKEN, MockOnectaClient
 from .platform_helpers import _async_setup_fixture, _load_gateway_devices
 
 
@@ -222,4 +225,147 @@ async def test_upgrade_preserves_supported_firmware_update_entity(
     assert (
         entity_registry.async_get_entity_id(Platform.UPDATE, DOMAIN, unique_id)
         == retained.entity_id
+    )
+
+
+async def test_migrate_all_legacy_entity_unique_id_forms(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Preserve every unique-ID migration supported by the v5 integration."""
+    gateway = _load_gateway_devices("dry")[0]
+    first_zone = gateway.management_points_by_type("climateControl")[0]
+    second_zone = deepcopy(first_zone)
+    second_zone.embedded_id = "second-zone"
+    gateway.management_points.append(second_zone)
+    gateway_point = gateway.gateway_management_point
+    assert gateway_point is not None
+    legacy_to_expected = {
+        (
+            Platform.SENSOR,
+            f"{gateway.id}_climateControl_None_errorCode",
+        ): management_point_unique_id(gateway.id, first_zone.embedded_id, "errorCode"),
+        (
+            Platform.SENSOR,
+            f"{gateway.id}_climateControl_sensoryData_roomTemperature",
+        ): management_point_unique_id(
+            gateway.id, first_zone.embedded_id, "sensory_data", "roomTemperature"
+        ),
+        (
+            Platform.BINARY_SENSOR,
+            f"{gateway.id}_{first_zone.embedded_id}_None_isInErrorState",
+        ): management_point_unique_id(
+            gateway.id, first_zone.embedded_id, "isInErrorState"
+        ),
+        (
+            Platform.CLIMATE,
+            f"{gateway.id}_roomTemperature",
+        ): management_point_unique_id(
+            gateway.id, second_zone.embedded_id, "roomTemperature"
+        ),
+        (
+            Platform.UPDATE,
+            f"{gateway.id}_{gateway_point.embedded_id}_firmware_update",
+        ): management_point_unique_id(
+            gateway.id, gateway_point.embedded_id, "firmware"
+        ),
+        (
+            Platform.SENSOR,
+            f"{gateway.id}_climateControl_electrical_heating_d",
+        ): management_point_unique_id(
+            gateway.id,
+            first_zone.embedded_id,
+            "electrical",
+            "heating",
+            "daily",
+            "consumption",
+        ),
+        (
+            Platform.SENSOR,
+            f"{gateway.id}_{second_zone.embedded_id}_thermal_cooling_m_output",
+        ): management_point_unique_id(
+            gateway.id,
+            second_zone.embedded_id,
+            "thermal",
+            "cooling",
+            "yearly",
+            "output",
+        ),
+    }
+    entries = {
+        old_unique_id: entity_registry.async_get_or_create(
+            platform,
+            DOMAIN,
+            old_unique_id,
+            config_entry=config_entry,
+        )
+        for (platform, old_unique_id), _new_unique_id in legacy_to_expected.items()
+    }
+    absent_zone_unique_id = management_point_unique_id(
+        gateway.id, "temporarily-missing-zone", "roomTemperature"
+    )
+    absent_zone = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        absent_zone_unique_id,
+        config_entry=config_entry,
+    )
+
+    migrate_legacy_registry_entries(
+        hass,
+        config_entry,
+        {gateway.id: DaikinOnectaDevice(gateway)},
+    )
+
+    for (_platform, old_unique_id), expected_unique_id in legacy_to_expected.items():
+        migrated = entity_registry.async_get(entries[old_unique_id].entity_id)
+        assert migrated is not None
+        assert migrated.unique_id == expected_unique_id
+    assert entity_registry.async_get(absent_zone.entity_id).unique_id == (
+        absent_zone_unique_id
+    )
+
+
+async def test_gateway_returning_after_setup_is_migrated_before_discovery(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Migrate a gateway first seen after the entry has already loaded."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("climateControl")[0]
+    legacy_device = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, f"{gateway.id}{point.embedded_id}")},
+    )
+    legacy_entity = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        f"{gateway.id}_roomTemperature",
+        config_entry=config_entry,
+    )
+    mock_onecta_client.get_gateway_devices.return_value = []
+    with patch(
+        "homeassistant.helpers.config_entry_oauth2_flow."
+        "async_get_config_entry_implementation",
+        return_value=MagicMock(),
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+
+    migrated_device = device_registry.async_get(legacy_device.id)
+    assert migrated_device is not None
+    assert migrated_device.identifiers == {
+        (DOMAIN, management_point_unique_id(gateway.id, point.embedded_id))
+    }
+    migrated_entity = entity_registry.async_get(legacy_entity.entity_id)
+    assert migrated_entity is not None
+    assert migrated_entity.unique_id == management_point_unique_id(
+        gateway.id, point.embedded_id, "roomTemperature"
     )

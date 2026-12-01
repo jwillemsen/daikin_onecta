@@ -499,7 +499,11 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
         if fan_speed.current_mode.settable:
             return True
         fixed = (fan_speed.modes or {}).get(FANMODE_FIXED)
-        return fixed is not None and fixed.settable
+        return (
+            fixed is not None
+            and fixed.settable
+            and fan_speed.current_mode.value == FANMODE_FIXED
+        )
 
     def _get_current_temperature(
         self, climate_control: ClimateControl | None
@@ -787,13 +791,23 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
             return {}
 
         aliases: dict[str, str] = {}
-        if "quiet" in (fan_speed.current_mode.values or []):
+        if fan_speed.current_mode.settable and "quiet" in (
+            fan_speed.current_mode.values or []
+        ):
             aliases[FAN_LOW] = "quiet"
 
         fixed = (
             fan_speed.modes.get(FANMODE_FIXED) if fan_speed.modes is not None else None
         )
-        if fixed is None or (positions := fixed_positions(fixed)) is None:
+        if (
+            fixed is None
+            or not fixed.settable
+            or not (
+                fan_speed.current_mode.settable
+                or fan_speed.current_mode.value == FANMODE_FIXED
+            )
+            or (positions := fixed_positions(fixed)) is None
+        ):
             return aliases
         available_positions = {str(position) for position in positions}
         aliases.update(

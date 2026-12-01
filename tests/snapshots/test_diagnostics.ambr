@@ -538,143 +538,27 @@
       }),
     ]),
     'entities': dict({
-      'binary_sensor.altherma_is_firmware_update_supported': dict({
+      'entity_0': dict({
         'attributes': dict({
-          'friendly_name': 'Altherma Is firmware update supported',
         }),
         'disabled': False,
-        'entity_id': 'binary_sensor.altherma_is_firmware_update_supported',
-        'original_name': 'Is firmware update supported',
         'platform': 'daikin_onecta',
         'state': 'off',
         'translation_key': 'isfirmwareupdatesupported',
         'unique_id': '**REDACTED**',
       }),
-      'binary_sensor.altherma_is_holiday_mode_active': dict({
+      'entity_1': dict({
         'attributes': dict({
-          'friendly_name': 'Altherma Is holiday mode active',
         }),
         'disabled': False,
-        'entity_id': 'binary_sensor.altherma_is_holiday_mode_active',
-        'original_name': 'Is holiday mode active',
         'platform': 'daikin_onecta',
         'state': 'off',
         'translation_key': 'isholidaymodeactive',
         'unique_id': '**REDACTED**',
       }),
-      'binary_sensor.altherma_is_in_emergency_state': dict({
-        'attributes': dict({
-          'device_class': 'problem',
-          'friendly_name': 'Altherma Is in emergency state',
-        }),
-        'disabled': False,
-        'entity_id': 'binary_sensor.altherma_is_in_emergency_state',
-        'original_name': 'Is in emergency state',
-        'platform': 'daikin_onecta',
-        'state': 'off',
-        'translation_key': 'isinemergencystate',
-        'unique_id': '**REDACTED**',
-      }),
-      'binary_sensor.altherma_is_in_error_state': dict({
-        'attributes': dict({
-          'device_class': 'problem',
-          'friendly_name': 'Altherma Is in error state',
-        }),
-        'disabled': False,
-        'entity_id': 'binary_sensor.altherma_is_in_error_state',
-        'original_name': 'Is in error state',
-        'platform': 'daikin_onecta',
-        'state': 'off',
-        'translation_key': 'isinerrorstate',
-        'unique_id': '**REDACTED**',
-      }),
-      'binary_sensor.altherma_is_in_installer_state': dict({
-        'attributes': dict({
-          'friendly_name': 'Altherma Is in installer state',
-        }),
-        'disabled': False,
-        'entity_id': 'binary_sensor.altherma_is_in_installer_state',
-        'original_name': 'Is in installer state',
-        'platform': 'daikin_onecta',
-        'state': 'off',
-        'translation_key': 'isininstallerstate',
-        'unique_id': '**REDACTED**',
-      }),
-      'binary_sensor.domestic_hot_water_tank_is_holiday_mode_active': dict({
-        'attributes': dict({
-          'friendly_name': 'Domestic hot water tank Is holiday mode active',
-        }),
-        'disabled': False,
-        'entity_id': 'binary_sensor.domestic_hot_water_tank_is_holiday_mode_active',
-        'original_name': 'Is holiday mode active',
-        'platform': 'daikin_onecta',
-        'state': 'off',
-        'translation_key': 'isholidaymodeactive',
-        'unique_id': '**REDACTED**',
-      }),
-      'binary_sensor.domestic_hot_water_tank_is_in_error_state': dict({
-        'attributes': dict({
-          'device_class': 'problem',
-          'friendly_name': 'Domestic hot water tank Is in error state',
-        }),
-        'disabled': False,
-        'entity_id': 'binary_sensor.domestic_hot_water_tank_is_in_error_state',
-        'original_name': 'Is in error state',
-        'platform': 'daikin_onecta',
-        'state': 'off',
-        'translation_key': 'isinerrorstate',
-        'unique_id': '**REDACTED**',
-      }),
-      'binary_sensor.domestic_hot_water_tank_is_in_installer_state': dict({
-        'attributes': dict({
-          'friendly_name': 'Domestic hot water tank Is in installer state',
-        }),
-        'disabled': False,
-        'entity_id': 'binary_sensor.domestic_hot_water_tank_is_in_installer_state',
-        'original_name': 'Is in installer state',
-        'platform': 'daikin_onecta',
-        'state': 'off',
-        'translation_key': 'isininstallerstate',
-        'unique_id': '**REDACTED**',
-      }),
-      'button.daikin_onecta_account_refresh': dict({
-        'attributes': dict({
-          'friendly_name': 'Daikin Onecta account Refresh',
-        }),
-        'disabled': False,
-        'entity_id': 'button.daikin_onecta_account_refresh',
-        'original_name': 'Refresh',
-        'platform': 'daikin_onecta',
-        'state': 'unknown',
-        'translation_key': 'refresh',
-        'unique_id': '**REDACTED**',
-      }),
-      'climate.altherma_leaving_water_temperature': dict({
-        'attributes': dict({
-          'current_temperature': 26,
-          'friendly_name': 'Altherma Leaving water temperature',
-          'hvac_modes': list([
-            'heat',
-            'cool',
-            'heat_cool',
-          ]),
-          'max_temp': 35,
-          'min_temp': 7,
-          'supported_features': 0,
-          'temperature_unit': '°C',
-        }),
-        'disabled': False,
-        'entity_id': 'climate.altherma_leaving_water_temperature',
-        'original_name': 'Leaving water temperature',
-        'platform': 'daikin_onecta',
-        'state': 'heat_cool',
-        'translation_key': 'leaving_water_temperature',
-        'unique_id': '**REDACTED**',
-      }),
-      'climate.altherma_room_temperature': dict({
+      'entity_10': dict({
         'attributes': dict({
           'current_temperature': 21.2,
-          'friendly_name': 'Altherma Room temperature',
           'hvac_modes': list([
             'heat',
             'cool',
@@ -688,17 +572,14 @@
           'temperature_unit': '°C',
         }),
         'disabled': False,
-        'entity_id': 'climate.altherma_room_temperature',
-        'original_name': 'Room temperature',
         'platform': 'daikin_onecta',
         'state': 'heat_cool',
         'translation_key': 'room_temperature',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_control_mode': dict({
+      'entity_11': dict({
         'attributes': dict({
           'device_class': 'enum',
-          'friendly_name': 'Altherma Control mode',
           'options': list([
             'leaving_water_temperature',
             'external_room_temperature',
@@ -706,160 +587,138 @@
           ]),
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_control_mode',
-        'original_name': 'Control mode',
         'platform': 'daikin_onecta',
         'state': 'room_temperature',
         'translation_key': 'controlmode',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_cooling_daily_electrical_consumption': dict({
+      'entity_12': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Altherma Cooling daily electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_cooling_daily_electrical_consumption',
-        'original_name': 'Cooling daily electrical consumption',
         'platform': 'daikin_onecta',
         'state': '0',
         'translation_key': 'coolingdailyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_cooling_monthly_electrical_consumption': dict({
+      'entity_13': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Altherma Cooling monthly electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_cooling_monthly_electrical_consumption',
-        'original_name': 'Cooling monthly electrical consumption',
         'platform': 'daikin_onecta',
         'state': '0',
         'translation_key': 'coolingmonthlyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_cooling_weekly_electrical_consumption': dict({
+      'entity_14': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Altherma Cooling weekly electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_cooling_weekly_electrical_consumption',
-        'original_name': 'Cooling weekly electrical consumption',
         'platform': 'daikin_onecta',
         'state': '0',
         'translation_key': 'coolingweeklyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_cooling_yearly_electrical_consumption': dict({
+      'entity_15': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Altherma Cooling yearly electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_cooling_yearly_electrical_consumption',
-        'original_name': 'Cooling yearly electrical consumption',
         'platform': 'daikin_onecta',
         'state': '447',
         'translation_key': 'coolingyearlyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_heating_daily_electrical_consumption': dict({
+      'entity_16': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Altherma Heating daily electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_heating_daily_electrical_consumption',
-        'original_name': 'Heating daily electrical consumption',
         'platform': 'daikin_onecta',
         'state': '0',
         'translation_key': 'heatingdailyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_heating_monthly_electrical_consumption': dict({
+      'entity_17': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Altherma Heating monthly electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_heating_monthly_electrical_consumption',
-        'original_name': 'Heating monthly electrical consumption',
         'platform': 'daikin_onecta',
         'state': '0',
         'translation_key': 'heatingmonthlyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_heating_weekly_electrical_consumption': dict({
+      'entity_18': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Altherma Heating weekly electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_heating_weekly_electrical_consumption',
-        'original_name': 'Heating weekly electrical consumption',
         'platform': 'daikin_onecta',
         'state': '0',
         'translation_key': 'heatingweeklyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_heating_yearly_electrical_consumption': dict({
+      'entity_19': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Altherma Heating yearly electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_heating_yearly_electrical_consumption',
-        'original_name': 'Heating yearly electrical consumption',
         'platform': 'daikin_onecta',
         'state': '1243',
         'translation_key': 'heatingyearlyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_ip_address': dict({
+      'entity_2': dict({
+        'attributes': dict({
+          'device_class': 'problem',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'off',
+        'translation_key': 'isinemergencystate',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_20': dict({
         'disabled': True,
-        'entity_id': 'sensor.altherma_ip_address',
-        'original_name': 'IP address',
         'platform': 'daikin_onecta',
         'translation_key': 'ipaddress',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_leaving_water_temperature': dict({
+      'entity_21': dict({
         'attributes': dict({
           'device_class': 'temperature',
-          'friendly_name': 'Altherma Leaving water temperature',
           'state_class': 'measurement',
           'unit_of_measurement': '°C',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_leaving_water_temperature',
-        'original_name': 'Leaving water temperature',
         'platform': 'daikin_onecta',
         'state': '26',
         'translation_key': 'leavingwatertemperature',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_operation_mode': dict({
+      'entity_22': dict({
         'attributes': dict({
           'device_class': 'enum',
-          'friendly_name': 'Altherma Operation mode',
           'options': list([
             'fan_only',
             'heating',
@@ -873,47 +732,38 @@
           ]),
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_operation_mode',
-        'original_name': 'Operation mode',
         'platform': 'daikin_onecta',
         'state': 'auto',
         'translation_key': 'operationmode',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_outdoor_temperature': dict({
+      'entity_23': dict({
         'attributes': dict({
           'device_class': 'temperature',
-          'friendly_name': 'Altherma Outdoor temperature',
           'state_class': 'measurement',
           'unit_of_measurement': '°C',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_outdoor_temperature',
-        'original_name': 'Outdoor temperature',
         'platform': 'daikin_onecta',
         'state': '9',
         'translation_key': 'outdoortemperature',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_room_temperature': dict({
+      'entity_24': dict({
         'attributes': dict({
           'device_class': 'temperature',
-          'friendly_name': 'Altherma Room temperature',
           'state_class': 'measurement',
           'unit_of_measurement': '°C',
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_room_temperature',
-        'original_name': 'Room temperature',
         'platform': 'daikin_onecta',
         'state': '21.2',
         'translation_key': 'roomtemperature',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.altherma_setpoint_mode': dict({
+      'entity_25': dict({
         'attributes': dict({
           'device_class': 'enum',
-          'friendly_name': 'Altherma Setpoint mode',
           'options': list([
             'fixed',
             'weather_dependent',
@@ -922,25 +772,20 @@
           ]),
         }),
         'disabled': False,
-        'entity_id': 'sensor.altherma_setpoint_mode',
-        'original_name': 'Setpoint mode',
         'platform': 'daikin_onecta',
         'state': 'fixed',
         'translation_key': 'setpointmode',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.daikin_onecta_account_rate_limit_remaining_day': dict({
+      'entity_26': dict({
         'disabled': True,
-        'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
-        'original_name': 'Rate limit remaining day',
         'platform': 'daikin_onecta',
         'translation_key': 'ratelimitremainingday',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.domestic_hot_water_tank_heat_up_mode': dict({
+      'entity_27': dict({
         'attributes': dict({
           'device_class': 'enum',
-          'friendly_name': 'Domestic hot water tank Heat up mode',
           'options': list([
             'reheat_only',
             'reheat_schedule',
@@ -949,77 +794,72 @@
           ]),
         }),
         'disabled': False,
-        'entity_id': 'sensor.domestic_hot_water_tank_heat_up_mode',
-        'original_name': 'Heat up mode',
         'platform': 'daikin_onecta',
         'state': 'reheat_only',
         'translation_key': 'heatupmode',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.domestic_hot_water_tank_heating_daily_electrical_consumption': dict({
+      'entity_28': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Domestic hot water tank Heating daily electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.domestic_hot_water_tank_heating_daily_electrical_consumption',
-        'original_name': 'Heating daily electrical consumption',
         'platform': 'daikin_onecta',
         'state': '4',
         'translation_key': 'heatingdailyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.domestic_hot_water_tank_heating_monthly_electrical_consumption': dict({
+      'entity_29': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Domestic hot water tank Heating monthly electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.domestic_hot_water_tank_heating_monthly_electrical_consumption',
-        'original_name': 'Heating monthly electrical consumption',
         'platform': 'daikin_onecta',
         'state': '0',
         'translation_key': 'heatingmonthlyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.domestic_hot_water_tank_heating_weekly_electrical_consumption': dict({
+      'entity_3': dict({
+        'attributes': dict({
+          'device_class': 'problem',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'off',
+        'translation_key': 'isinerrorstate',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_30': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Domestic hot water tank Heating weekly electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.domestic_hot_water_tank_heating_weekly_electrical_consumption',
-        'original_name': 'Heating weekly electrical consumption',
         'platform': 'daikin_onecta',
         'state': '22',
         'translation_key': 'heatingweeklyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.domestic_hot_water_tank_heating_yearly_electrical_consumption': dict({
+      'entity_31': dict({
         'attributes': dict({
           'device_class': 'energy',
-          'friendly_name': 'Domestic hot water tank Heating yearly electrical consumption',
           'state_class': 'total_increasing',
           'unit_of_measurement': 'kWh',
         }),
         'disabled': False,
-        'entity_id': 'sensor.domestic_hot_water_tank_heating_yearly_electrical_consumption',
-        'original_name': 'Heating yearly electrical consumption',
         'platform': 'daikin_onecta',
         'state': '1232',
         'translation_key': 'heatingyearlyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.domestic_hot_water_tank_setpoint_mode': dict({
+      'entity_32': dict({
         'attributes': dict({
           'device_class': 'enum',
-          'friendly_name': 'Domestic hot water tank Setpoint mode',
           'options': list([
             'fixed',
             'weather_dependent',
@@ -1028,32 +868,26 @@
           ]),
         }),
         'disabled': False,
-        'entity_id': 'sensor.domestic_hot_water_tank_setpoint_mode',
-        'original_name': 'Setpoint mode',
         'platform': 'daikin_onecta',
         'state': 'fixed',
         'translation_key': 'setpointmode',
         'unique_id': '**REDACTED**',
       }),
-      'sensor.domestic_hot_water_tank_tank_temperature': dict({
+      'entity_33': dict({
         'attributes': dict({
           'device_class': 'temperature',
-          'friendly_name': 'Domestic hot water tank Tank temperature',
           'state_class': 'measurement',
           'unit_of_measurement': '°C',
         }),
         'disabled': False,
-        'entity_id': 'sensor.domestic_hot_water_tank_tank_temperature',
-        'original_name': 'Tank temperature',
         'platform': 'daikin_onecta',
         'state': '53',
         'translation_key': 'tanktemperature',
         'unique_id': '**REDACTED**',
       }),
-      'water_heater.domestic_hot_water_tank': dict({
+      'entity_34': dict({
         'attributes': dict({
           'current_temperature': 53.0,
-          'friendly_name': 'Domestic hot water tank',
           'max_temp': 60.0,
           'min_temp': 43.3,
           'operation_list': list([
@@ -1069,11 +903,74 @@
           'temperature_unit': '°C',
         }),
         'disabled': False,
-        'entity_id': 'water_heater.domestic_hot_water_tank',
-        'original_name': None,
         'platform': 'daikin_onecta',
         'state': 'heat_pump',
         'translation_key': None,
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_4': dict({
+        'attributes': dict({
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'off',
+        'translation_key': 'isininstallerstate',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_5': dict({
+        'attributes': dict({
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'off',
+        'translation_key': 'isholidaymodeactive',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_6': dict({
+        'attributes': dict({
+          'device_class': 'problem',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'off',
+        'translation_key': 'isinerrorstate',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_7': dict({
+        'attributes': dict({
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'off',
+        'translation_key': 'isininstallerstate',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_8': dict({
+        'attributes': dict({
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'unknown',
+        'translation_key': 'refresh',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_9': dict({
+        'attributes': dict({
+          'current_temperature': 26,
+          'hvac_modes': list([
+            'heat',
+            'cool',
+            'heat_cool',
+          ]),
+          'max_temp': 35,
+          'min_temp': 7,
+          'supported_features': 0,
+          'temperature_unit': '°C',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'heat_cool',
+        'translation_key': 'leaving_water_temperature',
         'unique_id': '**REDACTED**',
       }),
     }),

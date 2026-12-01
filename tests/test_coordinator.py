@@ -27,6 +27,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
+    HomeAssistantError,
     OAuth2TokenRequestConnectionError,
     OAuth2TokenRequestError,
     OAuth2TokenRequestReauthError,
@@ -486,6 +487,67 @@ class TestOnectaDataUpdateCoordinator:
         assert coordinator._determine_update_interval() == expected
         assert coordinator._post_write_cooldown() == timedelta(seconds=60)
 
+    @patch("custom_components.daikin_onecta.coordinator.random")
+    async def test_inverted_polling_intervals_skip_transition_jitter(
+        self,
+        mock_random: MagicMock,
+        hass: HomeAssistant,
+        config_entry: MockConfigEntry,
+        coordinator: OnectaDataUpdateCoordinator,
+        freezer: FrozenDateTimeFactory,
+    ) -> None:
+        """Keep accepted high/low options from creating invalid jitter bounds."""
+        hass.config_entries.async_update_entry(
+            config_entry,
+            options={
+                "high_scan_interval": 240,
+                "low_scan_interval": 10,
+                "high_scan_start": "07:00:00",
+                "low_scan_start": "22:00:00",
+            },
+        )
+        _move_to_local_time(freezer, datetime(2023, 1, 1, 22, 5))
+
+        assert coordinator._determine_update_interval() == timedelta(minutes=240)
+        mock_random.randint.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ("high_start", "low_start", "expected_high_window_hours"),
+        [
+            pytest.param("00:00:00", "23:00:00", 23, id="configured-window"),
+            pytest.param("07:00:00", "07:00:00", 0, id="equal-start-times"),
+        ],
+    )
+    async def test_polling_budget_uses_configured_windows(
+        self,
+        hass: HomeAssistant,
+        config_entry: MockConfigEntry,
+        coordinator: OnectaDataUpdateCoordinator,
+        high_start: str,
+        low_start: str,
+        expected_high_window_hours: int,
+    ) -> None:
+        """Budget calls using the same windows as the polling scheduler."""
+        hass.config_entries.async_update_entry(
+            config_entry,
+            options={
+                "high_scan_interval": 10,
+                "low_scan_interval": 240,
+                "high_scan_start": high_start,
+                "low_scan_start": low_start,
+            },
+        )
+
+        high_interval, low_interval = coordinator._polling_intervals()
+        high_window_seconds = expected_high_window_hours * 3600
+        low_window_seconds = 24 * 3600 - high_window_seconds
+
+        assert (
+            ceil(high_window_seconds / high_interval.total_seconds())
+            + ceil(low_window_seconds / low_interval.total_seconds())
+            <= 110
+        )
+
     async def test_polling_intervals_use_default_daily_limit(
         self, coordinator: OnectaDataUpdateCoordinator
     ) -> None:
@@ -785,6 +847,26 @@ class TestOnectaDataUpdateCoordinator:
         assert isinstance(coordinator.last_exception, UpdateFailed)
         assert coordinator.last_exception.retry_after == EXPECTED_RATE_LIMIT_RETRY_AFTER
 
+    async def test_rate_limit_without_retry_after_fails_refresh(
+        self,
+        hass: HomeAssistant,
+        config_entry: MockConfigEntry,
+        freezer: FrozenDateTimeFactory,
+        mock_onecta_client: MockOnectaClient,
+    ) -> None:
+        """Do not report a rejected refresh as successful without a deadline."""
+        await _async_setup_fixture(hass, config_entry, "minimal_data")
+        coordinator = config_entry.runtime_data
+        mock_onecta_client.get_gateway_devices.side_effect = OnectaRateLimitError(
+            RateLimit(), method="GET", path="/v1/gateway-devices"
+        )
+
+        await _async_fire_coordinator_update(hass, coordinator, freezer)
+
+        assert not coordinator.last_update_success
+        assert isinstance(coordinator.last_exception, UpdateFailed)
+        assert coordinator.last_exception.retry_after is None
+
     async def test_polling_backoff_logs_start_and_end(
         self,
         hass: HomeAssistant,
@@ -1034,6 +1116,37 @@ class TestOnectaDataUpdateCoordinator:
         freezer.tick(timedelta(seconds=60))
         await _async_fire_coordinator_update(hass, coordinator, freezer)
         mock_onecta_client.get_gateway_devices.assert_awaited_once_with()
+
+    async def test_manual_refresh_reports_longest_deferral(
+        self,
+        hass: HomeAssistant,
+        config_entry: MockConfigEntry,
+        mock_onecta_client: MockOnectaClient,
+    ) -> None:
+        """Tell users when the last active refresh restriction expires."""
+        await _async_setup_fixture(hass, config_entry, "minimal_data")
+        coordinator = config_entry.runtime_data
+        assert await coordinator.async_execute_command(
+            lambda client: client.patch_characteristic(
+                "gateway", "point", "power", "on"
+            )
+        )
+        mock_onecta_client.patch_characteristic.side_effect = OnectaRateLimitError(
+            RateLimit(retry_after=5),
+            method="PATCH",
+            path="/v1/management-points/point/characteristics/power",
+        )
+        assert not await coordinator.async_execute_command(
+            lambda client: client.patch_characteristic(
+                "gateway", "point", "power", "off"
+            )
+        )
+
+        with pytest.raises(HomeAssistantError) as err:
+            await coordinator.async_manual_refresh()
+
+        assert err.value.translation_key == "manual_refresh_deferred"
+        assert err.value.translation_placeholders == {"seconds": "30"}
 
     async def test_manual_update_during_write_cooldown_keeps_failed_state(
         self,

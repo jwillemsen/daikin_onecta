@@ -12,7 +12,7 @@ from homeassistant.exceptions import (
     OAuth2TokenRequestError,
     OAuth2TokenRequestReauthError,
 )
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.discovery_flow import DiscoveryKey
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -133,6 +133,47 @@ async def test_diagnostics_redacts_gateway_ssids(
         characteristics = gateway["characteristics"]
         assert characteristics["ssid"] == REDACTED
         assert characteristics["wifiConnectionSSID"] == REDACTED
+
+
+async def test_diagnostics_redacts_entity_names_and_ip_state(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Use anonymous keys and redact identifying entity state and names."""
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    entity = entity_registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        "private-ip-unique-id",
+        config_entry=config_entry,
+        suggested_object_id="private_bedroom_ip",
+        translation_key="ipaddress",
+    )
+    hass.states.async_set(
+        entity.entity_id,
+        "192.0.2.123",
+        {"friendly_name": "Private bedroom IP address"},
+    )
+    mock_onecta_client.get_sites.return_value = []
+
+    diagnostics = await get_diagnostics_for_config_entry(
+        hass, hass_client, config_entry
+    )
+
+    assert all(key.startswith("entity_") for key in diagnostics["entities"])
+    ip_entity = next(
+        entity_info
+        for entity_info in diagnostics["entities"].values()
+        if entity_info["translation_key"] == "ipaddress" and "state" in entity_info
+    )
+    assert ip_entity["state"] == REDACTED
+    assert "entity_id" not in ip_entity
+    assert "original_name" not in ip_entity
+    assert "friendly_name" not in ip_entity["attributes"]
+    assert "private_bedroom" not in repr(diagnostics["entities"])
 
 
 async def test_device_diagnostics(

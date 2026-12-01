@@ -23,10 +23,7 @@ from daikin_onecta import OnectaAccessTokenError, get_account_id
 from .const import DOMAIN
 from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
-from .migration import (
-    migrate_account_entity_unique_ids,
-    migrate_legacy_registry_entries,
-)
+from .migration import migrate_account_entity_unique_ids
 from .services import async_setup_services
 from .utils import (
     account_device_identifier,
@@ -78,9 +75,6 @@ async def async_setup_entry(
     config_entry.runtime_data = coordinator
 
     await config_entry.runtime_data.async_config_entry_first_refresh()
-    migrate_legacy_registry_entries(
-        hass, config_entry, config_entry.runtime_data.data or {}
-    )
     coordinator.async_register_devices()
 
     config_entry.async_on_unload(config_entry.add_update_listener(update_listener))

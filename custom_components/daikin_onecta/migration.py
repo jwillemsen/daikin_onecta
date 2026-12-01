@@ -7,7 +7,13 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import DOMAIN, ENTITY_METADATA, LEAVING_WATER_OFFSET
+from .const import (
+    CLIMATE_SETPOINT_TYPES,
+    DOMAIN,
+    ENERGY_AGGREGATE_PERIODS,
+    ENTITY_METADATA,
+    LEAVING_WATER_OFFSET,
+)
 from .device import DaikinOnectaDevice
 from .discovery import (
     has_firmware_update_entity,
@@ -203,20 +209,27 @@ def _migrate_entity_unique_ids(
         for point in device.device.management_points:
             points_by_type[point.management_point_type].append(point.embedded_id)
             for key in metadata_keys:
-                for prefix in (
-                    f"{device.id}_{point.management_point_type}_None_",
-                    f"{device.id}_{point.embedded_id}_None_",
-                ):
-                    migrations[("sensor", f"{prefix}{key}")] = (
-                        management_point_unique_id(device.id, point.embedded_id, key)
-                    )
+                target_unique_id = management_point_unique_id(
+                    device.id, point.embedded_id, key
+                )
+                migrations.setdefault(
+                    (
+                        "sensor",
+                        f"{device.id}_{point.management_point_type}_None_{key}",
+                    ),
+                    target_unique_id,
+                )
                 migrations[
+                    ("sensor", f"{device.id}_{point.embedded_id}_None_{key}")
+                ] = target_unique_id
+                migrations.setdefault(
                     (
                         "sensor",
                         f"{device.id}_{point.management_point_type}_sensoryData_{key}",
-                    )
-                ] = management_point_unique_id(
-                    device.id, point.embedded_id, "sensory_data", key
+                    ),
+                    management_point_unique_id(
+                        device.id, point.embedded_id, "sensory_data", key
+                    ),
                 )
                 migrations[
                     (
@@ -227,37 +240,58 @@ def _migrate_entity_unique_ids(
                     device.id, point.embedded_id, "sensory_data", key
                 )
 
+            _add_legacy_energy_migrations(
+                migrations,
+                device.id,
+                point.embedded_id,
+                point.management_point_type,
+            )
+
         for domain in ("binary_sensor", "select", "switch", "update"):
             for entry in entries:
                 if entry.domain != domain:
                     continue
+                for point in device.device.management_points:
+                    embedded_prefix = f"{device.id}_{point.embedded_id}_"
+                    if entry.unique_id.startswith(embedded_prefix):
+                        suffix = _canonical_legacy_suffix(
+                            domain, entry.unique_id.removeprefix(embedded_prefix)
+                        )
+                        migrations[(domain, entry.unique_id)] = (
+                            management_point_unique_id(
+                                device.id, point.embedded_id, suffix
+                            )
+                        )
                 for point_type, embedded_ids in points_by_type.items():
                     old_prefix = f"{device.id}_{point_type}_"
                     if entry.unique_id.startswith(old_prefix):
-                        migrations[(domain, entry.unique_id)] = (
+                        suffix = _canonical_legacy_suffix(
+                            domain, entry.unique_id.removeprefix(old_prefix)
+                        )
+                        migrations.setdefault(
+                            (domain, entry.unique_id),
                             management_point_unique_id(
                                 device.id,
                                 embedded_ids[0],
-                                entry.unique_id.removeprefix(old_prefix),
-                            )
+                                suffix,
+                            ),
                         )
 
-        climate_points = points_by_type.get("climateControl", [])
-        for entry in entries:
-            if entry.domain == "climate" and climate_points:
-                old_prefix = f"{device.id}_"
-                if entry.unique_id.startswith(old_prefix) and not any(
-                    entry.unique_id.startswith(f"{device.id}_{embedded_id}_")
-                    for embedded_id in climate_points
-                ):
-                    migrations[("climate", entry.unique_id)] = (
-                        management_point_unique_id(
-                            device.id,
-                            climate_points[0],
-                            entry.unique_id.removeprefix(old_prefix),
-                        )
+        for point in device.device.management_points:
+            climate_control = point.climate_control
+            if climate_control is None:
+                continue
+            for setpoint_type in CLIMATE_SETPOINT_TYPES.intersection(
+                climate_control.setpoint_types
+            ):
+                migrations[("climate", f"{device.id}_{setpoint_type}")] = (
+                    management_point_unique_id(
+                        device.id, point.embedded_id, setpoint_type
                     )
-            elif entry.domain == "water_heater" and entry.unique_id == device.id:
+                )
+
+        for entry in entries:
+            if entry.domain == "water_heater" and entry.unique_id == device.id:
                 for point_type in (
                     "domesticHotWaterTank",
                     "domesticHotWaterFlowThrough",
@@ -281,3 +315,49 @@ def _migrate_entity_unique_ids(
                 entry.entity_id,
                 new_unique_id=new_unique_id,
             )
+
+
+def _canonical_legacy_suffix(domain: str, suffix: str) -> str:
+    """Return the canonical suffix for a legacy platform unique ID."""
+    if domain == Platform.BINARY_SENSOR and suffix.startswith("None_"):
+        return suffix.removeprefix("None_")
+    if domain == Platform.UPDATE and suffix == "firmware_update":
+        return "firmware"
+    return suffix
+
+
+def _add_legacy_energy_migrations(
+    migrations: dict[tuple[str, str], str],
+    device_id: str,
+    embedded_id: str,
+    management_point_type: str,
+) -> None:
+    """Add v5 energy IDs using both type- and embedded-ID formats."""
+    for legacy_period, period in {
+        "d": "day",
+        "w": "week",
+        "monthly": "month",
+        "m": "year",
+    }.items():
+        period_suffix = ENERGY_AGGREGATE_PERIODS[period].unique_id_suffix
+        for data_type in ("consumption", "output"):
+            for source in ("electrical", "gas", "thermal"):
+                for operation_mode in ("heating", "cooling"):
+                    target_unique_id = management_point_unique_id(
+                        device_id,
+                        embedded_id,
+                        source,
+                        operation_mode,
+                        period_suffix,
+                        data_type,
+                    )
+                    legacy_type_id = (
+                        f"{device_id}_{management_point_type}_{source}_"
+                        f"{operation_mode}_{legacy_period}"
+                    )
+                    migrations.setdefault(("sensor", legacy_type_id), target_unique_id)
+                    legacy_embedded_id = (
+                        f"{device_id}_{embedded_id}_{source}_{operation_mode}_"
+                        f"{legacy_period}_{data_type}"
+                    )
+                    migrations[("sensor", legacy_embedded_id)] = target_unique_id

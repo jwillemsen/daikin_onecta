@@ -52,6 +52,7 @@ from daikin_onecta.rate_limit import RateLimit
 
 from .const import DOMAIN
 from .device import DaikinOnectaDevice, management_point_device_info
+from .migration import migrate_legacy_registry_entries
 from .utils import management_point_unique_id
 
 _LOGGER = logging.getLogger(__name__)
@@ -161,9 +162,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
 
     async def async_manual_refresh(self) -> bool:
         """Refresh immediately unless Daikin has asked us to wait."""
-        if remaining := (
-            self._polling_backoff_remaining() or self._post_write_cooldown_remaining()
-        ):
+        if remaining := self._manual_refresh_defer_remaining():
             self._raise_manual_refresh_deferred(remaining)
         previous_sequence = self._cloud_update_sequence
         self._manual_refresh_previous_sequences.append(previous_sequence)
@@ -172,13 +171,22 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         finally:
             self._manual_refresh_previous_sequences.remove(previous_sequence)
         if self._cloud_update_sequence == previous_sequence and (
-            remaining := (
-                self._polling_backoff_remaining()
-                or self._post_write_cooldown_remaining()
-            )
+            remaining := self._manual_refresh_defer_remaining()
         ):
             self._raise_manual_refresh_deferred(remaining)
         return self._cloud_update_sequence > previous_sequence
+
+    def _manual_refresh_defer_remaining(self) -> timedelta | None:
+        """Return the longest restriction that currently defers a refresh."""
+        restrictions = tuple(
+            remaining
+            for remaining in (
+                self._polling_backoff_remaining(),
+                self._post_write_cooldown_remaining(),
+            )
+            if remaining is not None
+        )
+        return max(restrictions, default=None)
 
     @staticmethod
     def _raise_manual_refresh_deferred(remaining: timedelta) -> Never:
@@ -527,11 +535,15 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     translation_key="authentication_failed",
                 ) from err
             except OnectaRateLimitError as err:
-                if self.last_update_success and previous_devices is not None:
+                remaining = self._polling_backoff_remaining()
+                if (
+                    remaining is not None
+                    and self.last_update_success
+                    and previous_devices is not None
+                ):
                     # Preserve known-good entities while every refresh waits
                     # for Daikin's Retry-After deadline.
-                    if remaining := self._polling_backoff_remaining():
-                        self.update_interval = remaining
+                    self.update_interval = remaining
                     _LOGGER.debug(
                         "Daikin rate-limited a refresh; retaining cached state"
                     )
@@ -597,7 +609,14 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     else:
                         device = DaikinOnectaDevice(dev_data)
                         devices[dev_data.id] = device
+                        was_present = False
                         registry_metadata_changed = True
+                    if not was_present:
+                        migrate_legacy_registry_entries(
+                            self.hass,
+                            self.config_entry,
+                            {device.id: device},
+                        )
                     if registry_metadata_changed and previous_devices is not None:
                         self._async_register_device(device)
 
@@ -611,18 +630,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         high_interval, low_interval = self._polling_intervals()
         scan_interval = int(low_interval.total_seconds())
         high_scan_interval = int(high_interval.total_seconds())
-        high_scan_start = self.config_entry.options.get("high_scan_start")
-        low_scan_start = self.config_entry.options.get("low_scan_start")
-        hs = (
-            dt_util.parse_time(high_scan_start)
-            if isinstance(high_scan_start, str)
-            else None
-        ) or _HIGH_SCAN_START
-        ls = (
-            dt_util.parse_time(low_scan_start)
-            if isinstance(low_scan_start, str)
-            else None
-        ) or _LOW_SCAN_START
+        hs, ls = self._polling_window_starts()
         in_high_frequency_window = self._in_between(now.time(), hs, ls)
         if in_high_frequency_window:
             scan_interval = high_scan_interval
@@ -639,7 +647,9 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     seconds=ls.second + high_scan_interval,
                 )
             ).time()
-            if self._in_between(now.time(), ls, end_time):
+            if high_scan_interval <= scan_interval and self._in_between(
+                now.time(), ls, end_time
+            ):
                 scan_interval = random.randint(high_scan_interval, scan_interval)
 
         if hs != ls:
@@ -709,11 +719,18 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         )
         daily_budget = max(2, int(daily_limit * _POLLING_BUDGET_FRACTION))
 
+        day_seconds = timedelta(days=1).total_seconds()
+        high_start, low_start = self._polling_window_starts()
         high_window_seconds = (
-            datetime.combine(datetime.min, _LOW_SCAN_START)
-            - datetime.combine(datetime.min, _HIGH_SCAN_START)
-        ).total_seconds() % timedelta(days=1).total_seconds()
-        low_window_seconds = timedelta(days=1).total_seconds() - high_window_seconds
+            0
+            if high_start == low_start
+            else (
+                datetime.combine(datetime.min, low_start)
+                - datetime.combine(datetime.min, high_start)
+            ).total_seconds()
+            % day_seconds
+        )
+        low_window_seconds = day_seconds - high_window_seconds
         interval_ratio = requested_low / requested_high
         minimum_interval = int(_MINIMUM_POLL_INTERVAL.total_seconds())
         high_interval = max(
@@ -743,6 +760,22 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             )
 
         return timedelta(seconds=high_interval), timedelta(seconds=low_interval)
+
+    def _polling_window_starts(self) -> tuple[time, time]:
+        """Return the configured high- and low-frequency window starts."""
+        high_scan_start = self.config_entry.options.get("high_scan_start")
+        low_scan_start = self.config_entry.options.get("low_scan_start")
+        high_start = (
+            dt_util.parse_time(high_scan_start)
+            if isinstance(high_scan_start, str)
+            else None
+        ) or _HIGH_SCAN_START
+        low_start = (
+            dt_util.parse_time(low_scan_start)
+            if isinstance(low_scan_start, str)
+            else None
+        ) or _LOW_SCAN_START
+        return high_start, low_start
 
     @staticmethod
     def _in_between(now: time, start: time, end: time) -> bool:

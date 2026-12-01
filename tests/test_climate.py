@@ -743,6 +743,75 @@ async def test_climate_homekit_fan_mode_aliases(
     assert state.attributes[ClimateEntityStateAttribute.FAN_MODE] == FAN_LOW
 
 
+async def test_homekit_fixed_aliases_require_writable_fixed_speed(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Do not advertise fixed-position aliases for a read-only speed."""
+    (
+        entity_id,
+        _,
+        management_point,
+        coordinator,
+    ) = await _async_setup_climate_service_fixture(hass, config_entry, entity_registry)
+    climate_control = management_point.climate_control
+    assert climate_control is not None
+    fan_operation = climate_control.fan_operation()
+    assert fan_operation is not None and fan_operation.fan_speed is not None
+    fixed = (fan_operation.fan_speed.modes or {})[FANMODE_FIXED]
+    fixed.settable = False
+    hass.config_entries.async_update_entry(
+        config_entry, options={CONF_HOMEKIT_FAN_MODE_ALIASES: True}
+    )
+    coordinator.async_update_listeners()
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    fan_modes = state.attributes[ClimateEntityCapabilityAttribute.FAN_MODES]
+    assert FAN_LOW in fan_modes
+    assert FAN_MIDDLE not in fan_modes
+    assert FAN_MEDIUM not in fan_modes
+    assert FAN_HIGH not in fan_modes
+
+
+async def test_homekit_quiet_alias_requires_writable_current_mode(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Expose fixed aliases without an unusable quiet-mode alias."""
+    (
+        entity_id,
+        _,
+        management_point,
+        coordinator,
+    ) = await _async_setup_climate_service_fixture(hass, config_entry, entity_registry)
+    climate_control = management_point.climate_control
+    assert climate_control is not None
+    fan_operation = climate_control.fan_operation()
+    assert fan_operation is not None and fan_operation.fan_speed is not None
+    fan_operation.fan_speed.current_mode.settable = False
+    fan_operation.fan_speed.current_mode.value = FANMODE_FIXED
+    fixed = (fan_operation.fan_speed.modes or {})[FANMODE_FIXED]
+    fixed.settable = True
+    hass.config_entries.async_update_entry(
+        config_entry, options={CONF_HOMEKIT_FAN_MODE_ALIASES: True}
+    )
+    coordinator.async_update_listeners()
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    fan_modes = state.attributes[ClimateEntityCapabilityAttribute.FAN_MODES]
+    assert FAN_LOW not in fan_modes
+    assert FAN_MIDDLE in fan_modes
+    assert FAN_MEDIUM in fan_modes
+    assert FAN_HIGH in fan_modes
+    assert state.attributes[EntityStateAttribute.SUPPORTED_FEATURES] & (
+        ClimateEntityFeature.FAN_MODE
+    )
+
+
 async def test_climate_service_reselects_read_only_fixed_fan_speed(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
