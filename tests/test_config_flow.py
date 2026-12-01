@@ -22,13 +22,19 @@ from homeassistant.config_entries import SOURCE_ZEROCONF, ConfigFlowResult
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
+from homeassistant.loader import async_get_integration
 from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 from pytest_homeassistant.typing import ClientSessionGenerator
 
-from custom_components.daikin_onecta.const import DOMAIN, OAUTH2_AUTHORIZE, OAUTH2_TOKEN
+from custom_components.daikin_onecta.const import (
+    CONF_HOMEKIT_FAN_MODE_ALIASES,
+    DOMAIN,
+    OAUTH2_AUTHORIZE,
+    OAUTH2_TOKEN,
+)
 
 from .conftest import FAKE_ACCESS_TOKEN
 
@@ -172,7 +178,11 @@ async def test_options_flow_preserves_configurable_polling(
     """Test all custom-component polling options remain configurable."""
     hass.config_entries.async_update_entry(
         config_entry,
-        options={"high_scan_interval": 15, "scan_ignore": 45},
+        options={
+            "high_scan_interval": 15,
+            "scan_ignore": 45,
+            CONF_HOMEKIT_FAN_MODE_ALIASES: True,
+        },
     )
 
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
@@ -185,6 +195,7 @@ async def test_options_flow_preserves_configurable_polling(
     }
     assert suggested_values["high_scan_interval"] == 15
     assert suggested_values["scan_ignore"] == 45
+    assert suggested_values[CONF_HOMEKIT_FAN_MODE_ALIASES] is True
 
     options = {
         "high_scan_interval": 12,
@@ -192,6 +203,7 @@ async def test_options_flow_preserves_configurable_polling(
         "high_scan_start": "06:30:00",
         "low_scan_start": "23:15:00",
         "scan_ignore": 60,
+        CONF_HOMEKIT_FAN_MODE_ALIASES: False,
     }
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], options
@@ -199,6 +211,16 @@ async def test_options_flow_preserves_configurable_polling(
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"] == options
+
+
+async def test_manifest_discovers_homehub(hass: HomeAssistant) -> None:
+    """Keep automatic discovery for Daikin HomeHub gateways."""
+    integration = await async_get_integration(hass, DOMAIN)
+
+    assert {
+        "name": "homehub._https._tcp.local.",
+        "type": "_https._tcp.local.",
+    } in integration.manifest["zeroconf"]
 
 
 ZEROCONF_DISCOVERY = ZeroconfServiceInfo(

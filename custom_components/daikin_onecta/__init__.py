@@ -93,6 +93,7 @@ async def update_listener(
 ) -> None:
     """Apply changed polling options without reloading the entry."""
     config_entry.runtime_data.update_settings(config_entry)
+    config_entry.runtime_data.async_update_listeners()
 
 
 async def async_migrate_entry(

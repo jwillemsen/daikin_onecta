@@ -20,6 +20,10 @@ from homeassistant.components.climate import (
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_TEMP,
     DOMAIN as CLIMATE_DOMAIN,
+    FAN_HIGH,
+    FAN_LOW,
+    FAN_MEDIUM,
+    FAN_MIDDLE,
     PRESET_AWAY,
     PRESET_BOOST,
     PRESET_ECO,
@@ -64,7 +68,11 @@ from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.daikin_onecta.climate import DaikinClimate
-from custom_components.daikin_onecta.const import FANMODE_FIXED, LEAVING_WATER_OFFSET
+from custom_components.daikin_onecta.const import (
+    CONF_HOMEKIT_FAN_MODE_ALIASES,
+    FANMODE_FIXED,
+    LEAVING_WATER_OFFSET,
+)
 from custom_components.daikin_onecta.coordinator import OnectaDataUpdateCoordinator
 from custom_components.daikin_onecta.device import DaikinOnectaDevice
 from custom_components.daikin_onecta.services import (
@@ -674,6 +682,65 @@ async def test_climate_service_sets_fixed_fan_speed(
     assert state.attributes[ClimateEntityStateAttribute.FAN_MODE] == str(
         initial_speed + 1
     )
+
+
+async def test_climate_homekit_fan_mode_aliases(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Expose and accept HomeKit-compatible fan-mode aliases when enabled."""
+    (
+        entity_id,
+        gateway_id,
+        management_point,
+        _coordinator,
+    ) = await _async_setup_climate_service_fixture(hass, config_entry, entity_registry)
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes[ClimateEntityStateAttribute.FAN_MODE] == "3"
+
+    hass.config_entries.async_update_entry(
+        config_entry, options={CONF_HOMEKIT_FAN_MODE_ALIASES: True}
+    )
+    await hass.async_block_till_done()
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes[ClimateEntityStateAttribute.FAN_MODE] == FAN_MEDIUM
+    assert state.attributes[ClimateEntityCapabilityAttribute.FAN_MODES] == [
+        "auto",
+        "quiet",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        FAN_LOW,
+        FAN_MIDDLE,
+        FAN_MEDIUM,
+        FAN_HIGH,
+    ]
+
+    await hass.services.async_call(
+        CLIMATE_DOMAIN,
+        SERVICE_SET_FAN_MODE,
+        {ATTR_ENTITY_ID: entity_id, "fan_mode": FAN_LOW},
+        blocking=True,
+    )
+
+    mock_onecta_client.patch_characteristic.assert_awaited_once_with(
+        gateway_id,
+        management_point.embedded_id,
+        "fanControl",
+        "quiet",
+        path="/operationModes/heating/fanSpeed/currentMode",
+    )
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes[ClimateEntityStateAttribute.FAN_MODE] == FAN_LOW
 
 
 async def test_climate_service_reselects_read_only_fixed_fan_speed(

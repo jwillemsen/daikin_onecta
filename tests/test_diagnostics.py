@@ -12,15 +12,19 @@ from homeassistant.exceptions import (
     OAuth2TokenRequestError,
     OAuth2TokenRequestReauthError,
 )
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.discovery_flow import DiscoveryKey
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
-from pytest_homeassistant.components.diagnostics import get_diagnostics_for_config_entry
+from pytest_homeassistant.components.diagnostics import (
+    get_diagnostics_for_config_entry,
+    get_diagnostics_for_device,
+)
 from pytest_homeassistant.typing import ClientSessionGenerator
 from syrupy.assertion import SnapshotAssertion
 from syrupy.filters import props
 
-from .conftest import MockOnectaClient
+from .conftest import DOMAIN, MockOnectaClient
 from .platform_helpers import _async_setup_fixture
 
 
@@ -129,6 +133,56 @@ async def test_diagnostics_redacts_gateway_ssids(
         characteristics = gateway["characteristics"]
         assert characteristics["ssid"] == REDACTED
         assert characteristics["wifiConnectionSSID"] == REDACTED
+
+
+async def test_device_diagnostics(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Provide diagnostics for a gateway device and its registered entities."""
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    coordinator = config_entry.runtime_data
+    gateway_id = next(iter(coordinator.data))
+    device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, gateway_id), config_entry.entry_id
+    )
+    assert device is not None
+
+    diagnostics = await get_diagnostics_for_device(
+        hass, hass_client, config_entry, device
+    )
+
+    assert diagnostics["device"]["id"] == REDACTED
+    assert diagnostics["coordinator"]["last_update_success"] is True
+    assert diagnostics["entities"]
+    assert all(
+        entity["unique_id"] == REDACTED for entity in diagnostics["entities"].values()
+    )
+
+
+async def test_child_device_diagnostics_resolve_gateway(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Resolve a physical management-point device to its owning gateway."""
+    await _async_setup_fixture(hass, config_entry, "dry")
+    coordinator = config_entry.runtime_data
+    gateway_id = next(iter(coordinator.data))
+    child_device = device_registry.async_get_device_by_identifier(
+        (DOMAIN, f"{gateway_id}_indoorUnit"), config_entry.entry_id
+    )
+    assert child_device is not None
+
+    diagnostics = await get_diagnostics_for_device(
+        hass, hass_client, config_entry, child_device
+    )
+
+    assert diagnostics["device"]["id"] == REDACTED
+    assert diagnostics["device"]["device_model"] == "dx4"
 
 
 async def test_diagnostics_redacts_serialized_product_identifiers(

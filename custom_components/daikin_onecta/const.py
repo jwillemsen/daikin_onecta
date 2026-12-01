@@ -20,6 +20,8 @@ from homeassistant.const import (
 
 DOMAIN = "daikin_onecta"
 
+CONF_HOMEKIT_FAN_MODE_ALIASES = "homekit_fan_mode_aliases"
+
 OAUTH2_AUTHORIZE = "https://idp.onecta.daikineurope.com/v1/oidc/authorize"
 OAUTH2_TOKEN = "https://idp.onecta.daikineurope.com/v1/oidc/token"
 

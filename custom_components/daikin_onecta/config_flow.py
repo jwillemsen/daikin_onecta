@@ -10,6 +10,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import config_entry_oauth2_flow
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     TimeSelector,
@@ -25,7 +26,7 @@ from daikin_onecta import (
     get_account_id,
 )
 
-from .const import DOMAIN
+from .const import CONF_HOMEKIT_FAN_MODE_ALIASES, DOMAIN
 
 OAUTH_SCOPES = [
     "openid",
@@ -45,6 +46,9 @@ OPTIONS_SCHEMA = probatio.Schema(
         probatio.Required("low_scan_start", default="22:00:00"): TimeSelector(),
         probatio.Required("scan_ignore", default=30): NumberSelector(
             NumberSelectorConfig(min=20, max=300, step=1),
+        ),
+        probatio.Required(CONF_HOMEKIT_FAN_MODE_ALIASES, default=False): (
+            BooleanSelector()
         ),
     }
 )

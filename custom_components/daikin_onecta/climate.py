@@ -6,6 +6,10 @@ from datetime import date, timedelta
 from typing import Any, Literal, cast, override
 
 from homeassistant.components.climate import (
+    FAN_HIGH,
+    FAN_LOW,
+    FAN_MEDIUM,
+    FAN_MIDDLE,
     PRESET_AWAY,
     PRESET_BOOST,
     PRESET_COMFORT,
@@ -31,11 +35,17 @@ from daikin_onecta.models import (
     FanDirectionAxis,
     FanDirectionMode,
     FanOperationMode,
+    FanSpeed,
     FanSpeedMode,
     Setpoint,
 )
 
-from .const import CLIMATE_ENTITY_DESCRIPTIONS, FANMODE_FIXED, LEAVING_WATER_OFFSET
+from .const import (
+    CLIMATE_ENTITY_DESCRIPTIONS,
+    CONF_HOMEKIT_FAN_MODE_ALIASES,
+    FANMODE_FIXED,
+    LEAVING_WATER_OFFSET,
+)
 from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
 from .entity import (
@@ -55,6 +65,12 @@ from .utils import (
 PARALLEL_UPDATES = 1
 
 _DAIKIN_SWING_TO_HA = {"stop": SWING_OFF, "swing": SWING_ON}
+
+_HOMEKIT_FIXED_FAN_MODE_ALIASES = {
+    FAN_MIDDLE: "2",
+    FAN_MEDIUM: "3",
+    FAN_HIGH: "5",
+}
 
 PRESET_MODES = (PRESET_BOOST, PRESET_AWAY, PRESET_COMFORT, PRESET_ECO)
 
@@ -764,7 +780,55 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
             ) is None:
                 return None
             mode = str(fixed_speed)
-        return mode
+        return self._homekit_fan_mode(fan_speed, mode)
+
+    @property
+    def _homekit_fan_mode_aliases_enabled(self) -> bool:
+        """Return whether HomeKit-compatible fan-mode aliases are enabled."""
+        return self.coordinator.config_entry.options.get(
+            CONF_HOMEKIT_FAN_MODE_ALIASES, False
+        )
+
+    def _homekit_fan_mode_aliases(self, fan_speed: FanSpeed) -> dict[str, str]:
+        """Return HomeKit fan-mode aliases supported by this fan control."""
+        if not self._homekit_fan_mode_aliases_enabled:
+            return {}
+
+        aliases: dict[str, str] = {}
+        if "quiet" in (fan_speed.current_mode.values or []):
+            aliases[FAN_LOW] = "quiet"
+
+        fixed = (
+            fan_speed.modes.get(FANMODE_FIXED) if fan_speed.modes is not None else None
+        )
+        if fixed is None or (positions := fixed_positions(fixed)) is None:
+            return aliases
+        available_positions = {str(position) for position in positions}
+        aliases.update(
+            {
+                alias: native_mode
+                for alias, native_mode in _HOMEKIT_FIXED_FAN_MODE_ALIASES.items()
+                if native_mode in available_positions
+            }
+        )
+        return aliases
+
+    def _homekit_fan_mode(self, fan_speed: FanSpeed, fan_mode: str) -> str:
+        """Translate a native Daikin fan mode to its HomeKit alias."""
+        return next(
+            (
+                alias
+                for alias, native_mode in self._homekit_fan_mode_aliases(
+                    fan_speed
+                ).items()
+                if fan_mode == native_mode
+            ),
+            fan_mode,
+        )
+
+    def _native_fan_mode(self, fan_speed: FanSpeed, fan_mode: str) -> str:
+        """Translate a HomeKit fan-mode alias to its native Daikin value."""
+        return self._homekit_fan_mode_aliases(fan_speed).get(fan_mode, fan_mode)
 
     def _get_fan_modes(self, climate_control: ClimateControl | None) -> list[str]:
         """Return available fan modes."""
@@ -795,12 +859,15 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
                     fan_modes.append(str(fixed.value))
             else:
                 fan_modes.append(mode)
+        for alias in self._homekit_fan_mode_aliases(fan_speed):
+            if alias not in fan_modes:
+                fan_modes.append(alias)
         return fan_modes
 
     @override
     async def async_set_fan_mode(self, fan_mode: str) -> None:
         """Set the fan mode."""
-        fan_mode = str(fan_mode)
+        requested_fan_mode = str(fan_mode)
         cc = self._climate_control()
         fan_operation = self._fan_operation(cc)
         if (
@@ -810,9 +877,10 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
             or cc.operation_mode is None
         ):
             self._raise_service_validation_error("fan_control_unavailable")
-        if fan_mode not in self._get_fan_modes(cc):
+        if requested_fan_mode not in self._get_fan_modes(cc):
             self._raise_service_validation_error("fan_mode_unavailable")
         fan_speed = fan_operation.fan_speed
+        fan_mode = self._native_fan_mode(fan_speed, requested_fan_mode)
         operation_mode = cc.operation_mode.value
         if fan_mode.isnumeric():
 
