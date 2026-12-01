@@ -1,122 +1,138 @@
-"""Support for Daikin binary sensor sensors."""
+"""Support for Daikin Onecta binary sensors."""
 
-import logging
-from typing import TYPE_CHECKING, override
+from typing import override
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+    BinarySensorEntityDescription,
+)
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import DOMAIN
+from .const import (
+    BINARY_SENSOR_TRANSLATION_KEYS,
+    ENTITY_METADATA,
+    entity_description_kwargs,
+)
+from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
-from .entity import DaikinEntity
-from .entity_descriptions import BINARY_SENSOR_DESCRIPTIONS
+from .discovery import scalar_characteristics_for_platform
+from .entity import (
+    DaikinManagementPointEntity,
+    EntityIdChecker,
+    add_entities_on_coordinator_update,
+    iter_management_points,
+)
+from .utils import management_point_unique_id
 
-if TYPE_CHECKING:
-    from .coordinator import OnectaDataUpdateCoordinator
+PARALLEL_UPDATES = 1
 
-_LOGGER = logging.getLogger(__name__)
-
-
-def migrate_legacy_binary_sensor_unique_ids(
-    hass: HomeAssistant,
-    config_entry: ConfigEntry,
-    devices: dict[str, DaikinOnectaDevice],
-) -> None:
-    """Remove the legacy ``None`` subtype from binary-sensor unique IDs."""
-    entity_registry = er.async_get(hass)
-    prefixes = tuple(
-        f"{device.id}_{management_point.embedded_id}_None_" for device in devices.values() for management_point in device.device.management_points
+BINARY_SENSOR_DESCRIPTIONS = {
+    metadata.key: BinarySensorEntityDescription(
+        key=metadata.key,
+        device_class=metadata.device_class
+        if isinstance(metadata.device_class, BinarySensorDeviceClass)
+        else None,
+        **entity_description_kwargs(metadata),
     )
-
-    for entry in er.async_entries_for_config_entry(entity_registry, config_entry.entry_id):
-        if entry.domain != "binary_sensor" or entry.platform != DOMAIN:
-            continue
-        for prefix in prefixes:
-            if not entry.unique_id.startswith(prefix):
-                continue
-            new_unique_id = f"{prefix.removesuffix('_None_')}_{entry.unique_id.removeprefix(prefix)}"
-            if entity_registry.async_get_entity_id("binary_sensor", DOMAIN, new_unique_id) is None:
-                entity_registry.async_update_entity(entry.entity_id, new_unique_id=new_unique_id)
-            break
-
-
-async def async_setup(hass, async_add_entities):
-    """Old way of setting up the Daikin sensors.
-
-    Can only be called when a user accidentally mentions the platform in their
-    config. But even in that case it would have been ignored.
-    """
+    for metadata in ENTITY_METADATA
+    if metadata.translation_key in BINARY_SENSOR_TRANSLATION_KEYS
+}
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
+    config_entry: DaikinOnectaConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up Daikin climate based on config_entry."""
+    """Set up Daikin binary sensors."""
     coordinator: OnectaDataUpdateCoordinator = config_entry.runtime_data
-    sensors = []
-    for device in (coordinator.data or {}).values():
-        for management_point in device.device.management_points:
-            for value, characteristic in management_point.scalar_characteristics().items():
-                if characteristic.values is None and isinstance(characteristic.value, bool):
-                    sensors.append(
-                        DaikinBinarySensor(
-                            device,
-                            coordinator,
-                            management_point.embedded_id,
-                            management_point.management_point_type,
-                            value,
-                        )
-                    )
-
-    async_add_entities(sensors)
+    add_entities_on_coordinator_update(
+        hass,
+        config_entry,
+        coordinator,
+        async_add_entities,
+        lambda is_known: _create_binary_sensors(coordinator, is_known),
+    )
 
 
-class DaikinBinarySensor(DaikinEntity, BinarySensorEntity):
+def _create_binary_sensors(
+    coordinator: OnectaDataUpdateCoordinator,
+    is_known: EntityIdChecker,
+) -> list[DaikinBinarySensor]:
+    """Create supported binary sensors from the current cloud model."""
+    sensors: list[DaikinBinarySensor] = []
+    for device, management_point in iter_management_points(coordinator):
+        for value, _characteristic in scalar_characteristics_for_platform(
+            management_point,
+            Platform.BINARY_SENSOR,
+            gateway_online=device.gateway_online,
+        ):
+            unique_id = management_point_unique_id(
+                device.id, management_point.embedded_id, value
+            )
+            if is_known(Platform.BINARY_SENSOR, unique_id):
+                continue
+            sensors.append(
+                DaikinBinarySensor(
+                    device,
+                    coordinator,
+                    management_point.embedded_id,
+                    BINARY_SENSOR_DESCRIPTIONS[value],
+                )
+            )
+    return sensors
+
+
+class DaikinBinarySensor(DaikinManagementPointEntity, BinarySensorEntity):
     """Represent a boolean Daikin characteristic."""
 
     def __init__(
         self,
         device: DaikinOnectaDevice,
-        coordinator,
-        embedded_id,
-        management_point_type,
-        value,
+        coordinator: OnectaDataUpdateCoordinator,
+        embedded_id: str,
+        description: BinarySensorEntityDescription,
     ) -> None:
         """Initialize the binary sensor from a device characteristic."""
-        _LOGGER.info("DaikinBinarySensor '%s' '%s'", management_point_type, value)
-        super().__init__(device, coordinator, embedded_id, management_point_type)
-        self._management_point_type = management_point_type
-        self._value = value
-        self._attr_unique_id = f"{self._device.id}_{self._embedded_id}_{self._value}"
-        self._attr_has_entity_name = True
-        self.entity_description = BINARY_SENSOR_DESCRIPTIONS[value]
+        super().__init__(device, coordinator, embedded_id)
+        self.entity_description = description
+        self._attr_unique_id = management_point_unique_id(
+            self._device_id, self._embedded_id, self.entity_description.key
+        )
+        management_point = self._management_point
+        if (
+            self.entity_description.key == "isInErrorState"
+            and management_point is not None
+            and management_point.management_point_type == "gateway"
+        ):
+            self._attr_translation_key = "gateway_isinerrorstate"
         self.update_state()
-        _LOGGER.info(
-            "Device '%s:%s' supports binary sensor '%s'",
-            device.name,
-            self._embedded_id,
-            self._value,
+
+    @override
+    def update_state(self) -> None:
+        """Refresh the state and platform exposure from current device data."""
+        self._attr_is_on = self.sensor_value()
+        self._is_exposed_on_platform = self._characteristic_exposed_on(
+            self.entity_description.key, Platform.BINARY_SENSOR
         )
 
-    def update_state(self) -> None:
-        """Refresh the state from the current device data."""
-        self._attr_is_on = self.sensor_value()
-
-    @callback
-    @override
-    def _handle_coordinator_update(self) -> None:
-        self.update_state()
-        self.async_write_ha_state()
-
-    def sensor_value(self):
+    def sensor_value(self) -> bool | None:
         """Return the binary characteristic value."""
-        point = self._device.management_point(self._embedded_id)
-        characteristic = point.scalar_characteristic(self._value) if point is not None else None
+        characteristic = self._characteristic(self.entity_description.key)
         result = characteristic.value if characteristic is not None else None
-        _LOGGER.debug("Device '%s' binary sensor '%s' value '%s'", self._device.name, self._value, result)
-        return result
+        if isinstance(result, bool):
+            return result
+        if result == "on":
+            return True
+        if result == "off":
+            return False
+        return None
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Return whether the source characteristic is still available."""
+        return super().available and self._is_exposed_on_platform

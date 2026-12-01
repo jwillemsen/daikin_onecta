@@ -1,58 +1,60 @@
 {
   "entity": {
-    "climate": {
-      "leavingwatertemperature": {
-        "state_attributes": {
-          "preset_mode": {
-            "state": {
-              "none": "mdi:close-circle-outline"
-            }
-          }
-        }
-      },
-      "leavingwateroffset": {
-        "state_attributes": {
-          "preset_mode": {
-            "state": {
-              "none": "mdi:close-circle-outline"
-            }
-          }
-        }
-      },
-      "roomtemperature": {
-        "state_attributes": {
-          "fan_mode": {
-            "state": {
-              "auto": "mdi:fan-auto",
-              "quiet": "mdi:fan-chevron-down",
-              "1": "mdi:numeric-1",
-              "2": "mdi:numeric-2",
-              "3": "mdi:numeric-3",
-              "4": "mdi:numeric-4",
-              "5": "mdi:numeric-5"
-            }
-          },
-          "swing_horizontal_mode": {
-            "state": {
-              "stop": "mdi:arrow-oscillating-off",
-              "swing": "mdi:arrow-left-right"
-            }
-          },
-          "swing_mode": {
-            "state": {
-              "stop": "mdi:arrow-oscillating-off",
-              "swing": "mdi:arrow-up-down",
-              "windnice": "mdi:waves",
-              "floorheatingairflow": "mdi:arrow-right-bottom"
-            }
-          },
-          "preset_mode": {
-            "state": {
-              "none": "mdi:close-circle-outline"
-            }
-          }
-        }
-      }
+    "button": {
+      "refresh": { "default": "mdi:refresh" }
+    },
+    "binary_sensor": {
+      "daylightsavingtimeenabled": { "default": "mdi:information-outline" },
+      "iscoolheatmaster": { "default": "mdi:information-outline" },
+      "isfirmwareupdatesupported": { "default": "mdi:information-outline" },
+      "isholidaymodeactive": { "default": "mdi:information-outline" },
+      "isininstallerstate": { "default": "mdi:information-outline" },
+      "islockfunctionenabled": { "default": "mdi:information-outline" },
+      "ispowerfulmodeactive": { "default": "mdi:information-outline" },
+      "ledenabled": { "default": "mdi:information-outline" }
+    },
+    "number": {
+      "leaving_water_offset": { "default": "mdi:thermometer-plus" }
+    },
+    "select": {
+      "schedule": { "default": "mdi:calendar-clock" }
+    },
+    "sensor": {
+      "airpurificationmode": { "default": "mdi:alphabetical" },
+      "controlmode": { "default": "mdi:alphabetical" },
+      "currentpowerconsumption": { "default": "mdi:lightning-bolt" },
+      "currentthermaloutput": { "default": "mdi:fire" },
+      "datetime": { "default": "mdi:information-outline" },
+      "errorcode": { "default": "mdi:information-outline" },
+      "fanmotorrotationspeed": { "default": "mdi:fan" },
+      "heatupmode": { "default": "mdi:alphabetical" },
+      "holiday_end_date": { "default": "mdi:calendar-end" },
+      "holiday_start_date": { "default": "mdi:calendar-start" },
+      "ipaddress": { "default": "mdi:ip-network" },
+      "operationmode": { "default": "mdi:alphabetical" },
+      "ratelimitremainingday": { "default": "mdi:information-outline" },
+      "regioncode": { "default": "mdi:information-outline" },
+      "setpointmode": { "default": "mdi:alphabetical" },
+      "sgtin": { "default": "mdi:information-outline" },
+      "ssid": { "default": "mdi:access-point-network" },
+      "tanktemperature": { "default": "mdi:bathtub-outline" },
+      "timezone": { "default": "mdi:information-outline" },
+      "wificonnectionssid": { "default": "mdi:access-point-network" },
+      "wificonnectionstrength": { "default": "mdi:wifi" }
+    },
+    "switch": {
+      "economode": { "default": "mdi:leaf" },
+      "onoffmode": { "default": "mdi:power" },
+      "powerfulmode": { "default": "mdi:rocket-launch" },
+      "streamermode": { "default": "mdi:air-filter" }
+    },
+    "update": {
+      "firmwareupdate": { "default": "mdi:update" }
     }
+  },
+  "services": {
+    "get_schedule_data": { "service": "mdi:download" },
+    "set_holiday_period": { "service": "mdi:calendar-range" },
+    "set_schedule_data": { "service": "mdi:upload" }
   }
 }

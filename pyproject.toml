@@ -1,6 +1,7 @@
 [tool.ruff]
-required-version = ">=0.16.9"
-line-length = 150
+required-version = ">=0.17.6"
+line-length = 88
+target-version = "py314"
 
 [tool.ruff.lint]
 select = [
@@ -151,7 +152,7 @@ split-on-trailing-comma = false
 
 [tool.ruff.lint.per-file-ignores]
 # Test modules import shared fixtures from their local conftest module.
-"tests/**" = ["TID251"]
+"tests/**" = ["TID251", "SLF001", "PLR0917"]
 
 [tool.ruff.lint.pylint]
 max-statements = 250
@@ -168,6 +169,7 @@ python_version = "3.14"
 show_error_codes = true
 check_untyped_defs = true
 no_implicit_optional = true
+explicit_package_bases = true
 [tool.pylint.main]
 load-plugins = ["pylint_home_assistant"]
 

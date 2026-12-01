@@ -11,6 +11,29 @@
 
 Home Assistant Integration for Daikin devices using the Daikin Onecta API.
 
+## Version 6
+
+Version 6 brings the complete Daikin Onecta implementation prepared for Home
+Assistant Core to this custom integration. It adds automatic discovery of all
+supported management-point capabilities across climate, fan, water heater,
+number, select, sensor, binary sensor, switch, and update platforms. It also
+includes account diagnostics, system health, holiday-date support, raw schedule
+import/export actions, dynamic device discovery, and registry migrations from
+earlier custom releases.
+
+The custom integration intentionally retains two features that are not part of
+the proposed Core integration:
+
+- an account refresh button that safely respects Daikin Retry-After and
+  post-write cooldown deadlines;
+- configurable high- and low-frequency polling periods, their start times, and
+  the post-write cooldown. User-selected intervals remain subject to the
+  integration's daily API-budget protection and can therefore be increased when
+  needed to remain within Daikin's quota.
+
+Version 6 requires Home Assistant 2027.1 or newer and uses
+`daikin-onecta>=0.7.7`.
+
 > [!IMPORTANT]
 > In order to use this integration you need to create an account on the Daikin Developer Portal at https://developer.cloud.daikineurope.com/login. The status of the Daikin Cloud can be found online at https://daikincloudsolutions.statuspage.io.
 
