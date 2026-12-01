@@ -4,15 +4,43 @@ from collections.abc import Iterator
 
 from homeassistant.const import Platform
 
-from daikin_onecta.models import Characteristic, EnergyAggregate, ManagementPoint
+from daikin_onecta.models import (
+    Characteristic,
+    ClimateControl,
+    EnergyAggregate,
+    ManagementPoint,
+)
 
 from .const import (
     BINARY_SENSOR_KEYS,
+    CLIMATE_ENTITY_DESCRIPTIONS,
     CLIMATE_SETPOINT_TYPES,
     ENERGY_AGGREGATE_PERIODS,
+    LEAVING_WATER_OFFSET,
     SENSOR_KEYS,
     SWITCH_KEYS,
 )
+
+
+def has_other_climate_setpoint(climate_control: ClimateControl) -> bool:
+    """Return whether a climate point has a non-offset target."""
+    return any(
+        setpoint_type != LEAVING_WATER_OFFSET
+        and setpoint_type in CLIMATE_ENTITY_DESCRIPTIONS
+        for setpoint_type in climate_control.setpoint_types
+    )
+
+
+def has_firmware_update_entity(point: ManagementPoint) -> bool:
+    """Return whether a point exposes actual firmware-update controls."""
+    return point.firmware is not None and (
+        (
+            point.is_firmware_update_supported is not None
+            and point.is_firmware_update_supported.value is True
+        )
+        or point.firmware_update is not None
+        or point.firmware_update_status is not None
+    )
 
 
 def has_air_purifier_power(point: ManagementPoint | None) -> bool:

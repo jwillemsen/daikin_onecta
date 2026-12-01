@@ -3,11 +3,17 @@
 from collections import defaultdict
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .const import DOMAIN, ENTITY_METADATA
+from .const import DOMAIN, ENTITY_METADATA, LEAVING_WATER_OFFSET
 from .device import DaikinOnectaDevice
+from .discovery import (
+    has_firmware_update_entity,
+    has_other_climate_setpoint,
+    scalar_platform_for_point,
+)
 from .utils import management_point_unique_id
 
 
@@ -58,6 +64,67 @@ def migrate_legacy_registry_entries(
     """Migrate v5 management-point identifiers without replacing entries."""
     _migrate_device_identifiers(hass, config_entry, devices)
     _migrate_entity_unique_ids(hass, config_entry, devices)
+    _remove_obsolete_v5_entities(hass, config_entry, devices)
+
+
+def _remove_obsolete_v5_entities(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    devices: dict[str, DaikinOnectaDevice],
+) -> None:
+    """Remove v5 entries that v6 intentionally exposes differently."""
+    obsolete: set[tuple[str, str]] = set()
+    scalar_domains = {
+        Platform.BINARY_SENSOR.value,
+        Platform.SENSOR.value,
+        Platform.SWITCH.value,
+    }
+
+    for device in devices.values():
+        for point in device.device.management_points:
+            if point.firmware is not None and not has_firmware_update_entity(point):
+                obsolete.add(
+                    (
+                        Platform.UPDATE.value,
+                        management_point_unique_id(
+                            device.id, point.embedded_id, "firmware"
+                        ),
+                    )
+                )
+
+            climate_control = point.climate_control
+            if (
+                climate_control is not None
+                and LEAVING_WATER_OFFSET in climate_control.setpoint_types
+                and has_other_climate_setpoint(climate_control)
+            ):
+                obsolete.add(
+                    (
+                        Platform.CLIMATE.value,
+                        management_point_unique_id(
+                            device.id, point.embedded_id, LEAVING_WATER_OFFSET
+                        ),
+                    )
+                )
+
+            for name in point.scalar_characteristics():
+                expected_platform = scalar_platform_for_point(point, name)
+                expected_domain = (
+                    expected_platform.value if expected_platform is not None else None
+                )
+                unique_id = management_point_unique_id(
+                    device.id, point.embedded_id, name
+                )
+                obsolete.update(
+                    (domain, unique_id)
+                    for domain in scalar_domains
+                    if domain != expected_domain
+                )
+
+    registry = er.async_get(hass)
+    for entry in er.async_entries_for_config_entry(registry, config_entry.entry_id):
+        if entry.platform == DOMAIN and (entry.domain, entry.unique_id) in obsolete:
+            registry.async_remove(entry.entity_id)
 
 
 def _migrate_device_identifiers(

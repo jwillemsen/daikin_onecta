@@ -1,17 +1,18 @@
 """Test migrations from earlier Daikin Onecta custom releases."""
 
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.daikin_onecta import async_migrate_entry
-from custom_components.daikin_onecta.const import DOMAIN
+from custom_components.daikin_onecta.const import DOMAIN, LEAVING_WATER_OFFSET
 from custom_components.daikin_onecta.device import DaikinOnectaDevice
 from custom_components.daikin_onecta.migration import migrate_legacy_registry_entries
 from custom_components.daikin_onecta.utils import management_point_unique_id
 
 from .conftest import FAKE_ACCESS_TOKEN
-from .platform_helpers import _load_gateway_devices
+from .platform_helpers import _async_setup_fixture, _load_gateway_devices
 
 
 async def test_migrate_account_entities_to_shared_unique_ids(
@@ -110,4 +111,115 @@ async def test_migrate_legacy_management_point_registry_entries(
     assert migrated_entity is not None
     assert migrated_entity.unique_id == management_point_unique_id(
         gateway.id, point.embedded_id, "onOffMode"
+    )
+
+
+async def test_upgrade_removes_obsolete_firmware_and_offset_entities(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Remove v5 entities replaced or no longer exposed by v6."""
+    gateway = _load_gateway_devices("altherma")[0]
+    gateway_point = gateway.management_point("gateway")
+    climate_point = gateway.management_point("climateControlMainZone")
+    assert gateway_point is not None
+    assert climate_point is not None
+    room_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "roomTemperature"
+    )
+    offset_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, LEAVING_WATER_OFFSET
+    )
+    firmware_unique_id = management_point_unique_id(
+        gateway.id, gateway_point.embedded_id, "firmware"
+    )
+    retained = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        room_unique_id,
+        config_entry=config_entry,
+        suggested_object_id="preserved_room_temperature",
+    )
+    obsolete_offset = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        offset_unique_id,
+        config_entry=config_entry,
+    )
+    obsolete_firmware = entity_registry.async_get_or_create(
+        Platform.UPDATE,
+        DOMAIN,
+        firmware_unique_id,
+        config_entry=config_entry,
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "altherma")
+
+    assert config_entry.minor_version == 4
+    assert (
+        entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, room_unique_id)
+        == retained.entity_id
+    )
+    assert entity_registry.async_get(obsolete_offset.entity_id) is None
+    assert entity_registry.async_get(obsolete_firmware.entity_id) is None
+    assert entity_registry.async_get_entity_id(
+        Platform.NUMBER, DOMAIN, offset_unique_id
+    )
+
+
+async def test_upgrade_removes_scalar_entity_from_old_platform(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Remove a v5 scalar entity when v6 assigns its key to another platform."""
+    gateways = _load_gateway_devices("altherma")
+    gateway = gateways[1]
+    point = gateway.management_point("indoorUnit")
+    assert point is not None
+    unique_id = management_point_unique_id(
+        gateway.id, point.embedded_id, "dryKeepSetting"
+    )
+    obsolete = entity_registry.async_get_or_create(
+        Platform.SENSOR,
+        DOMAIN,
+        unique_id,
+        config_entry=config_entry,
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "altherma")
+
+    assert entity_registry.async_get(obsolete.entity_id) is None
+    assert entity_registry.async_get_entity_id(
+        Platform.BINARY_SENSOR, DOMAIN, unique_id
+    )
+
+
+async def test_upgrade_preserves_supported_firmware_update_entity(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Keep a v5 firmware entity when v6 can install an offered update."""
+    gateway = _load_gateway_devices("altherma_firmwareupdate")[0]
+    point = gateway.management_point("gateway")
+    assert point is not None
+    unique_id = management_point_unique_id(gateway.id, point.embedded_id, "firmware")
+    retained = entity_registry.async_get_or_create(
+        Platform.UPDATE,
+        DOMAIN,
+        unique_id,
+        config_entry=config_entry,
+        suggested_object_id="preserved_firmware_update",
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "altherma_firmwareupdate")
+
+    assert (
+        entity_registry.async_get_entity_id(Platform.UPDATE, DOMAIN, unique_id)
+        == retained.entity_id
     )

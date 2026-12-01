@@ -19,6 +19,7 @@ from daikin_onecta.models import ManagementPoint
 from .const import ENTITY_METADATA, entity_description_kwargs
 from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
+from .discovery import has_firmware_update_entity
 from .entity import (
     DaikinManagementPointEntity,
     EntityIdChecker,
@@ -70,15 +71,7 @@ def _create_firmware_entities(
             management_point,
         )
         for device, management_point in iter_management_points(coordinator)
-        if management_point.firmware is not None
-        and (
-            (
-                management_point.is_firmware_update_supported is not None
-                and management_point.is_firmware_update_supported.value is True
-            )
-            or management_point.firmware_update is not None
-            or management_point.firmware_update_status is not None
-        )
+        if has_firmware_update_entity(management_point)
         and not is_known(
             Platform.UPDATE,
             management_point_unique_id(
