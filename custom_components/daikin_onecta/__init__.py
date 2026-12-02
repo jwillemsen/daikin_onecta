@@ -86,8 +86,10 @@ async def update_listener(
     hass: HomeAssistant, config_entry: DaikinOnectaConfigEntry
 ) -> None:
     """Apply changed polling options without reloading the entry."""
-    config_entry.runtime_data.update_settings(config_entry)
-    config_entry.runtime_data.async_update_listeners()
+    if config_entry.runtime_data.update_settings(config_entry):
+        await config_entry.runtime_data.async_refresh()
+    else:
+        config_entry.runtime_data.async_update_listeners()
 
 
 async def async_migrate_entry(

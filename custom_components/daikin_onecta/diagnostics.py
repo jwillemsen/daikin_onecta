@@ -54,16 +54,22 @@ REDACTED_SENSOR_TRANSLATION_KEYS = {
 
 
 def _entity_diagnostics(
-    hass: HomeAssistant, entry: DaikinOnectaConfigEntry
+    hass: HomeAssistant,
+    entry: DaikinOnectaConfigEntry,
+    device_id: str | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Return registry and state details for all entities of an entry."""
     entity_registry = er.async_get(hass)
     entities: dict[str, dict[str, Any]] = {}
+    entity_entries = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    if device_id is not None:
+        entity_entries = [
+            entity_entry
+            for entity_entry in entity_entries
+            if entity_entry.device_id == device_id
+        ]
     for index, entity_entry in enumerate(
-        sorted(
-            er.async_entries_for_config_entry(entity_registry, entry.entry_id),
-            key=lambda entity_entry: entity_entry.entity_id,
-        )
+        sorted(entity_entries, key=lambda entity_entry: entity_entry.entity_id)
     ):
         state = hass.states.get(entity_entry.entity_id)
         entity_info: dict[str, Any] = {
@@ -167,7 +173,7 @@ async def async_get_device_diagnostics(
             },
             "options": dict(entry.options),
             "oauth2_token_valid": coordinator.session.valid_token,
-            "entities": _entity_diagnostics(hass, entry),
+            "entities": _entity_diagnostics(hass, entry, device.id),
         },
         TO_REDACT,
     )

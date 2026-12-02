@@ -430,7 +430,7 @@ class TestOnectaDataUpdateCoordinator:
         """High scan interval should apply during high-frequency window."""
         _move_to_local_time(freezer, datetime(2023, 1, 1, 10, 0, 0))
 
-        expected = timedelta(seconds=594)
+        expected = timedelta(minutes=10)
         result = coordinator._determine_update_interval()
         assert result == expected
 
@@ -442,7 +442,7 @@ class TestOnectaDataUpdateCoordinator:
         """Low scan interval should apply outside transition windows."""
         _move_to_local_time(freezer, datetime(2023, 1, 1, 23, 0, 0))
 
-        expected = timedelta(seconds=1782)
+        expected = timedelta(minutes=30)
         result = coordinator._determine_update_interval()
         assert result == expected
 
@@ -508,7 +508,7 @@ class TestOnectaDataUpdateCoordinator:
         )
         _move_to_local_time(freezer, datetime(2023, 1, 1, 22, 5))
 
-        assert coordinator._determine_update_interval() == timedelta(minutes=240)
+        assert coordinator._determine_update_interval() == timedelta(minutes=10)
         mock_random.randint.assert_not_called()
 
     @pytest.mark.parametrize(
@@ -556,9 +556,9 @@ class TestOnectaDataUpdateCoordinator:
 
         high_interval, low_interval = coordinator._polling_intervals()
 
-        assert high_interval == timedelta(seconds=594)
-        assert low_interval == timedelta(seconds=1782)
-        assert ceil(15 * 3600 / 594) + ceil(9 * 3600 / 1782) == 110
+        assert high_interval == timedelta(minutes=10)
+        assert low_interval == timedelta(minutes=30)
+        assert ceil(15 * 3600 / 600) + ceil(9 * 3600 / 1800) <= 110
 
     async def test_transient_command_token_failure_returns_failure(
         self,
@@ -671,19 +671,19 @@ class TestOnectaDataUpdateCoordinator:
         coordinator.client.rate_limit = RateLimit(day_limit=400)
 
         assert coordinator._polling_intervals() == (
-            timedelta(seconds=296),
-            timedelta(seconds=888),
+            timedelta(minutes=10),
+            timedelta(minutes=30),
         )
 
     async def test_polling_intervals_cap_a_1000_daily_limit(
         self, coordinator: OnectaDataUpdateCoordinator
     ) -> None:
-        """Keep a 1000-call daily limit at the three-minute polling floor."""
+        """Keep defaults from polling faster when Daikin allows more calls."""
         coordinator.client.rate_limit = RateLimit(day_limit=1000)
 
         assert coordinator._polling_intervals() == (
-            timedelta(minutes=3),
-            timedelta(minutes=9),
+            timedelta(minutes=10),
+            timedelta(minutes=30),
         )
 
     async def test_cloud_response_updates_polling_interval_from_daily_limit(
@@ -700,22 +700,22 @@ class TestOnectaDataUpdateCoordinator:
 
         await _async_fire_coordinator_update(hass, coordinator, freezer)
 
-        assert coordinator.update_interval == timedelta(seconds=296)
+        assert coordinator.update_interval == timedelta(minutes=10)
 
     @pytest.mark.parametrize(
         ("now", "expected"),
         [
             (
                 datetime(2023, 1, 1, 6, 59),
-                timedelta(seconds=594),
+                timedelta(minutes=10),
             ),
             (
                 datetime(2023, 1, 1, 21, 59),
-                timedelta(seconds=594),
+                timedelta(minutes=10),
             ),
             (
                 datetime(2023, 1, 1, 6, 59, 59, 500000),
-                timedelta(seconds=594),
+                timedelta(minutes=10),
             ),
         ],
     )
@@ -762,7 +762,7 @@ class TestOnectaDataUpdateCoordinator:
                 amsterdam,
             ),
         ):
-            assert coordinator._determine_update_interval() == timedelta(minutes=3)
+            assert coordinator._determine_update_interval() == timedelta(minutes=5)
 
     async def test_scan_interval_preserves_dst_fold_at_window_boundary(
         self,
@@ -807,12 +807,12 @@ class TestOnectaDataUpdateCoordinator:
     ) -> None:
         """During transition, randomize within the calculated poll intervals."""
         _move_to_local_time(freezer, datetime(2023, 1, 1, 22, 5, 0))
-        mock_random.randint.return_value = 594
+        mock_random.randint.return_value = 600
 
-        expected = timedelta(seconds=594)
+        expected = timedelta(minutes=10)
         result = coordinator._determine_update_interval()
         assert result == expected
-        mock_random.randint.assert_called_once_with(594, 1782)
+        mock_random.randint.assert_called_once_with(600, 1800)
 
     async def test_rate_limit_uses_update_failed_retry_after(
         self,
@@ -1038,6 +1038,8 @@ class TestOnectaDataUpdateCoordinator:
     ) -> None:
         """One manual update for multiple climate entities makes one cloud call."""
         await _async_setup_fixture(hass, config_entry, "altherma")
+        coordinator = config_entry.runtime_data
+        expected_interval = coordinator._determine_update_interval()
         mock_onecta_client.get_gateway_devices.return_value = _load_gateway_devices(
             "altherma"
         )
@@ -1052,6 +1054,7 @@ class TestOnectaDataUpdateCoordinator:
         )
 
         mock_onecta_client.get_gateway_devices.assert_awaited_once_with()
+        assert coordinator.update_interval == expected_interval
 
     async def test_scheduled_update_respects_write_polling_backoff(
         self,

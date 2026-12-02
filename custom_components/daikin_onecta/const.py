@@ -19,6 +19,7 @@ from homeassistant.const import (
 )
 
 DOMAIN = "daikin_onecta"
+CONFIG_ENTRY_MINOR_VERSION = 5
 
 CONF_HOMEKIT_FAN_MODE_ALIASES = "homekit_fan_mode_aliases"
 

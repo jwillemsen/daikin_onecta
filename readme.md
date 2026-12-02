@@ -32,7 +32,7 @@ the proposed Core integration:
   needed to remain within Daikin's quota.
 
 Version 6 requires Home Assistant 2026.12 or newer and uses
-`daikin-onecta>=0.7.7`.
+`daikin-onecta==0.7.7`.
 
 > [!IMPORTANT]
 > In order to use this integration you need to create an account on the Daikin Developer Portal at https://developer.cloud.daikineurope.com/login. The status of the Daikin Cloud can be found online at https://daikincloudsolutions.statuspage.io.

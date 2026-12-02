@@ -70,15 +70,14 @@ def migrate_legacy_registry_entries(
     """Migrate v5 management-point identifiers without replacing entries."""
     _migrate_device_identifiers(hass, config_entry, devices)
     _migrate_entity_unique_ids(hass, config_entry, devices)
-    _remove_obsolete_v5_entities(hass, config_entry, devices)
 
 
-def _remove_obsolete_v5_entities(
+def remove_obsolete_v5_entities(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
     devices: dict[str, DaikinOnectaDevice],
 ) -> None:
-    """Remove v5 entries that v6 intentionally exposes differently."""
+    """Remove v5 entries that v6 intentionally exposes differently once."""
     obsolete: set[tuple[str, str]] = set()
     scalar_domains = {
         Platform.BINARY_SENSOR.value,

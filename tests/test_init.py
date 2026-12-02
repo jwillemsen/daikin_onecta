@@ -30,6 +30,17 @@ _ALTHERMA_DOMESTIC_HOT_WATER_CHILD_IDENTIFIER = (
 )
 
 
+def test_runtime_translations_are_self_contained() -> None:
+    """Keep custom-component translations independent of core references."""
+    translations = Path("custom_components/daikin_onecta/translations")
+    for path in translations.glob("*.json"):
+        content = path.read_text()
+        data = json.loads(content)
+        assert "[%key:" not in content
+        assert "roomtemperature" not in data.get("entity", {}).get("climate", {})
+        assert "homekit_fan_mode_aliases" in data["options"]["step"]["init"]["data"]
+
+
 async def test_unload_config_entry_cancels_post_write_refresh(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
@@ -50,6 +61,45 @@ async def test_unload_config_entry_cancels_post_write_refresh(
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     mock_onecta_client.get_gateway_devices.assert_not_awaited()
+
+
+async def test_polling_options_reschedule_existing_timer(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Apply a changed polling interval to the already scheduled refresh."""
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    coordinator = config_entry.runtime_data
+    previous_interval = coordinator.update_interval
+    assert previous_interval is not None
+    mock_onecta_client.get_gateway_devices.reset_mock()
+
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={
+            "high_scan_interval": 60,
+            "low_scan_interval": 60,
+            "high_scan_start": "07:00:00",
+            "low_scan_start": "07:00:00",
+        },
+    )
+    await hass.async_block_till_done()
+
+    assert coordinator.update_interval == timedelta(hours=1)
+    mock_onecta_client.get_gateway_devices.assert_awaited_once_with()
+    mock_onecta_client.get_gateway_devices.reset_mock()
+
+    freezer.tick(previous_interval)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    mock_onecta_client.get_gateway_devices.assert_not_awaited()
+
+    freezer.tick(timedelta(hours=1) - previous_interval)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    mock_onecta_client.get_gateway_devices.assert_awaited_once_with()
 
 
 async def test_setup_with_gateway_missing_management_points(

@@ -50,9 +50,9 @@ from daikin_onecta.exceptions import (
 from daikin_onecta.models import GatewayDevice
 from daikin_onecta.rate_limit import RateLimit
 
-from .const import DOMAIN
+from .const import CONFIG_ENTRY_MINOR_VERSION, DOMAIN
 from .device import DaikinOnectaDevice, management_point_device_info
-from .migration import migrate_legacy_registry_entries
+from .migration import migrate_legacy_registry_entries, remove_obsolete_v5_entities
 from .utils import management_point_unique_id
 
 _LOGGER = logging.getLogger(__name__)
@@ -65,6 +65,12 @@ _SITES_DIAGNOSTICS_CACHE_DURATION = timedelta(hours=6)
 _DEFAULT_DAILY_CALL_LIMIT = 200
 _POLLING_BUDGET_FRACTION = 0.55
 _MINIMUM_POLL_INTERVAL = timedelta(minutes=3)
+_POLLING_SCHEDULE_OPTION_KEYS = (
+    "high_scan_interval",
+    "low_scan_interval",
+    "high_scan_start",
+    "low_scan_start",
+)
 
 type DaikinOnectaConfigEntry = ConfigEntry[OnectaDataUpdateCoordinator]
 
@@ -120,6 +126,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         self._manual_refresh_previous_sequences: list[int] = []
         self._unsub_post_write_refresh: CALLBACK_TYPE | None = None
         self._sites_cache: tuple[datetime, list[Site]] | None = None
+        self._polling_schedule_options = self._polling_schedule_settings(config_entry)
 
         super().__init__(
             hass,
@@ -129,9 +136,22 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             update_interval=self._determine_update_interval(),
         )
 
-    def update_settings(self, config_entry: DaikinOnectaConfigEntry) -> None:
+    def update_settings(self, config_entry: DaikinOnectaConfigEntry) -> bool:
         """Apply updated polling options."""
+        polling_schedule_options = self._polling_schedule_settings(config_entry)
+        options_changed = polling_schedule_options != self._polling_schedule_options
+        self._polling_schedule_options = polling_schedule_options
         self.update_interval = self._determine_update_interval()
+        return options_changed
+
+    @staticmethod
+    def _polling_schedule_settings(
+        config_entry: DaikinOnectaConfigEntry,
+    ) -> tuple[object, ...]:
+        """Return options that affect the coordinator's polling timer."""
+        return tuple(
+            config_entry.options.get(key) for key in _POLLING_SCHEDULE_OPTION_KEYS
+        )
 
     def _post_write_cooldown(self) -> timedelta:
         """Return the configured delay before polling after a write."""
@@ -578,11 +598,14 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                 ) from err
 
             if cloud_devices is None:
-                retry_after = (
-                    self._polling_backoff_remaining() or self._post_write_cooldown()
+                retry_after = self._polling_backoff_remaining() or (
+                    self._post_write_cooldown_remaining()
                 )
-                self.update_interval = retry_after
-                if not self.last_update_success:
+                if retry_after is None:
+                    self.update_interval = self._determine_update_interval()
+                else:
+                    self.update_interval = retry_after
+                if retry_after is not None and not self.last_update_success:
                     raise UpdateFailed(
                         translation_domain=DOMAIN,
                         translation_key=(
@@ -619,6 +642,23 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                         )
                     if registry_metadata_changed and previous_devices is not None:
                         self._async_register_device(device)
+
+                if (
+                    cloud_device_ids
+                    and self.config_entry.minor_version < CONFIG_ENTRY_MINOR_VERSION
+                ):
+                    remove_obsolete_v5_entities(
+                        self.hass,
+                        self.config_entry,
+                        {
+                            device_id: devices[device_id]
+                            for device_id in cloud_device_ids
+                        },
+                    )
+                    self.hass.config_entries.async_update_entry(
+                        self.config_entry,
+                        minor_version=CONFIG_ENTRY_MINOR_VERSION,
+                    )
 
                 self.update_interval = self._determine_update_interval()
 
@@ -687,13 +727,11 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                 scan_interval = min(
                     scan_interval, max(high_scan_interval, boundary_delay)
                 )
+            elif boundary_delay < high_scan_interval:
+                # Never schedule a zero-length or excessively short interval.
+                scan_interval = high_scan_interval
             else:
-                # Keep a valid polling interval when the next boundary is less
-                # than one high-frequency interval away. In particular, converting
-                # a fractional-second delay to an integer must not result in zero.
-                scan_interval = max(
-                    high_scan_interval, min(scan_interval, boundary_delay)
-                )
+                scan_interval = min(scan_interval, boundary_delay)
 
         return timedelta(seconds=scan_interval)
 
@@ -735,7 +773,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         minimum_interval = int(_MINIMUM_POLL_INTERVAL.total_seconds())
         high_interval = max(
             minimum_interval,
-            int(requested_high.total_seconds()) if configured_high is not None else 0,
+            int(requested_high.total_seconds()),
             ceil(
                 (high_window_seconds + low_window_seconds / interval_ratio)
                 / daily_budget
@@ -743,7 +781,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         )
         low_interval = max(
             minimum_interval,
-            int(requested_low.total_seconds()) if configured_low is not None else 0,
+            int(requested_low.total_seconds()),
             ceil(high_interval * interval_ratio),
         )
 
@@ -755,7 +793,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             high_interval += 1
             low_interval = max(
                 minimum_interval,
-                int(requested_low.total_seconds()) if configured_low is not None else 0,
+                int(requested_low.total_seconds()),
                 ceil(high_interval * interval_ratio),
             )
 

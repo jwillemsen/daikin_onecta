@@ -9,7 +9,7 @@
       'disabled_by': None,
       'discovery_keys': '**REDACTED**',
       'domain': 'daikin_onecta',
-      'minor_version': 4,
+      'minor_version': 5,
       'options': dict({
       }),
       'pref_disable_new_entities': False,

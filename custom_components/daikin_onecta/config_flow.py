@@ -26,7 +26,7 @@ from daikin_onecta import (
     get_account_id,
 )
 
-from .const import CONF_HOMEKIT_FAN_MODE_ALIASES, DOMAIN
+from .const import CONF_HOMEKIT_FAN_MODE_ALIASES, CONFIG_ENTRY_MINOR_VERSION, DOMAIN
 
 OAUTH_SCOPES = [
     "openid",
@@ -81,7 +81,7 @@ class FlowHandler(
 
     # See https://developers.home-assistant.io/docs/core/platform/application_credentials/
     VERSION = 1
-    MINOR_VERSION = 4
+    MINOR_VERSION = CONFIG_ENTRY_MINOR_VERSION
     DOMAIN = DOMAIN
 
     @property

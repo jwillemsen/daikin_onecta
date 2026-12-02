@@ -1,7 +1,7 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
+      "already_configured": "Account is already configured",
       "cannot_connect": "Unable to connect to the Daikin API.",
       "invalid_auth": "The Daikin API rejected the authentication token.",
       "invalid_token": "Invalid or expired token; please restart OAuth setup.",
@@ -9,7 +9,7 @@
       "wrong_account": "Please ensure you reconfigure against the same account."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Successfully authenticated"
     },
     "step": {
       "oauth_discovery": {
@@ -17,16 +17,16 @@
       },
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Application credentials"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "The credentials you want to use to authenticate."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Pick authentication method"
       },
       "reauth_confirm": {
         "description": "The Daikin Onecta integration needs to re-authenticate your account",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Authentication expired for {name}"
       }
     }
   },
@@ -118,34 +118,34 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::fan_mode::state::fixed%]",
-              "quiet": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::fan_mode::state::quiet%]"
+              "fixed": "Fixed",
+              "quiet": "Quiet"
             }
           },
           "swing_horizontal_mode": {
             "state": {
-              "1": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::1%]",
-              "2": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::2%]",
-              "3": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::3%]",
-              "4": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::4%]",
-              "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::5%]",
-              "6": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::6%]",
-              "7": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::7%]",
-              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::fixed%]",
-              "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::floorheatingairflow%]",
-              "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::windnice%]"
+              "1": "Position 1 (leftmost)",
+              "2": "Position 2",
+              "3": "Position 3",
+              "4": "Position 4",
+              "5": "Position 5",
+              "6": "Position 6",
+              "7": "Position 7 (rightmost)",
+              "fixed": "Fixed",
+              "floorheatingairflow": "Floor heating airflow",
+              "windnice": "Comfort airflow"
             }
           },
           "swing_mode": {
             "state": {
-              "1": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::1%]",
-              "2": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::2%]",
-              "3": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::3%]",
-              "4": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::4%]",
-              "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::5%]",
-              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::fixed%]",
-              "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::floorheatingairflow%]",
-              "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::windnice%]"
+              "1": "Position 1 (highest)",
+              "2": "Position 2",
+              "3": "Position 3",
+              "4": "Position 4",
+              "5": "Position 5 (lowest)",
+              "fixed": "Fixed",
+              "floorheatingairflow": "Floor heating airflow",
+              "windnice": "Comfort airflow"
             }
           }
         }
@@ -155,34 +155,34 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::fan_mode::state::fixed%]",
-              "quiet": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::fan_mode::state::quiet%]"
+              "fixed": "Fixed",
+              "quiet": "Quiet"
             }
           },
           "swing_horizontal_mode": {
             "state": {
-              "1": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::1%]",
-              "2": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::2%]",
-              "3": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::3%]",
-              "4": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::4%]",
-              "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::5%]",
-              "6": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::6%]",
-              "7": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::7%]",
-              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::fixed%]",
-              "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::floorheatingairflow%]",
-              "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::windnice%]"
+              "1": "Position 1 (leftmost)",
+              "2": "Position 2",
+              "3": "Position 3",
+              "4": "Position 4",
+              "5": "Position 5",
+              "6": "Position 6",
+              "7": "Position 7 (rightmost)",
+              "fixed": "Fixed",
+              "floorheatingairflow": "Floor heating airflow",
+              "windnice": "Comfort airflow"
             }
           },
           "swing_mode": {
             "state": {
-              "1": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::1%]",
-              "2": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::2%]",
-              "3": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::3%]",
-              "4": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::4%]",
-              "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::5%]",
-              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::fixed%]",
-              "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::floorheatingairflow%]",
-              "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::windnice%]"
+              "1": "Position 1 (highest)",
+              "2": "Position 2",
+              "3": "Position 3",
+              "4": "Position 4",
+              "5": "Position 5 (lowest)",
+              "fixed": "Fixed",
+              "floorheatingairflow": "Floor heating airflow",
+              "windnice": "Comfort airflow"
             }
           }
         }
@@ -231,12 +231,12 @@
           "preset_mode": {
             "state": {
               "anti_pollen": "Anti-pollen",
-              "auto": "[%key:common::state::auto%]",
+              "auto": "Auto",
               "auto_fan": "Auto fan",
               "circulator": "Circulator",
               "econo": "Econo",
               "moist": "Moist",
-              "off": "[%key:common::state::off%]"
+              "off": "Off"
             }
           }
         }
@@ -251,7 +251,7 @@
       "schedule": {
         "name": "Schedule",
         "state": {
-          "home_assistant_schedule_is_disabled": "[%key:common::state::off%]"
+          "home_assistant_schedule_is_disabled": "Off"
         }
       }
     },
@@ -260,13 +260,13 @@
         "name": "Air purification mode",
         "state": {
           "anti_pollen": "Anti-pollen",
-          "auto": "[%key:component::daikin_onecta::entity::sensor::operationmode::state::auto%]",
+          "auto": "Auto",
           "auto_fan": "Auto fan",
           "circulator": "Circulator",
           "econo": "Econo",
           "manual_fan": "Manual fan",
           "moist": "Moist",
-          "off": "[%key:common::state::off%]"
+          "off": "Off"
         }
       },
       "calculatedleavingwatertemperature": {
@@ -402,7 +402,7 @@
           "heating_day": "Heating day",
           "heating_night": "Heating night",
           "humidification": "Humidification",
-          "off": "[%key:common::state::off%]"
+          "off": "Off"
         }
       },
       "outdoortemperature": {
@@ -551,7 +551,7 @@
       "message": "Daikin API returned an invalid response"
     },
     "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
+      "message": "OAuth2 implementation unavailable, will retry"
     },
     "preset_mode_unavailable": {
       "message": "The requested preset mode is unavailable for {device}"
@@ -649,7 +649,8 @@
           "high_scan_start": "High frequency period start time",
           "low_scan_interval": "Low frequency period update interval (minutes)",
           "low_scan_start": "Low frequency period start time",
-          "scan_ignore": "Number of seconds that a data refresh is ignored after a command"
+          "scan_ignore": "Number of seconds that a data refresh is ignored after a command",
+          "homekit_fan_mode_aliases": "Expose HomeKit compatible fan speed aliases"
         },
         "description": "Configure Daikin Onecta Cloud polling",
         "title": "Daikin Onecta"

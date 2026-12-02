@@ -9,7 +9,11 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.daikin_onecta import async_migrate_entry
-from custom_components.daikin_onecta.const import DOMAIN, LEAVING_WATER_OFFSET
+from custom_components.daikin_onecta.const import (
+    CONFIG_ENTRY_MINOR_VERSION,
+    DOMAIN,
+    LEAVING_WATER_OFFSET,
+)
 from custom_components.daikin_onecta.device import DaikinOnectaDevice
 from custom_components.daikin_onecta.migration import migrate_legacy_registry_entries
 from custom_components.daikin_onecta.utils import management_point_unique_id
@@ -160,7 +164,7 @@ async def test_upgrade_removes_obsolete_firmware_and_offset_entities(
 
     await _async_setup_fixture(hass, config_entry, "altherma")
 
-    assert config_entry.minor_version == 4
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
     assert (
         entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, room_unique_id)
         == retained.entity_id
@@ -199,6 +203,30 @@ async def test_upgrade_removes_scalar_entity_from_old_platform(
     assert entity_registry.async_get_entity_id(
         Platform.BINARY_SENSOR, DOMAIN, unique_id
     )
+
+
+async def test_destructive_migration_cleanup_runs_only_once(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Do not remove registry entries from later partial gateway responses."""
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("climateControl")[0]
+    stale = entity_registry.async_get_or_create(
+        Platform.SENSOR,
+        DOMAIN,
+        management_point_unique_id(gateway.id, point.embedded_id, "onOffMode"),
+        config_entry=config_entry,
+    )
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+
+    await config_entry.runtime_data.async_refresh()
+
+    assert entity_registry.async_get(stale.entity_id) is not None
 
 
 async def test_upgrade_preserves_supported_firmware_update_entity(
@@ -359,6 +387,7 @@ async def test_gateway_returning_after_setup_is_migrated_before_discovery(
     mock_onecta_client.get_gateway_devices.return_value = [gateway]
     await config_entry.runtime_data.async_refresh()
 
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
     migrated_device = device_registry.async_get(legacy_device.id)
     assert migrated_device is not None
     assert migrated_device.identifiers == {

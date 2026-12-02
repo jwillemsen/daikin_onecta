@@ -181,6 +181,7 @@ async def test_device_diagnostics(
     hass_client: ClientSessionGenerator,
     config_entry: MockConfigEntry,
     device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
 ) -> None:
     """Provide diagnostics for a gateway device and its registered entities."""
     await _async_setup_fixture(hass, config_entry, "minimal_data")
@@ -198,6 +199,14 @@ async def test_device_diagnostics(
     assert diagnostics["device"]["id"] == REDACTED
     assert diagnostics["coordinator"]["last_update_success"] is True
     assert diagnostics["entities"]
+    expected_entities = [
+        entry
+        for entry in er.async_entries_for_device(
+            entity_registry, device.id, include_disabled_entities=True
+        )
+        if entry.config_entry_id == config_entry.entry_id
+    ]
+    assert len(diagnostics["entities"]) == len(expected_entities)
     assert all(
         entity["unique_id"] == REDACTED for entity in diagnostics["entities"].values()
     )

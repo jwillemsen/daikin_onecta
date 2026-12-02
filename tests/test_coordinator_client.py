@@ -278,8 +278,8 @@ async def test_unknown_rate_limit_uses_default_polling_budget(
     """Use the conservative polling budget when response headers are absent."""
     coordinator.client.rate_limit = RateLimit()
     assert coordinator._polling_intervals() == (
-        timedelta(seconds=594),
-        timedelta(seconds=1782),
+        timedelta(minutes=10),
+        timedelta(minutes=30),
     )
 
 
