@@ -1,39 +1,13 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
       "invalid_token": "Невалиден или изтекъл токен; моля, преконфигурирайте интеграцията.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
       "unknown": "Неуспешно поради неочаквана грешка.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
       "wrong_account": "Уверете се, че преконфигурирате същия акаунт."
     },
-    "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
-    },
     "step": {
-      "pick_implementation": {
-        "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
-        },
-        "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
-        },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
-      },
       "reauth_confirm": {
-        "description": "Интеграцията Daikin Onecta трябва да удостовери акаунта ви отново",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "description": "Интеграцията Daikin Onecta трябва да удостовери акаунта ви отново"
       }
     }
   },
@@ -43,7 +17,7 @@
         "name": "Включено лятно часово време"
       },
       "iscoolheatmaster": {
-        "name": "Главен ли е за охлаждане\/отопление"
+        "name": "Главен ли е за охлаждане/отопление"
       },
       "isfirmwareupdatesupported": {
         "name": "Поддържа ли се актуализация на фърмуера"
@@ -80,7 +54,7 @@
       }
     },
     "climate": {
-      "roomtemperature": {
+      "room_temperature": {
         "state_attributes": {
           "fan_mode": {
             "state": {
@@ -94,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Стоп",
-              "swing": "Осцилация"
+              "off": "Стоп",
+              "on": "Осцилация"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Въздушен поток за подово отопление",
-              "stop": "Стоп",
-              "swing": "Осцилация",
+              "off": "Стоп",
+              "on": "Осцилация",
               "windnice": "Комфортен въздушен поток"
             }
           }
@@ -143,7 +117,7 @@
         "name": "Годишно потребление на газ за охлаждане"
       },
       "datetime": {
-        "name": "Дата\/час"
+        "name": "Дата/час"
       },
       "deltad": {
         "name": "DeltaD"
@@ -191,7 +165,7 @@
         "name": "Температура на изходящата вода"
       },
       "onoffmode": {
-        "name": "Режим Вкл.\/Изкл."
+        "name": "Режим Вкл./Изкл."
       },
       "operationmode": {
         "name": "Работен режим"
@@ -257,11 +231,6 @@
       }
     }
   },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
   "issues": {
     "day_rate_limit": {
       "description": "Достигнахте дневния си лимит за връзка с Daikin Cloud, проверете честотата на опресняване в конфигурацията на Daikin Onecta.",
@@ -282,8 +251,7 @@
           "low_scan_start": "Начално време на период с ниска честота",
           "scan_ignore": "Брой секунди, през които опресняването на данните се игнорира след команда"
         },
-        "description": "Конфигуриране на опресняването на Daikin Onecta Cloud",
-        "title": "Daikin Onecta"
+        "description": "Конфигуриране на опресняването на Daikin Onecta Cloud"
       }
     }
   },

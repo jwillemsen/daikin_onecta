@@ -1,39 +1,13 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
       "invalid_token": "Érvénytelen vagy lejárt token; konfiguráld újra az integrációt.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
       "unknown": "Váratlan hiba miatt sikertelen.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
       "wrong_account": "Győződj meg róla, hogy ugyanazzal a fiókkal konfigurálod újra."
     },
-    "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
-    },
     "step": {
-      "pick_implementation": {
-        "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
-        },
-        "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
-        },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
-      },
       "reauth_confirm": {
-        "description": "A Daikin Onecta integrációnak újra hitelesítenie kell a fiókodat",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "description": "A Daikin Onecta integrációnak újra hitelesítenie kell a fiókodat"
       }
     }
   },
@@ -43,7 +17,7 @@
         "name": "Nyári időszámítás engedélyezve"
       },
       "iscoolheatmaster": {
-        "name": "Hűtés\/fűtés elsődleges"
+        "name": "Hűtés/fűtés elsődleges"
       },
       "isfirmwareupdatesupported": {
         "name": "Firmware frissítés támogatott"
@@ -80,7 +54,7 @@
       }
     },
     "climate": {
-      "roomtemperature": {
+      "room_temperature": {
         "state_attributes": {
           "fan_mode": {
             "state": {
@@ -94,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Álló",
-              "swing": "Mozgó"
+              "off": "Álló",
+              "on": "Mozgó"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Padlófűtés légáramlás",
-              "stop": "Álló",
-              "swing": "Mozgó",
+              "off": "Álló",
+              "on": "Mozgó",
               "windnice": "Kényelmes légáramlás"
             }
           }
@@ -149,7 +123,7 @@
         "name": "Hűtés éves gázfogyasztás"
       },
       "datetime": {
-        "name": "Dátum\/idő"
+        "name": "Dátum/idő"
       },
       "deltad": {
         "name": "DeltaD"
@@ -203,7 +177,7 @@
         "name": "Előremenő víz hőmérséklete"
       },
       "onoffmode": {
-        "name": "Be\/Ki mód"
+        "name": "Be/Ki mód"
       },
       "operationmode": {
         "name": "Üzemmód"
@@ -269,11 +243,6 @@
       }
     }
   },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
   "issues": {
     "day_rate_limit": {
       "description": "Elérte a napi lekérdezéskorlátot a Daikin Cloudhoz. Ellenőrizze a lekérdezési gyakoriságot a Daikin Onecta beállításaiban.",
@@ -294,8 +263,7 @@
           "low_scan_start": "Ritkább frissítések kezdete",
           "scan_ignore": "Frissítés késleltetése parancs kiadása után (másodperc)"
         },
-        "description": "Daikin Onecta Cloud lekérdezés beállításai",
-        "title": "Daikin Onecta"
+        "description": "Daikin Onecta Cloud lekérdezés beállításai"
       }
     }
   },

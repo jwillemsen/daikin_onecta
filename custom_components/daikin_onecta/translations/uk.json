@@ -1,39 +1,13 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
       "invalid_token": "Недійсний або прострочений токен; будь ласка, переналаштуйте інтеграцію.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
       "unknown": "Не вдалося через неочікувану помилку.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
       "wrong_account": "Переконайтеся, що ви переналаштовуєте той самий обліковий запис."
     },
-    "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
-    },
     "step": {
-      "pick_implementation": {
-        "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
-        },
-        "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
-        },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
-      },
       "reauth_confirm": {
-        "description": "Інтеграції Daikin Onecta потрібно повторно автентифікувати ваш обліковий запис",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "description": "Інтеграції Daikin Onecta потрібно повторно автентифікувати ваш обліковий запис"
       }
     }
   },
@@ -43,7 +17,7 @@
         "name": "Літній час увімкнено"
       },
       "iscoolheatmaster": {
-        "name": "Майстер охолодження\/нагрівання"
+        "name": "Майстер охолодження/нагрівання"
       },
       "isfirmwareupdatesupported": {
         "name": "Підтримується оновлення прошивки"
@@ -80,7 +54,7 @@
       }
     },
     "climate": {
-      "roomtemperature": {
+      "room_temperature": {
         "state_attributes": {
           "fan_mode": {
             "state": {
@@ -94,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Стоп",
-              "swing": "Гойдання"
+              "off": "Стоп",
+              "on": "Гойдання"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Потік повітря для підлогового опалення",
-              "stop": "Стоп",
-              "swing": "Гойдання",
+              "off": "Стоп",
+              "on": "Гойдання",
               "windnice": "Комфортний потік повітря"
             }
           }
@@ -149,7 +123,7 @@
         "name": "Річне споживання газу на охолодження"
       },
       "datetime": {
-        "name": "Дата\/час"
+        "name": "Дата/час"
       },
       "deltad": {
         "name": "DeltaD"
@@ -203,7 +177,7 @@
         "name": "Температура води на виході"
       },
       "onoffmode": {
-        "name": "Режим Увімк.\/Вимк."
+        "name": "Режим Увімк./Вимк."
       },
       "operationmode": {
         "name": "Режим роботи"
@@ -274,11 +248,6 @@
       }
     }
   },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
   "issues": {
     "day_rate_limit": {
       "description": "Ви досягли добового ліміту запитів до Daikin Cloud, перевірте частоту опитування в налаштуваннях Daikin Onecta.",
@@ -300,8 +269,7 @@
           "low_scan_start": "Час початку періоду низької частоти",
           "scan_ignore": "Кількість секунд, протягом яких оновлення даних ігнорується після команди"
         },
-        "description": "Налаштування опитування Daikin Onecta Cloud",
-        "title": "Daikin Onecta"
+        "description": "Налаштування опитування Daikin Onecta Cloud"
       }
     }
   },

@@ -2,26 +2,20 @@
   "config": {
     "abort": {
       "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
-      "invalid_token": "Invalid or expired token; please reconfigure the integration.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Failed due to an unexpected error.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "cannot_connect": "Unable to connect to the Daikin API.",
+      "invalid_auth": "The Daikin API rejected the authentication token.",
+      "invalid_token": "Invalid or expired token; please restart OAuth setup.",
+      "missing_configuration": "The component is not configured. Please follow the documentation.",
+      "rate_limited": "The Daikin API is temporarily rate limited. Try again later.",
       "wrong_account": "Please ensure you reconfigure against the same account."
     },
     "create_entry": {
       "default": "[%key:common::config_flow::create_entry::authenticated%]"
     },
     "step": {
+      "oauth_discovery": {
+        "description": "Home Assistant has found a Daikin device on your network. Press **Submit** to continue setting up Daikin Onecta."
+      },
       "pick_implementation": {
         "data": {
           "implementation": "[%key:common::config_flow::data::implementation%]"
@@ -40,15 +34,50 @@
   "device": {
     "account": {
       "name": "Daikin Onecta account"
+    },
+    "climate_zone": {
+      "name": "{gateway}: Climate zone"
+    },
+    "domestic_hot_water_flow_through": {
+      "name": "{gateway}: Domestic hot water flow-through unit"
+    },
+    "domestic_hot_water_tank": {
+      "name": "{gateway}: Domestic hot water tank"
+    },
+    "indoor_hydro_unit": {
+      "name": "{gateway}: Indoor hydro unit"
+    },
+    "indoor_unit": {
+      "name": "{gateway}: Indoor unit"
+    },
+    "management_point": {
+      "name": "{gateway}: Daikin unit"
+    },
+    "outdoor_unit": {
+      "name": "{gateway}: Outdoor unit"
+    },
+    "user_interface": {
+      "name": "{gateway}: User interface"
     }
   },
   "entity": {
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    },
     "binary_sensor": {
       "daylightsavingtimeenabled": {
         "name": "Daylight saving time enabled"
       },
+      "drykeepsetting": {
+        "name": "Dry keep setting"
+      },
+      "gateway_isinerrorstate": {
+        "name": "Gateway is in error state"
+      },
       "iscoolheatmaster": {
-        "name": "Is cool\/heat master"
+        "name": "Is cool/heat master"
       },
       "isfirmwareupdatesupported": {
         "name": "Is firmware update supported"
@@ -85,49 +114,187 @@
       }
     },
     "climate": {
-      "roomtemperature": {
+      "leaving_water_offset": {
+        "name": "Leaving water",
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
+              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::fan_mode::state::fixed%]",
+              "quiet": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::fan_mode::state::quiet%]"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::1%]",
+              "2": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::2%]",
+              "3": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::3%]",
+              "4": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::4%]",
+              "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::5%]",
+              "6": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::6%]",
+              "7": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::7%]",
+              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::fixed%]",
+              "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::floorheatingairflow%]",
+              "off": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::off%]",
+              "on": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::on%]",
+              "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::windnice%]"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::1%]",
+              "2": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::2%]",
+              "3": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::3%]",
+              "4": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::4%]",
+              "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::5%]",
+              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::fixed%]",
+              "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::floorheatingairflow%]",
+              "off": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::off%]",
+              "on": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::on%]",
+              "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::windnice%]"
+            }
+          }
+        }
+      },
+      "leaving_water_temperature": {
+        "name": "Leaving water temperature",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::fan_mode::state::fixed%]",
+              "quiet": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::fan_mode::state::quiet%]"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::1%]",
+              "2": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::2%]",
+              "3": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::3%]",
+              "4": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::4%]",
+              "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::5%]",
+              "6": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::6%]",
+              "7": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::7%]",
+              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::fixed%]",
+              "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::floorheatingairflow%]",
+              "off": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::off%]",
+              "on": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::on%]",
+              "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::windnice%]"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::1%]",
+              "2": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::2%]",
+              "3": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::3%]",
+              "4": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::4%]",
+              "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::5%]",
+              "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::fixed%]",
+              "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::floorheatingairflow%]",
+              "off": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::off%]",
+              "on": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::on%]",
+              "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::windnice%]"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "name": "Room temperature",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Fixed",
               "quiet": "Quiet"
             }
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Stop",
-              "swing": "Swing"
+              "1": "Position 1 (leftmost)",
+              "2": "Position 2",
+              "3": "Position 3",
+              "4": "Position 4",
+              "5": "Position 5",
+              "6": "Position 6",
+              "7": "Position 7 (rightmost)",
+              "fixed": "Fixed",
+              "floorheatingairflow": "Floor heating airflow",
+              "off": "[%key:common::state::off%]",
+              "on": "[%key:common::state::on%]",
+              "windnice": "Comfort airflow"
             }
           },
           "swing_mode": {
             "state": {
-              "floorheatingairflow": "FloorHeating Airflow",
-              "stop": "Stop",
-              "swing": "Swing",
-              "windnice": "Comfort Airflow"
+              "1": "Position 1 (highest)",
+              "2": "Position 2",
+              "3": "Position 3",
+              "4": "Position 4",
+              "5": "Position 5 (lowest)",
+              "fixed": "Fixed",
+              "floorheatingairflow": "Floor heating airflow",
+              "off": "[%key:common::state::off%]",
+              "on": "[%key:common::state::on%]",
+              "windnice": "Comfort airflow"
             }
           }
         }
       }
     },
+    "fan": {
+      "air_purifier": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_pollen": "Anti-pollen",
+              "auto": "[%key:common::state::auto%]",
+              "auto_fan": "Auto fan",
+              "circulator": "Circulator",
+              "econo": "Econo",
+              "moist": "Moist",
+              "off": "[%key:common::state::off%]"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "leaving_water_offset": {
+        "name": "Leaving water offset"
+      }
+    },
     "select": {
       "schedule": {
-        "name": "Schedule"
+        "name": "Schedule",
+        "state": {
+          "off": "[%key:common::state::off%]"
+        }
       }
     },
     "sensor": {
       "airpurificationmode": {
-        "name": "Air purification mode"
+        "name": "Air purification mode",
+        "state": {
+          "anti_pollen": "Anti-pollen",
+          "auto": "[%key:component::daikin_onecta::entity::sensor::operationmode::state::auto%]",
+          "auto_fan": "Auto fan",
+          "circulator": "Circulator",
+          "econo": "Econo",
+          "manual_fan": "Manual fan",
+          "moist": "Moist",
+          "off": "[%key:common::state::off%]"
+        }
       },
       "calculatedleavingwatertemperature": {
         "name": "Calculated leaving water temperature"
       },
+      "calculatedleavingwatertemperature_setpoint": {
+        "name": "Calculated leaving water temperature"
+      },
       "controlmode": {
-        "name": "Control mode"
+        "name": "Control mode",
+        "state": {
+          "external_room_temperature": "External room temperature",
+          "leaving_water_temperature": "Leaving water temperature",
+          "room_temperature": "Room temperature"
+        }
       },
       "coolingdailyelectricalconsumption": {
         "name": "Cooling daily electrical consumption"
@@ -166,19 +333,19 @@
         "name": "Current thermal output"
       },
       "datetime": {
-        "name": "Date\/time"
+        "name": "Date/time"
       },
       "deltad": {
         "name": "DeltaD"
-      },
-      "drykeepsetting": {
-        "name": "Dry keep setting"
       },
       "errorcode": {
         "name": "Error code"
       },
       "fanmotorrotationspeed": {
         "name": "Fan motor rotation speed"
+      },
+      "gateway_errorcode": {
+        "name": "Gateway error code"
       },
       "heatexchangertemperature": {
         "name": "Heat exchanger temperature"
@@ -214,7 +381,19 @@
         "name": "Heating yearly thermal output"
       },
       "heatupmode": {
-        "name": "Heat up mode"
+        "name": "Heat up mode",
+        "state": {
+          "reheat_only": "Reheat only",
+          "reheat_schedule": "Reheat schedule",
+          "schedule_only": "Schedule only",
+          "scheduled_reheat": "Scheduled reheat"
+        }
+      },
+      "holiday_end_date": {
+        "name": "Holiday end date"
+      },
+      "holiday_start_date": {
+        "name": "Holiday start date"
       },
       "ipaddress": {
         "name": "IP address"
@@ -225,11 +404,19 @@
       "leavingwatertemperature": {
         "name": "Leaving water temperature"
       },
-      "onoffmode": {
-        "name": "On\/Off mode"
-      },
       "operationmode": {
-        "name": "Operation mode"
+        "name": "Operation mode",
+        "state": {
+          "auto": "Auto",
+          "cooling": "Cooling",
+          "dry": "Dry",
+          "fan_only": "Fan only",
+          "heating": "Heating",
+          "heating_day": "Heating day",
+          "heating_night": "Heating night",
+          "humidification": "Humidification",
+          "off": "[%key:common::state::off%]"
+        }
       },
       "outdoortemperature": {
         "name": "Outdoor temperature"
@@ -243,11 +430,8 @@
       "pm25concentration": {
         "name": "PM2.5 concentration"
       },
-      "powerfulmode": {
-        "name": "Powerful mode"
-      },
       "ratelimitremainingday": {
-        "name": "Ratelimit remaining day"
+        "name": "Rate limit remaining day"
       },
       "regioncode": {
         "name": "Region code"
@@ -259,7 +443,13 @@
         "name": "Room temperature"
       },
       "setpointmode": {
-        "name": "Setpoint mode"
+        "name": "Setpoint mode",
+        "state": {
+          "fixed": "Fixed",
+          "weather_dependent": "Weather dependent",
+          "weather_dependent_cooling_fixed_heating": "Weather-dependent cooling, fixed heating",
+          "weather_dependent_heating_fixed_cooling": "Weather-dependent heating, fixed cooling"
+        }
       },
       "sgtin": {
         "name": "SGTIN"
@@ -287,6 +477,12 @@
       "economode": {
         "name": "Econo mode"
       },
+      "onoffmode": {
+        "name": "Power"
+      },
+      "powerfulmode": {
+        "name": "Powerful mode"
+      },
       "streamermode": {
         "name": "Streamer mode"
       }
@@ -298,35 +494,17 @@
     }
   },
   "exceptions": {
-    "climate_set_fan_mode_failed": {
-      "message": "Failed to set fan mode for {device}"
+    "manual_refresh_deferred": {
+      "message": "Refresh is deferred; retry in {seconds} seconds"
     },
-    "climate_set_hvac_mode_failed": {
-      "message": "Failed to set HVAC mode for {device}"
+    "air_purifier_mode_unavailable": {
+      "message": "Air purifier mode control is unavailable for {device}"
     },
-    "climate_set_preset_mode_failed": {
-      "message": "Failed to set preset mode for {device}"
+    "air_purifier_power_unavailable": {
+      "message": "Air purifier power control is unavailable for {device}"
     },
-    "climate_set_swing_mode_failed": {
-      "message": "Failed to set swing mode for {device}"
-    },
-    "climate_set_temperature_failed": {
-      "message": "Failed to set temperature for {device}"
-    },
-    "climate_turn_off_failed": {
-      "message": "Failed to turn off {device}"
-    },
-    "climate_turn_on_failed": {
-      "message": "Failed to turn on {device}"
-    },
-    "firmware_install_failed": {
-      "message": "Failed to install firmware on {device}"
-    },
-    "air_purifier_turn_on_failed": {
-      "message": "Failed to turn on {device}"
-    },
-    "air_purifier_turn_off_failed": {
-      "message": "Failed to turn off {device}"
+    "air_purifier_preset_and_percentage": {
+      "message": "Choose either a preset or a fan speed for {device}"
     },
     "air_purifier_set_mode_failed": {
       "message": "Failed to set the air-purification mode for {device}"
@@ -334,11 +512,110 @@
     "air_purifier_set_percentage_failed": {
       "message": "Failed to set the fan speed for {device}"
     },
+    "air_purifier_speed_unavailable": {
+      "message": "Air purifier speed control is unavailable for {device}"
+    },
+    "air_purifier_turn_off_failed": {
+      "message": "Failed to turn off {device}"
+    },
+    "air_purifier_turn_on_failed": {
+      "message": "Failed to turn on {device}"
+    },
+    "api_error": {
+      "message": "Daikin API returned HTTP {status}"
+    },
+    "authentication_failed": {
+      "message": "Daikin API authentication failed"
+    },
+    "climate_hvac_mode_unavailable": {
+      "message": "The requested HVAC mode is unavailable for {device}"
+    },
+    "climate_operation_mode_unavailable": {
+      "message": "Cannot set the temperature for {device} because its operation mode is unavailable"
+    },
+    "climate_power_unavailable": {
+      "message": "The power control is unavailable for {device}"
+    },
+    "climate_temperature_unavailable": {
+      "message": "The temperature control is unavailable for {device}"
+    },
+    "connection_failed": {
+      "message": "Unable to connect to the Daikin API"
+    },
+    "fan_control_unavailable": {
+      "message": "Cannot set the fan mode for {device} because fan-control data is unavailable"
+    },
+    "fan_mode_unavailable": {
+      "message": "The requested fan mode is unavailable for {device}"
+    },
+    "firmware_install_failed": {
+      "message": "Failed to install firmware on {device}"
+    },
+    "firmware_install_unavailable": {
+      "message": "Firmware installation is unavailable for {device}"
+    },
+    "holiday_mode_unavailable": {
+      "message": "Holiday mode is unavailable for {device}"
+    },
+    "holiday_period_invalid": {
+      "message": "The holiday end date must be on or after the start date for {device}"
+    },
+    "invalid_response": {
+      "message": "Daikin API returned an invalid response"
+    },
     "oauth2_implementation_unavailable": {
       "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
     },
+    "preset_mode_unavailable": {
+      "message": "The requested preset mode is unavailable for {device}"
+    },
+    "rate_limit_exceeded": {
+      "message": "Daikin API rate limit exceeded"
+    },
+    "refresh_failed": {
+      "message": "Failed to refresh Daikin devices"
+    },
+    "refresh_deferred": {
+      "message": "Refresh delayed while waiting to retry the Daikin API"
+    },
+    "schedule_data_invalid": {
+      "message": "The schedule data is invalid for {device}"
+    },
+    "schedule_data_unavailable": {
+      "message": "Schedule editing is unavailable for {device}"
+    },
+    "schedule_data_update_failed": {
+      "message": "Failed to update the schedule data for {device}"
+    },
     "schedule_select_failed": {
       "message": "Failed to select schedule for {device}"
+    },
+    "schedule_selection_unavailable": {
+      "message": "Cannot select a schedule for {device} because schedule data is unavailable"
+    },
+    "set_fan_mode_failed": {
+      "message": "Failed to set the fan mode for {device}"
+    },
+    "set_holiday_period_failed": {
+      "message": "Failed to set the holiday period for {device}"
+    },
+    "set_hvac_mode_failed": {
+      "message": "Failed to set the HVAC mode for {device}"
+    },
+    "set_preset_mode_failed": {
+      "message": "Failed to set the preset mode for {device}"
+    },
+    "set_swing_mode_failed": {
+      "message": "Failed to set the swing mode for {device}"
+    },
+    "set_temperature_failed": {
+      "message": "Failed to set the temperature for {device}"
+    },
+    "swing_control_unavailable": {
+      "message": "Swing control is unavailable for {device}"
+    },
+    "switch_state_unavailable": {
+      "message": "Cannot change {device} because its current switch state is unavailable"
     },
     "switch_turn_off_failed": {
       "message": "Failed to turn off {device}"
@@ -346,27 +623,35 @@
     "switch_turn_on_failed": {
       "message": "Failed to turn on {device}"
     },
+    "turn_off_failed": {
+      "message": "Failed to turn off {device}"
+    },
+    "turn_on_failed": {
+      "message": "Failed to turn on {device}"
+    },
+    "water_heater_off": {
+      "message": "Cannot set the temperature for {device} while it is off"
+    },
+    "water_heater_on_off_unavailable": {
+      "message": "Water heater on/off control is unavailable for {device}"
+    },
+    "water_heater_operation_mode_unavailable": {
+      "message": "The requested water heater operation mode is unavailable for {device}"
+    },
     "water_heater_set_operation_mode_failed": {
       "message": "Failed to set operation mode for {device}"
     },
     "water_heater_set_temperature_failed": {
       "message": "Failed to set temperature for {device}"
     },
+    "water_heater_temperature_not_settable": {
+      "message": "Cannot set the temperature for {device} because it is not writable"
+    },
     "water_heater_turn_off_failed": {
       "message": "Failed to turn off {device}"
     },
     "water_heater_turn_on_failed": {
       "message": "Failed to turn on {device}"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "You have reached your daily rate limit to the Daikin Cloud. Updates will resume automatically after the limit resets.",
-      "title": "The daily rate limit has been reached"
-    },
-    "minute_rate_limit": {
-      "description": "You have reached your minute rate limit to the Daikin Cloud, don't make so many calls to your Daikin devices in one minute.",
-      "title": "The minute rate limit has been reached"
     }
   },
   "options": {
@@ -385,16 +670,46 @@
       }
     }
   },
+  "services": {
+    "get_schedule_data": {
+      "description": "Return the raw Daikin schedule definitions grouped by climate entity and operation mode.",
+      "name": "Get schedule data"
+    },
+    "set_holiday_period": {
+      "description": "Enable holiday mode for a climate zone with a custom date range.",
+      "fields": {
+        "end_date": {
+          "description": "Last day of the holiday period.",
+          "name": "End date"
+        },
+        "start_date": {
+          "description": "First day of the holiday period.",
+          "name": "Start date"
+        }
+      },
+      "name": "Set holiday period"
+    },
+    "set_schedule_data": {
+      "description": "Replace schedules with edited raw definitions returned by Get schedule data.",
+      "fields": {
+        "schedules": {
+          "description": "Mapping from operation mode to schedule IDs and full schedule definitions.",
+          "name": "Schedules"
+        }
+      },
+      "name": "Set schedule data"
+    }
+  },
   "system_health": {
     "info": {
-      "api_status": "API server",
-      "max_day": "Maximum day",
-      "max_minute": "Maximum minute",
-      "oauth2_status": "OAuth2 server",
-      "oauth2_token_valid": "OAuth2 token valid",
-      "ratelimit_reset": "Rate limit reset",
-      "remaining_day": "Remaining day",
-      "remaining_minute": "Remaining minute",
+      "api_status": "Daikin API status",
+      "max_day": "Daily API request limit",
+      "max_minute": "Per-minute API request limit",
+      "oauth2_status": "Daikin OAuth service status",
+      "oauth2_token_valid": "OAuth token valid",
+      "ratelimit_reset": "Rate limit reset time",
+      "remaining_day": "Daily API requests remaining",
+      "remaining_minute": "Per-minute API requests remaining",
       "retry_after": "Retry after"
     }
   }

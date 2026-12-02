@@ -1,39 +1,13 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
       "invalid_token": "Token jest nieprawidłowy lub wygasł. Skonfiguruj ponownie integrację.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
       "unknown": "Wystąpił nieoczekiwany błąd",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
       "wrong_account": "Upewnij się, że podczas ponownej konfiguracji używasz tego samego konta."
     },
-    "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
-    },
     "step": {
-      "pick_implementation": {
-        "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
-        },
-        "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
-        },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
-      },
       "reauth_confirm": {
-        "description": "Integracja Daikin Onecta wymaga ponownego uwierzytelnienia konta.",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "description": "Integracja Daikin Onecta wymaga ponownego uwierzytelnienia konta."
       }
     }
   },
@@ -43,7 +17,7 @@
         "name": "Automatyczna zmiana na czas letni"
       },
       "iscoolheatmaster": {
-        "name": "Nadrzędne sterowanie chłodzeniem\/grzaniem"
+        "name": "Nadrzędne sterowanie chłodzeniem/grzaniem"
       },
       "isfirmwareupdatesupported": {
         "name": "Czy aktualizacja oprogramowania jest obsługiwana"
@@ -80,7 +54,7 @@
       }
     },
     "climate": {
-      "roomtemperature": {
+      "room_temperature": {
         "state_attributes": {
           "fan_mode": {
             "state": {
@@ -94,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Stop",
-              "swing": "Ruch żaluzji"
+              "off": "Stop",
+              "on": "Ruch żaluzji"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Nawiew na podłogę",
-              "stop": "Stop",
-              "swing": "Nawiew wahadłowy",
+              "off": "Stop",
+              "on": "Nawiew wahadłowy",
               "windnice": "Komfortowy nawiew"
             }
           }
@@ -161,7 +135,7 @@
         "name": "Aktualna moc cieplna"
       },
       "datetime": {
-        "name": "Data\/godzina"
+        "name": "Data/godzina"
       },
       "deltad": {
         "name": "DeltaD"
@@ -221,7 +195,7 @@
         "name": "Temperatura wody na wyjściu"
       },
       "onoffmode": {
-        "name": "Tryb wł.\/wył."
+        "name": "Tryb wł./wył."
       },
       "operationmode": {
         "name": "Tryb pracy"
@@ -292,11 +266,6 @@
       }
     }
   },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
   "issues": {
     "day_rate_limit": {
       "description": "Osiągnąłeś dzienny limit połączeń z chmurą Daikin. Sprawdź częstotliwość odpytywania w konfiguracji Daikin Onecta.",
@@ -318,8 +287,7 @@
           "low_scan_start": "Godzina rozpoczęcia okresu rzadkiego odpytywania",
           "scan_ignore": "Liczba sekund, przez które po wydaniu polecenia odświeżanie danych jest ignorowane"
         },
-        "description": "Skonfiguruj odpytywanie chmury Daikin Onecta",
-        "title": "Daikin Onecta"
+        "description": "Skonfiguruj odpytywanie chmury Daikin Onecta"
       }
     }
   },

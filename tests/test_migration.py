@@ -1,0 +1,560 @@
+"""Test migrations from earlier Daikin Onecta custom releases."""
+
+from copy import deepcopy
+from unittest.mock import MagicMock, patch
+
+from daikin_onecta.models import GatewayDevice
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
+from pytest_homeassistant.common import MockConfigEntry
+
+from custom_components.daikin_onecta import async_migrate_entry
+from custom_components.daikin_onecta.const import (
+    CONFIG_ENTRY_MINOR_VERSION,
+    DOMAIN,
+    LEAVING_WATER_OFFSET,
+)
+from custom_components.daikin_onecta.device import DaikinOnectaDevice
+from custom_components.daikin_onecta.migration import migrate_legacy_registry_entries
+from custom_components.daikin_onecta.utils import management_point_unique_id
+
+from .conftest import FAKE_ACCESS_TOKEN, MockOnectaClient
+from .platform_helpers import _async_setup_fixture, _load_gateway_devices
+
+
+async def test_migrate_account_entities_to_shared_unique_ids(
+    hass: HomeAssistant,
+) -> None:
+    """Keep one refresh button and rate-limit sensor for the whole account."""
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"token": {"access_token": FAKE_ACCESS_TOKEN}},
+        version=1,
+        minor_version=1,
+    )
+    config_entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    gateway_button = registry.async_get_or_create(
+        "button", DOMAIN, "gateway-a_refresh", config_entry=config_entry
+    )
+    duplicate_button = registry.async_get_or_create(
+        "button", DOMAIN, "gateway-b_refresh", config_entry=config_entry
+    )
+    gateway_sensor = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        "gateway-a_limitsensor_remaining_day",
+        config_entry=config_entry,
+    )
+    duplicate_sensor = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        "gateway-b_rate_limit_remaining_day",
+        config_entry=config_entry,
+    )
+
+    assert await async_migrate_entry(hass, config_entry)
+
+    assert config_entry.unique_id == "1234567890"
+    assert config_entry.minor_version == 4
+    assert registry.async_get(gateway_button.entity_id).unique_id == (
+        "1234567890_refresh"
+    )
+    assert registry.async_get(duplicate_button.entity_id) is None
+    assert registry.async_get(gateway_sensor.entity_id).unique_id == (
+        "1234567890_rate_limit_remaining_day"
+    )
+    assert registry.async_get(duplicate_sensor.entity_id) is None
+
+
+async def test_migration_rejects_token_without_account_id(
+    hass: HomeAssistant,
+) -> None:
+    """Reject migration when the stored token cannot identify an account."""
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"token": {"access_token": "invalid"}},
+        version=1,
+        minor_version=1,
+    )
+    config_entry.add_to_hass(hass)
+
+    assert not await async_migrate_entry(hass, config_entry)
+    assert config_entry.minor_version == 1
+
+
+async def test_migrate_legacy_management_point_registry_entries(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Preserve device and entity registry entries while adopting v6 IDs."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("climateControl")[0]
+    device = DaikinOnectaDevice(gateway)
+    old_device_identifier = (DOMAIN, f"{gateway.id}{point.embedded_id}")
+    device_entry = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={old_device_identifier},
+    )
+    old_unique_id = f"{gateway.id}_{point.management_point_type}_None_onOffMode"
+    entity_entry = entity_registry.async_get_or_create(
+        "sensor", DOMAIN, old_unique_id, config_entry=config_entry
+    )
+
+    migrate_legacy_registry_entries(
+        hass,
+        config_entry,
+        {gateway.id: device},
+    )
+
+    migrated_device = device_registry.async_get(device_entry.id)
+    assert migrated_device is not None
+    assert migrated_device.identifiers == {
+        (DOMAIN, management_point_unique_id(gateway.id, point.embedded_id))
+    }
+    migrated_entity = entity_registry.async_get(entity_entry.entity_id)
+    assert migrated_entity is not None
+    assert migrated_entity.unique_id == management_point_unique_id(
+        gateway.id, point.embedded_id, "onOffMode"
+    )
+
+
+async def test_upgrade_removes_obsolete_firmware_and_offset_entities(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Remove v5 entities replaced or no longer exposed by v6."""
+    gateway = _load_gateway_devices("altherma")[0]
+    gateway_point = gateway.management_point("gateway")
+    climate_point = gateway.management_point("climateControlMainZone")
+    assert gateway_point is not None
+    assert climate_point is not None
+    room_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "roomTemperature"
+    )
+    offset_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, LEAVING_WATER_OFFSET
+    )
+    firmware_unique_id = management_point_unique_id(
+        gateway.id, gateway_point.embedded_id, "firmware"
+    )
+    retained = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        room_unique_id,
+        config_entry=config_entry,
+        suggested_object_id="preserved_room_temperature",
+    )
+    obsolete_offset = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        offset_unique_id,
+        config_entry=config_entry,
+    )
+    obsolete_firmware = entity_registry.async_get_or_create(
+        Platform.UPDATE,
+        DOMAIN,
+        firmware_unique_id,
+        config_entry=config_entry,
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "altherma")
+
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
+    assert (
+        entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, room_unique_id)
+        == retained.entity_id
+    )
+    assert entity_registry.async_get(obsolete_offset.entity_id) is None
+    assert entity_registry.async_get(obsolete_firmware.entity_id) is None
+    assert entity_registry.async_get_entity_id(
+        Platform.NUMBER, DOMAIN, offset_unique_id
+    )
+
+
+async def test_upgrade_removes_scalar_entity_from_old_platform(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Remove a v5 scalar entity when v6 assigns its key to another platform."""
+    gateways = _load_gateway_devices("altherma")
+    gateway = gateways[1]
+    point = gateway.management_point("indoorUnit")
+    assert point is not None
+    unique_id = management_point_unique_id(
+        gateway.id, point.embedded_id, "dryKeepSetting"
+    )
+    obsolete = entity_registry.async_get_or_create(
+        Platform.SENSOR,
+        DOMAIN,
+        unique_id,
+        config_entry=config_entry,
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "altherma")
+
+    assert entity_registry.async_get(obsolete.entity_id) is None
+    assert entity_registry.async_get_entity_id(
+        Platform.BINARY_SENSOR, DOMAIN, unique_id
+    )
+
+
+async def test_destructive_migration_cleanup_runs_only_once(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Do not remove registry entries from later partial gateway responses."""
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("climateControl")[0]
+    stale = entity_registry.async_get_or_create(
+        Platform.SENSOR,
+        DOMAIN,
+        management_point_unique_id(gateway.id, point.embedded_id, "onOffMode"),
+        config_entry=config_entry,
+    )
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+
+    await config_entry.runtime_data.async_refresh()
+
+    assert entity_registry.async_get(stale.entity_id) is not None
+
+
+async def test_destructive_cleanup_waits_for_offline_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Clean obsolete v5 entities once an offline gateway returns."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("climateControl")[0]
+    unique_id = management_point_unique_id(gateway.id, point.embedded_id, "controlMode")
+    device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    obsolete = entity_registry.async_get_or_create(
+        Platform.SWITCH,
+        DOMAIN,
+        unique_id,
+        config_entry=config_entry,
+    )
+
+    await _async_setup_fixture(hass, config_entry, "minimal_data", gateway_devices=[])
+
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
+    assert config_entry.data["pending_v5_cleanup_gateway_ids"] == [gateway.id]
+    assert entity_registry.async_get(obsolete.entity_id) is not None
+
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
+    assert entity_registry.async_get(obsolete.entity_id) is None
+
+
+async def _assert_destructive_cleanup_waits_for_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+    gateway_response: GatewayDevice,
+) -> None:
+    """Assert cleanup waits until a complete online gateway response."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("climateControl")[0]
+    unique_id = management_point_unique_id(gateway.id, point.embedded_id, "controlMode")
+    device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    obsolete = entity_registry.async_get_or_create(
+        Platform.SWITCH,
+        DOMAIN,
+        unique_id,
+        config_entry=config_entry,
+    )
+    await _async_setup_fixture(
+        hass, config_entry, "minimal_data", gateway_devices=[gateway_response]
+    )
+
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
+    assert config_entry.data["pending_v5_cleanup_gateway_ids"] == [gateway.id]
+    assert entity_registry.async_get(obsolete.entity_id) is not None
+
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
+    assert entity_registry.async_get(obsolete.entity_id) is None
+
+
+async def test_destructive_cleanup_waits_for_returned_offline_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Keep v5 entities when the response contains an offline gateway."""
+    offline_gateway = _load_gateway_devices("minimal_data")[0]
+    offline_gateway.cloud_connection.value = False
+
+    await _assert_destructive_cleanup_waits_for_gateway(
+        hass,
+        config_entry,
+        device_registry,
+        entity_registry,
+        mock_onecta_client,
+        offline_gateway,
+    )
+
+
+async def test_destructive_cleanup_waits_for_complete_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Keep v5 entities when a gateway response omits management points."""
+    partial_gateway = _load_gateway_devices("minimal_data")[0]
+    partial_gateway.management_points = []
+
+    await _assert_destructive_cleanup_waits_for_gateway(
+        hass,
+        config_entry,
+        device_registry,
+        entity_registry,
+        mock_onecta_client,
+        partial_gateway,
+    )
+
+
+async def test_registry_migration_waits_for_complete_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Migrate legacy child devices after management points become available."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("indoorUnitHydro")[0]
+    gateway_entry = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    legacy_identifier = (DOMAIN, f"{gateway.id}{point.management_point_type}")
+    legacy_child = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={legacy_identifier},
+        via_device_id=gateway_entry.id,
+    )
+    partial_gateway = deepcopy(gateway)
+    partial_gateway.management_points = []
+
+    await _async_setup_fixture(
+        hass, config_entry, "minimal_data", gateway_devices=[partial_gateway]
+    )
+
+    unchanged_child = device_registry.async_get(legacy_child.id)
+    assert unchanged_child is not None
+    assert unchanged_child.identifiers == {legacy_identifier}
+    assert config_entry.data["pending_v5_cleanup_gateway_ids"] == [gateway.id]
+
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    migrated_child = device_registry.async_get(legacy_child.id)
+    assert migrated_child is not None
+    assert migrated_child.identifiers == {
+        (DOMAIN, management_point_unique_id(gateway.id, point.embedded_id))
+    }
+    assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
+
+
+async def test_upgrade_preserves_supported_firmware_update_entity(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Keep a v5 firmware entity when v6 can install an offered update."""
+    gateway = _load_gateway_devices("altherma_firmwareupdate")[0]
+    point = gateway.management_point("gateway")
+    assert point is not None
+    unique_id = management_point_unique_id(gateway.id, point.embedded_id, "firmware")
+    retained = entity_registry.async_get_or_create(
+        Platform.UPDATE,
+        DOMAIN,
+        unique_id,
+        config_entry=config_entry,
+        suggested_object_id="preserved_firmware_update",
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "altherma_firmwareupdate")
+
+    assert (
+        entity_registry.async_get_entity_id(Platform.UPDATE, DOMAIN, unique_id)
+        == retained.entity_id
+    )
+
+
+async def test_migrate_all_legacy_entity_unique_id_forms(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Preserve every unique-ID migration supported by the v5 integration."""
+    gateway = _load_gateway_devices("dry")[0]
+    first_zone = gateway.management_points_by_type("climateControl")[0]
+    second_zone = deepcopy(first_zone)
+    second_zone.embedded_id = "second-zone"
+    gateway.management_points.append(second_zone)
+    gateway_point = gateway.gateway_management_point
+    assert gateway_point is not None
+    legacy_to_expected = {
+        (
+            Platform.SENSOR,
+            f"{gateway.id}_climateControl_None_errorCode",
+        ): management_point_unique_id(gateway.id, first_zone.embedded_id, "errorCode"),
+        (
+            Platform.SENSOR,
+            f"{gateway.id}_climateControl_sensoryData_roomTemperature",
+        ): management_point_unique_id(
+            gateway.id, first_zone.embedded_id, "sensory_data", "roomTemperature"
+        ),
+        (
+            Platform.BINARY_SENSOR,
+            f"{gateway.id}_{first_zone.embedded_id}_None_isInErrorState",
+        ): management_point_unique_id(
+            gateway.id, first_zone.embedded_id, "isInErrorState"
+        ),
+        (
+            Platform.CLIMATE,
+            f"{gateway.id}_roomTemperature",
+        ): management_point_unique_id(
+            gateway.id, second_zone.embedded_id, "roomTemperature"
+        ),
+        (
+            Platform.UPDATE,
+            f"{gateway.id}_{gateway_point.embedded_id}_firmware_update",
+        ): management_point_unique_id(
+            gateway.id, gateway_point.embedded_id, "firmware"
+        ),
+        (
+            Platform.SENSOR,
+            f"{gateway.id}_climateControl_electrical_heating_d",
+        ): management_point_unique_id(
+            gateway.id,
+            first_zone.embedded_id,
+            "electrical",
+            "heating",
+            "daily",
+            "consumption",
+        ),
+        (
+            Platform.SENSOR,
+            f"{gateway.id}_{second_zone.embedded_id}_thermal_cooling_m_output",
+        ): management_point_unique_id(
+            gateway.id,
+            second_zone.embedded_id,
+            "thermal",
+            "cooling",
+            "yearly",
+            "output",
+        ),
+    }
+    entries = {
+        old_unique_id: entity_registry.async_get_or_create(
+            platform,
+            DOMAIN,
+            old_unique_id,
+            config_entry=config_entry,
+        )
+        for (platform, old_unique_id), _new_unique_id in legacy_to_expected.items()
+    }
+    absent_zone_unique_id = management_point_unique_id(
+        gateway.id, "temporarily-missing-zone", "roomTemperature"
+    )
+    absent_zone = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        absent_zone_unique_id,
+        config_entry=config_entry,
+    )
+
+    migrate_legacy_registry_entries(
+        hass,
+        config_entry,
+        {gateway.id: DaikinOnectaDevice(gateway)},
+    )
+
+    for (_platform, old_unique_id), expected_unique_id in legacy_to_expected.items():
+        migrated = entity_registry.async_get(entries[old_unique_id].entity_id)
+        assert migrated is not None
+        assert migrated.unique_id == expected_unique_id
+    assert entity_registry.async_get(absent_zone.entity_id).unique_id == (
+        absent_zone_unique_id
+    )
+
+
+async def test_gateway_returning_after_setup_is_migrated_before_discovery(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Migrate a gateway first seen after the entry has already loaded."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("climateControl")[0]
+    legacy_device = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, f"{gateway.id}{point.embedded_id}")},
+    )
+    legacy_entity = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        f"{gateway.id}_roomTemperature",
+        config_entry=config_entry,
+    )
+    mock_onecta_client.get_gateway_devices.return_value = []
+    with patch(
+        "homeassistant.helpers.config_entry_oauth2_flow."
+        "async_get_config_entry_implementation",
+        return_value=MagicMock(),
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
+    migrated_device = device_registry.async_get(legacy_device.id)
+    assert migrated_device is not None
+    assert migrated_device.identifiers == {
+        (DOMAIN, management_point_unique_id(gateway.id, point.embedded_id))
+    }
+    migrated_entity = entity_registry.async_get(legacy_entity.entity_id)
+    assert migrated_entity is not None
+    assert migrated_entity.unique_id == management_point_unique_id(
+        gateway.id, point.embedded_id, "roomTemperature"
+    )

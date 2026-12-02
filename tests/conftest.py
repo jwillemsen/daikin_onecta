@@ -1,236 +1,144 @@
-"""Shared fixtures for the Daikin Onecta integration."""
+"""Shared fixtures for the Daikin Onecta integration tests."""
 
-import asyncio
-from dataclasses import dataclass
-import json
-from pathlib import Path
 import time
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock
 
-from _pytest.assertion import truncate
-from freezegun.api import FrozenDateTimeFactory
-from homeassistant.const import Platform
+from daikin_onecta import Site, get_account_id
+from daikin_onecta.client import OnectaClient
+from daikin_onecta.models import GatewayDevice
 from homeassistant.core import HomeAssistant
-import homeassistant.helpers.entity_registry as er
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
-from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
-from syrupy import SnapshotAssertion
-from syrupy.extensions.single_file import SingleFileAmberSnapshotExtension
-from syrupy.filters import props
 
-from custom_components.daikin_onecta.const import DAIKIN_API_URL, DOMAIN
+from custom_components.daikin_onecta.const import DOMAIN
 
-truncate.DEFAULT_MAX_LINES = 9999
-truncate.DEFAULT_MAX_CHARS = 9999
 
-FAKE_REFRESH_TOKEN = "some-refresh-token"
+@pytest.fixture(autouse=True)
+def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
+    """Enable custom integrations for every test."""
+
+
+class MockOnectaClient:
+    """Mocks for the Onecta client's cloud API methods."""
+
+    def __init__(self) -> None:
+        """Initialize the mock client and its recorded calls."""
+        self.patch_characteristic = AsyncMock()
+        self.get_gateway_devices = AsyncMock()
+        self.get_sites = AsyncMock()
+        self.post_management_point = AsyncMock()
+        self.put_management_point = AsyncMock()
+        self.install_firmware = AsyncMock()
+
+
+@pytest.fixture
+def mock_onecta_client(monkeypatch: pytest.MonkeyPatch) -> MockOnectaClient:
+    """Mock calls made by the shared Onecta client."""
+    mock_client = MockOnectaClient()
+
+    async def mock_patch_characteristic(
+        _client: object,
+        gateway_id: str,
+        management_point_id: str,
+        characteristic: str,
+        value: object,
+        *,
+        path: str | None = None,
+    ) -> None:
+        await mock_client.patch_characteristic(
+            gateway_id,
+            management_point_id,
+            characteristic,
+            value,
+            path=path,
+        )
+
+    async def mock_get_gateway_devices(_client: object) -> list[GatewayDevice]:
+        return await mock_client.get_gateway_devices()
+
+    async def mock_get_sites(_client: object) -> list[Site]:
+        return await mock_client.get_sites()
+
+    async def mock_post_management_point(
+        _client: object,
+        gateway_id: str,
+        management_point_id: str,
+        resource: str,
+        value: object,
+    ) -> object:
+        return await mock_client.post_management_point(
+            gateway_id, management_point_id, resource, value
+        )
+
+    async def mock_put_management_point(
+        _client: object,
+        gateway_id: str,
+        management_point_id: str,
+        resource: str,
+        value: Any = None,
+    ) -> Any:
+        return await mock_client.put_management_point(
+            gateway_id, management_point_id, resource, value
+        )
+
+    async def mock_install_firmware(
+        _client: object,
+        gateway_id: str,
+        management_point_id: str,
+        firmware_id: str,
+    ) -> None:
+        await mock_client.install_firmware(gateway_id, management_point_id, firmware_id)
+
+    monkeypatch.setattr(
+        "custom_components.daikin_onecta.coordinator.OnectaClient.patch_characteristic",
+        mock_patch_characteristic,
+    )
+    monkeypatch.setattr(
+        "custom_components.daikin_onecta.coordinator.OnectaClient.get_gateway_devices",
+        mock_get_gateway_devices,
+    )
+    monkeypatch.setattr(OnectaClient, "get_sites", mock_get_sites)
+    monkeypatch.setattr(
+        "custom_components.daikin_onecta.coordinator.OnectaClient.post_management_point",
+        mock_post_management_point,
+    )
+    monkeypatch.setattr(
+        "custom_components.daikin_onecta.coordinator.OnectaClient.put_management_point",
+        mock_put_management_point,
+    )
+    monkeypatch.setattr(
+        "custom_components.daikin_onecta.coordinator.OnectaClient.install_firmware",
+        mock_install_firmware,
+    )
+    return mock_client
+
+
 FAKE_ACCESS_TOKEN = (
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
     ".eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ"
     ".SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
 )
-FAKE_AUTH_IMPL = "conftest-imported-cred"
-
-
-@dataclass(frozen=True)
-class SnapshotTestContext:
-    """Shared Home Assistant state required by platform snapshot tests."""
-
-    hass: HomeAssistant
-    aioclient_mock: AiohttpClientMocker
-    config_entry: MockConfigEntry
-    entity_registry: er.EntityRegistry
-    snapshot: SnapshotAssertion
-
-
-@pytest.fixture
-def snapshot_context(
-    hass: HomeAssistant,
-    aioclient_mock: AiohttpClientMocker,
-    config_entry: MockConfigEntry,
-    entity_registry: er.EntityRegistry,
-    snapshot: SnapshotAssertion,
-) -> SnapshotTestContext:
-    """Provide the shared dependencies for a platform snapshot test."""
-    return SnapshotTestContext(hass, aioclient_mock, config_entry, entity_registry, snapshot)
-
-
-def load_fixture_json(name):
-    """Load a JSON fixture by name."""
-    with Path(f"tests/fixtures/{name}.json").open() as json_file:
-        return json.load(json_file)
-
-
-async def resolve_system_health_coroutines(info: dict) -> dict:
-    """Await any coroutine values in a system_health info dict.
-
-    system_health_info() intentionally returns some values (e.g. from
-    system_health.async_check_can_reach_url) as unawaited coroutines: the real
-    system_health integration awaits these itself, concurrently, when
-    rendering the info page. Tests that call system_health_info() directly
-    need to await them too, or pytest emits "coroutine was never awaited"
-    RuntimeWarnings and the checks never actually run.
-    """
-    for key, value in info.items():
-        if asyncio.iscoroutine(value):
-            info[key] = await value
-    return info
-
-
-@pytest.fixture(autouse=True)
-def mock_system_health_url_checks():
-    """Prevent unit tests from starting external system health URL checks."""
-    with patch(
-        "custom_components.daikin_onecta.system_health.system_health.async_check_can_reach_url",
-        new_callable=MagicMock,
-        return_value=True,
-    ):
-        yield
-
-
-@pytest.fixture(autouse=True)
-def freeze_snapshot_time(request: pytest.FixtureRequest) -> None:
-    """Freeze snapshot tests to October, when the monthly values were captured."""
-    if "snapshot_context" in request.fixturenames:
-        freezer: FrozenDateTimeFactory = request.getfixturevalue("freezer")
-        freezer.move_to("2026-10-01 12:00:00+00:00")
-
-
-@pytest.fixture(name="auto_enable_custom_integrations", autouse=True)
-def auto_enable_custom_integrations(hass: Any, enable_custom_integrations: Any) -> None:
-    """Enable custom integrations defined in the test dir."""
-
-
-async def snapshot_platform_entities(
-    context: SnapshotTestContext,
-    platform: Platform,
-    fixture_device_json,
-) -> None:
-    """Set up a platform and snapshot its entities."""
-    hass = context.hass
-    aioclient_mock = context.aioclient_mock
-    config_entry = context.config_entry
-    entity_registry = context.entity_registry
-    snapshot = context.snapshot
-    with patch(
-        "homeassistant.helpers.config_entry_oauth2_flow.async_get_config_entry_implementation",
-    ):
-        aioclient_mock.get(
-            DAIKIN_API_URL + "/v1/gateway-devices",
-            status=200,
-            json=load_fixture_json(fixture_device_json),
-            headers={
-                "X-RateLimit-Limit-minute": "0",
-                "X-RateLimit-Limit-day": "0",
-                "X-RateLimit-Remaining-day": "0",
-            },
-        )
-        assert await hass.config_entries.async_setup(config_entry.entry_id)
-
-        await hass.async_block_till_done()
-
-    entity_entries = er.async_entries_for_config_entry(entity_registry, config_entry.entry_id)
-
-    assert entity_entries
-
-    entity_snapshot = {}
-    for entity_entry in entity_entries:
-        registry_data = dict(entity_entry.as_partial_dict)
-        for key in (
-            "config_entry_id",
-            "created_at",
-            "device_id",
-            "id",
-            "modified_at",
-            "next_name_part",
-        ):
-            registry_data.pop(key, None)
-
-        state = hass.states.get(entity_entry.entity_id)
-        assert state is not None
-        state_data = dict(state.as_dict())
-        state_data.pop("last_changed", None)
-        state_data.pop("last_reported", None)
-        state_data.pop("last_updated", None)
-        state_data.pop("context", None)
-
-        entity_snapshot[entity_entry.entity_id] = {
-            "entry": registry_data,
-            "state": state_data,
-        }
-
-    assert entity_snapshot == snapshot(
-        name=fixture_device_json,
-        exclude=props("friendly_name"),
-        extension_class=SingleFileAmberSnapshotExtension,
-    )
+FAKE_REFRESH_TOKEN = "test-refresh-token"
 
 
 @pytest.fixture(name="config_entry")
 def mock_config_entry_fixture(hass: HomeAssistant) -> MockConfigEntry:
-    """Mock a config entry."""
-    mock_entry = MockConfigEntry(
-        domain="daikin_onecta",
+    """Return a Daikin Onecta config entry."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        version=1,
+        minor_version=4,
+        unique_id=get_account_id(FAKE_ACCESS_TOKEN),
         data={
             "auth_implementation": "cloud",
             "token": {
-                "refresh_token": "mock-refresh-token",
+                "refresh_token": FAKE_REFRESH_TOKEN,
                 "access_token": FAKE_ACCESS_TOKEN,
                 "type": "Bearer",
-                "expires_in": 60,
-                "expires_at": 4102444800,
-                "scope": 1,
+                "expires_at": time.time() + 86400,
             },
         },
     )
-    mock_entry.add_to_hass(hass)
-
-    return mock_entry
-
-
-@pytest.fixture(name="onecta_auth")
-def onecta_auth() -> AsyncMock:
-    """Restrict loaded platforms to list given."""
-    return
-
-
-@pytest.fixture(name="access_token")
-def async_get_access_token() -> AsyncMock:
-    """Restrict loaded platforms to list given."""
-    with patch(
-        "custom_components.daikin_onecta.DaikinApi.async_get_access_token",
-        return_value=FAKE_ACCESS_TOKEN,
-    ):
-        yield
-
-
-@pytest.fixture(name="token_expiration_time")
-def mock_token_expiration_time() -> float:
-    """Fixture for expiration time of the config entry auth token."""
-    return time.time() + 86400
-
-
-@pytest.fixture(name="token_entry")
-def mock_token_entry(token_expiration_time: float) -> dict[str, Any]:
-    """Fixture for OAuth 'token' data for a ConfigEntry."""
-    return {
-        "refresh_token": FAKE_REFRESH_TOKEN,
-        "access_token": FAKE_ACCESS_TOKEN,
-        "type": "Bearer",
-        "expires_at": token_expiration_time,
-    }
-
-
-@pytest.fixture(name="config_entry_v1_1")
-def mock_config_entry_v1_1(token_entry: dict[str, Any]) -> MockConfigEntry:
-    """Fixture for a config entry."""
-    return MockConfigEntry(
-        domain=DOMAIN,
-        data={
-            "auth_implementation": FAKE_AUTH_IMPL,
-            "token": token_entry,
-        },
-        minor_version=1,
-    )
+    entry.add_to_hass(hass)
+    return entry

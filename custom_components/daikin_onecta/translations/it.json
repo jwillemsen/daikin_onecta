@@ -1,39 +1,13 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
       "invalid_token": "Token non valido o scaduto. Riconfigura l’integrazione.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
       "unknown": "Operazione non riuscita a causa di un errore imprevisto.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
       "wrong_account": "Assicurati di riconfigurare lo stesso account."
     },
-    "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
-    },
     "step": {
-      "pick_implementation": {
-        "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
-        },
-        "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
-        },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
-      },
       "reauth_confirm": {
-        "description": "Devi autenticare nuovamente il tuo account per l’integrazione Daikin Onecta.",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "description": "Devi autenticare nuovamente il tuo account per l’integrazione Daikin Onecta."
       }
     }
   },
@@ -43,7 +17,7 @@
         "name": "Ora legale attiva"
       },
       "iscoolheatmaster": {
-        "name": "Unità master di raffreddamento\/riscaldamento"
+        "name": "Unità master di raffreddamento/riscaldamento"
       },
       "isfirmwareupdatesupported": {
         "name": "Aggiornamento firmware supportato"
@@ -80,7 +54,7 @@
       }
     },
     "climate": {
-      "roomtemperature": {
+      "room_temperature": {
         "state_attributes": {
           "fan_mode": {
             "state": {
@@ -94,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Oscillazione disattivata",
-              "swing": "Oscillazione"
+              "off": "Oscillazione disattivata",
+              "on": "Oscillazione"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Flusso d’aria per il riscaldamento del pavimento",
-              "stop": "Oscillazione disattivata",
-              "swing": "Oscillazione",
+              "off": "Oscillazione disattivata",
+              "on": "Oscillazione",
               "windnice": "Flusso d'aria confortevole"
             }
           }
@@ -161,7 +135,7 @@
         "name": "Potenza termica erogata"
       },
       "datetime": {
-        "name": "Data\/ora"
+        "name": "Data/ora"
       },
       "deltad": {
         "name": "DeltaD"
@@ -221,7 +195,7 @@
         "name": "Temperatura dell'acqua in uscita"
       },
       "onoffmode": {
-        "name": "Modalità di accensione\/spegnimento"
+        "name": "Modalità di accensione/spegnimento"
       },
       "operationmode": {
         "name": "Modalità operativa"
@@ -329,9 +303,6 @@
     "firmware_install_failed": {
       "message": "Impossibile installare il firmware su {device}"
     },
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    },
     "schedule_select_failed": {
       "message": "Impossibile selezionare la pianificazione per {device}"
     },
@@ -375,8 +346,7 @@
           "low_scan_start": "Ora di inizio del periodo a bassa frequenza",
           "scan_ignore": "Attesa dopo un comando prima di rileggere i dati dal cloud (secondi)"
         },
-        "description": "Configura la lettura periodica dei dati dal cloud Daikin Onecta",
-        "title": "Daikin Onecta"
+        "description": "Configura la lettura periodica dei dati dal cloud Daikin Onecta"
       }
     }
   },

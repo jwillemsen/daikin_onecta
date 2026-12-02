@@ -1,24 +1,57 @@
 """Tests for OAuth2 setup error handling (HA 2026.3+)."""
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 from aiohttp import RequestInfo
-from homeassistant.config_entries import ConfigEntryState
+from daikin_onecta import OnectaAuthenticationError
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, OAuth2TokenRequestError, OAuth2TokenRequestReauthError
-from homeassistant.helpers.config_entry_oauth2_flow import ImplementationUnavailableError
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    OAuth2TokenRequestError,
+    OAuth2TokenRequestReauthError,
+)
+from homeassistant.helpers.config_entry_oauth2_flow import (
+    ImplementationUnavailableError,
+)
 import pytest
-from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 from yarl import URL
 
-from custom_components.daikin_onecta import async_setup_entry
 from custom_components.daikin_onecta.const import DOMAIN
-from custom_components.daikin_onecta.coordinator import OnectaDataUpdateCoordinator
+
+from .conftest import MockOnectaClient
+from .platform_helpers import _async_setup_fixture
 
 
 def _token_request_info() -> RequestInfo:
     url = URL("https://idp.onecta.daikineurope.com/v1/oidc/token")
     return RequestInfo(url=url, method="POST", headers={}, real_url=url)
+
+
+@pytest.mark.parametrize("status", [401, 403])
+async def test_setup_rejected_cloud_token_requires_authentication(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    status: int,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Handle the library's real authentication exception during initial polling."""
+    mock_onecta_client.get_gateway_devices.side_effect = OnectaAuthenticationError(
+        status=status, method="GET", path="/v1/gateway-devices"
+    )
+    with (
+        patch(
+            "homeassistant.helpers.config_entry_oauth2_flow.async_get_config_entry_implementation",
+            return_value=MagicMock(),
+        ),
+    ):
+        assert not await hass.config_entries.async_setup(config_entry.entry_id)
+
+    mock_onecta_client.get_gateway_devices.assert_awaited_once_with()
+    assert config_entry.state is ConfigEntryState.SETUP_ERROR
 
 
 def _reauth_error() -> OAuth2TokenRequestReauthError:
@@ -39,44 +72,112 @@ def _token_error() -> OAuth2TokenRequestError:
     )
 
 
-@pytest.mark.asyncio
-async def test_setup_entry_reauth_on_token_request(
+@pytest.mark.parametrize("status", [401, 403])
+async def test_poll_rejected_cloud_token_starts_reauthentication(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
+    status: int,
+    freezer: FrozenDateTimeFactory,
+    mock_onecta_client: MockOnectaClient,
 ) -> None:
-    """Token reauth errors during ensure must raise ConfigEntryAuthFailed."""
+    """A real library authentication failure during polling starts the HA flow."""
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    coordinator = config_entry.runtime_data
+    mock_onecta_client.get_gateway_devices.side_effect = OnectaAuthenticationError(
+        status=status, method="GET", path="/v1/gateway-devices"
+    )
+    assert coordinator.update_interval is not None
+    freezer.tick(coordinator.update_interval)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert not coordinator.last_update_success
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert len(flows) == 1
+    assert flows[0]["context"]["source"] == SOURCE_REAUTH
+    assert flows[0]["context"]["entry_id"] == config_entry.entry_id
+
+
+async def test_poll_refresh_token_rejection_marks_climate_unavailable(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Mark climate entities unavailable when OAuth refresh requires reauth."""
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    coordinator = config_entry.runtime_data
+    climate_entity_id = hass.states.async_entity_ids("climate")[0]
+    assert hass.states.get(climate_entity_id).state != STATE_UNAVAILABLE
+
+    mock_onecta_client.get_gateway_devices.side_effect = _reauth_error()
+    assert coordinator.update_interval is not None
+    freezer.tick(coordinator.update_interval)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert not coordinator.last_update_success
+    assert hass.states.get(climate_entity_id).state == STATE_UNAVAILABLE
+    assert isinstance(coordinator.last_exception, ConfigEntryAuthFailed)
+    assert coordinator.last_exception.translation_key == "authentication_failed"
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert len(flows) == 1
+    assert flows[0]["context"]["source"] == SOURCE_REAUTH
+
+
+@pytest.mark.asyncio
+async def test_setup_entry_rejected_token_requires_authentication(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Rejected OAuth tokens require authentication, not a setup retry."""
+    mock_onecta_client.get_gateway_devices.side_effect = _reauth_error()
     with (
         patch(
             "homeassistant.helpers.config_entry_oauth2_flow.async_get_config_entry_implementation",
             return_value=MagicMock(),
         ),
-        patch(
-            "custom_components.daikin_onecta.DaikinApi.async_get_access_token",
-            side_effect=_reauth_error(),
-        ),
-        pytest.raises(ConfigEntryAuthFailed),
     ):
-        await async_setup_entry(hass, config_entry)
+        assert not await hass.config_entries.async_setup(config_entry.entry_id)
+
+    assert config_entry.state is ConfigEntryState.SETUP_ERROR
 
 
-@pytest.mark.asyncio
-async def test_setup_entry_not_ready_on_transient_token_error(
+async def test_setup_entry_retries_token_error(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
+    mock_onecta_client: MockOnectaClient,
 ) -> None:
-    """Recoverable OAuth token errors must raise ConfigEntryNotReady."""
+    """Transient OAuth token errors retry setup."""
+    mock_onecta_client.get_gateway_devices.side_effect = _token_error()
     with (
         patch(
             "homeassistant.helpers.config_entry_oauth2_flow.async_get_config_entry_implementation",
             return_value=MagicMock(),
         ),
-        patch(
-            "custom_components.daikin_onecta.DaikinApi.async_get_access_token",
-            side_effect=_token_error(),
-        ),
-        pytest.raises(ConfigEntryNotReady),
     ):
-        await async_setup_entry(hass, config_entry)
+        assert not await hass.config_entries.async_setup(config_entry.entry_id)
+
+    assert config_entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_setup_entry_retries_token_timeout(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """A bare token-refresh timeout retries the first cloud refresh."""
+    mock_onecta_client.get_gateway_devices.side_effect = TimeoutError("timeout")
+    with (
+        patch(
+            "homeassistant.helpers.config_entry_oauth2_flow.async_get_config_entry_implementation",
+            return_value=MagicMock(),
+        ),
+    ):
+        assert not await hass.config_entries.async_setup(config_entry.entry_id)
+
+    assert config_entry.state is ConfigEntryState.SETUP_RETRY
 
 
 @pytest.mark.asyncio
@@ -90,41 +191,7 @@ async def test_setup_entry_not_ready_when_implementation_unavailable(
             "homeassistant.helpers.config_entry_oauth2_flow.async_get_config_entry_implementation",
             side_effect=ImplementationUnavailableError("no impl"),
         ),
-        pytest.raises(ConfigEntryNotReady) as exc_info,
     ):
-        await async_setup_entry(hass, config_entry)
+        assert not await hass.config_entries.async_setup(config_entry.entry_id)
 
-    if exc_info.value.translation_domain != DOMAIN:
-        pytest.fail(f"unexpected translation_domain: {exc_info.value.translation_domain}")
-    if exc_info.value.translation_key != "oauth2_implementation_unavailable":
-        pytest.fail(f"unexpected translation_key: {exc_info.value.translation_key}")
-
-
-@pytest.mark.asyncio
-async def test_setup_entry_preserves_reauth_from_first_refresh(
-    hass: HomeAssistant,
-    config_entry: MockConfigEntry,
-) -> None:
-    """First refresh reauth must not be converted into ConfigEntryNotReady."""
-    # A broad Exception handler around async_config_entry_first_refresh would
-    # swallow ConfigEntryAuthFailed and prevent the reauth UI from starting.
-    with (
-        patch(
-            "homeassistant.helpers.config_entry_oauth2_flow.async_get_config_entry_implementation",
-            return_value=MagicMock(),
-        ),
-        patch(
-            "custom_components.daikin_onecta.DaikinApi.async_get_access_token",
-            new=AsyncMock(return_value="token"),
-        ),
-        patch.object(
-            OnectaDataUpdateCoordinator,
-            "async_config_entry_first_refresh",
-            side_effect=ConfigEntryAuthFailed("token expired"),
-        ),
-        pytest.raises(ConfigEntryAuthFailed),
-    ):
-        await async_setup_entry(hass, config_entry)
-
-    if config_entry.state is ConfigEntryState.LOADED:
-        pytest.fail("config entry should not be LOADED after reauth failure")
+    assert config_entry.state is ConfigEntryState.SETUP_RETRY

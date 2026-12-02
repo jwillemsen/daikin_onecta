@@ -41,7 +41,7 @@ jobs:
             -p pytest_homeassistant \
             --timeout=9 \
             --durations=10 \
-            -n auto \
+            --numprocesses logical \
             -p no:sugar \
             --cov-report=xml \
             tests
