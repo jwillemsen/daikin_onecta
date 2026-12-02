@@ -52,7 +52,11 @@ from daikin_onecta.rate_limit import RateLimit
 
 from .const import CONFIG_ENTRY_MINOR_VERSION, DOMAIN
 from .device import DaikinOnectaDevice, management_point_device_info
-from .migration import migrate_legacy_registry_entries, remove_obsolete_v5_entities
+from .migration import (
+    legacy_gateway_ids_for_cleanup,
+    migrate_legacy_registry_entries,
+    remove_obsolete_v5_entities,
+)
 from .utils import management_point_unique_id
 
 _LOGGER = logging.getLogger(__name__)
@@ -65,11 +69,13 @@ _SITES_DIAGNOSTICS_CACHE_DURATION = timedelta(hours=6)
 _DEFAULT_DAILY_CALL_LIMIT = 200
 _POLLING_BUDGET_FRACTION = 0.55
 _MINIMUM_POLL_INTERVAL = timedelta(minutes=3)
+_PENDING_V5_CLEANUP_GATEWAY_IDS = "pending_v5_cleanup_gateway_ids"
 _POLLING_SCHEDULE_OPTION_KEYS = (
     "high_scan_interval",
     "low_scan_interval",
     "high_scan_start",
     "low_scan_start",
+    "scan_ignore",
 )
 
 type DaikinOnectaConfigEntry = ConfigEntry[OnectaDataUpdateCoordinator]
@@ -136,13 +142,19 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             update_interval=self._determine_update_interval(),
         )
 
-    def update_settings(self, config_entry: DaikinOnectaConfigEntry) -> bool:
+    def update_settings(self, config_entry: DaikinOnectaConfigEntry) -> None:
         """Apply updated polling options."""
         polling_schedule_options = self._polling_schedule_settings(config_entry)
         options_changed = polling_schedule_options != self._polling_schedule_options
         self._polling_schedule_options = polling_schedule_options
         self.update_interval = self._determine_update_interval()
-        return options_changed
+        if not options_changed:
+            return
+        # DataUpdateCoordinator does not expose a public timer-reschedule API.
+        # Rescheduling avoids an immediate cloud request when options change.
+        self._schedule_refresh()
+        if self._unsub_post_write_refresh is not None:
+            self.schedule_post_write_refresh()
 
     @staticmethod
     def _polling_schedule_settings(
@@ -380,10 +392,15 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
     def schedule_post_write_refresh(self) -> None:
         """Request cloud state after a successful write's cooldown."""
         self._cancel_post_write_refresh()
+        refresh_at = (
+            self._last_patch_call + self._post_write_cooldown()
+            if self._last_patch_call is not None
+            else dt_util.utcnow() + self._post_write_cooldown()
+        )
         self._unsub_post_write_refresh = async_track_point_in_utc_time(
             self.hass,
             self._async_post_write_refresh,
-            dt_util.utcnow() + self._post_write_cooldown(),
+            max(dt_util.utcnow(), refresh_at),
         )
 
     def _set_polling_backoff(self, retry_after: float | None) -> None:
@@ -643,20 +660,36 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     if registry_metadata_changed and previous_devices is not None:
                         self._async_register_device(device)
 
-                if (
-                    cloud_device_ids
-                    and self.config_entry.minor_version < CONFIG_ENTRY_MINOR_VERSION
-                ):
+                pending_cleanup_ids = set(
+                    self.config_entry.data.get(_PENDING_V5_CLEANUP_GATEWAY_IDS, ())
+                )
+                migration_pending = (
+                    self.config_entry.minor_version < CONFIG_ENTRY_MINOR_VERSION
+                )
+                if migration_pending:
+                    pending_cleanup_ids.update(
+                        legacy_gateway_ids_for_cleanup(self.hass, self.config_entry)
+                    )
+                    pending_cleanup_ids.update(cloud_device_ids)
+                cleanup_ids = cloud_device_ids & pending_cleanup_ids
+                if cleanup_ids:
                     remove_obsolete_v5_entities(
                         self.hass,
                         self.config_entry,
-                        {
-                            device_id: devices[device_id]
-                            for device_id in cloud_device_ids
-                        },
+                        {device_id: devices[device_id] for device_id in cleanup_ids},
                     )
+                    pending_cleanup_ids.difference_update(cleanup_ids)
+                if migration_pending or cleanup_ids:
+                    entry_data = dict(self.config_entry.data)
+                    if pending_cleanup_ids:
+                        entry_data[_PENDING_V5_CLEANUP_GATEWAY_IDS] = sorted(
+                            pending_cleanup_ids
+                        )
+                    else:
+                        entry_data.pop(_PENDING_V5_CLEANUP_GATEWAY_IDS, None)
                     self.hass.config_entries.async_update_entry(
                         self.config_entry,
+                        data=entry_data,
                         minor_version=CONFIG_ENTRY_MINOR_VERSION,
                     )
 

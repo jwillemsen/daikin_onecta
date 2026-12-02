@@ -33,12 +33,32 @@ _ALTHERMA_DOMESTIC_HOT_WATER_CHILD_IDENTIFIER = (
 def test_runtime_translations_are_self_contained() -> None:
     """Keep custom-component translations independent of core references."""
     translations = Path("custom_components/daikin_onecta/translations")
+    untranslated_common_abort_keys = {
+        "already_configured",
+        "already_in_progress",
+        "authorize_url_timeout",
+        "missing_configuration",
+        "no_url_available",
+        "oauth_error",
+        "oauth_failed",
+        "oauth_implementation_unavailable",
+        "oauth_timeout",
+        "oauth_unauthorized",
+        "reauth_successful",
+        "single_instance_allowed",
+        "user_rejected_authorize",
+    }
     for path in translations.glob("*.json"):
         content = path.read_text()
         data = json.loads(content)
         assert "[%key:" not in content
         assert "roomtemperature" not in data.get("entity", {}).get("climate", {})
-        assert "homekit_fan_mode_aliases" in data["options"]["step"]["init"]["data"]
+        if path.name == "en.json":
+            assert "homekit_fan_mode_aliases" in data["options"]["step"]["init"]["data"]
+        else:
+            assert not untranslated_common_abort_keys.intersection(
+                data.get("config", {}).get("abort", {})
+            )
 
 
 async def test_unload_config_entry_cancels_post_write_refresh(
@@ -88,8 +108,7 @@ async def test_polling_options_reschedule_existing_timer(
     await hass.async_block_till_done()
 
     assert coordinator.update_interval == timedelta(hours=1)
-    mock_onecta_client.get_gateway_devices.assert_awaited_once_with()
-    mock_onecta_client.get_gateway_devices.reset_mock()
+    mock_onecta_client.get_gateway_devices.assert_not_awaited()
 
     freezer.tick(previous_interval)
     async_fire_time_changed(hass)
@@ -97,6 +116,40 @@ async def test_polling_options_reschedule_existing_timer(
     mock_onecta_client.get_gateway_devices.assert_not_awaited()
 
     freezer.tick(timedelta(hours=1) - previous_interval)
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    mock_onecta_client.get_gateway_devices.assert_awaited_once_with()
+
+
+async def test_post_write_cooldown_option_reschedules_existing_timer(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Apply a changed post-write cooldown without an immediate cloud request."""
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    coordinator = config_entry.runtime_data
+    assert await coordinator.async_execute_command(
+        lambda client: client.patch_characteristic("gateway", "point", "power", "on")
+    )
+    coordinator.schedule_post_write_refresh()
+    mock_onecta_client.get_gateway_devices.reset_mock()
+
+    freezer.tick(timedelta(seconds=5))
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={"scan_ignore": 10},
+    )
+    await hass.async_block_till_done()
+
+    mock_onecta_client.get_gateway_devices.assert_not_awaited()
+    freezer.tick(timedelta(seconds=4))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    mock_onecta_client.get_gateway_devices.assert_not_awaited()
+
+    freezer.tick(timedelta(seconds=1))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     mock_onecta_client.get_gateway_devices.assert_awaited_once_with()

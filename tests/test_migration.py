@@ -229,6 +229,42 @@ async def test_destructive_migration_cleanup_runs_only_once(
     assert entity_registry.async_get(stale.entity_id) is not None
 
 
+async def test_destructive_cleanup_waits_for_offline_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Clean obsolete v5 entities once an offline gateway returns."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("climateControl")[0]
+    unique_id = management_point_unique_id(gateway.id, point.embedded_id, "controlMode")
+    device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    obsolete = entity_registry.async_get_or_create(
+        Platform.SWITCH,
+        DOMAIN,
+        unique_id,
+        config_entry=config_entry,
+    )
+
+    await _async_setup_fixture(hass, config_entry, "minimal_data", gateway_devices=[])
+
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
+    assert config_entry.data["pending_v5_cleanup_gateway_ids"] == [gateway.id]
+    assert entity_registry.async_get(obsolete.entity_id) is not None
+
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
+    assert entity_registry.async_get(obsolete.entity_id) is None
+
+
 async def test_upgrade_preserves_supported_firmware_update_entity(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

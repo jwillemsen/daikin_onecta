@@ -6,6 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers.device_registry import ChildDeviceEntry, DeviceEntryType
 
 from .const import (
     CLIMATE_SETPOINT_TYPES,
@@ -21,6 +22,32 @@ from .discovery import (
     scalar_platform_for_point,
 )
 from .utils import management_point_unique_id
+
+
+def legacy_gateway_ids_for_cleanup(
+    hass: HomeAssistant, config_entry: ConfigEntry
+) -> set[str]:
+    """Return gateway IDs whose v5 registry entries still need cleanup."""
+    gateway_ids: set[str] = set()
+    for device_entry in dr.async_entries_for_config_entry(
+        dr.async_get(hass), config_entry.entry_id
+    ):
+        parent_device_id = (
+            device_entry.parent_device_id
+            if isinstance(device_entry, ChildDeviceEntry)
+            else device_entry.via_device_id
+        )
+        if (
+            parent_device_id is not None
+            or device_entry.entry_type is DeviceEntryType.SERVICE
+        ):
+            continue
+        gateway_ids.update(
+            identifier
+            for domain, identifier in device_entry.identifiers
+            if domain == DOMAIN
+        )
+    return gateway_ids
 
 
 def migrate_account_entity_unique_ids(

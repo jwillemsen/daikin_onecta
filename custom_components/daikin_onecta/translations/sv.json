@@ -1,39 +1,13 @@
 {
   "config": {
     "abort": {
-      "already_configured": "Account is already configured",
-      "already_in_progress": "This is already being configured. Finish the existing configuration before starting again.",
-      "authorize_url_timeout": "Timeout while generating an authorization URL.",
       "invalid_token": "Ogiltig eller utgången token; konfigurera om integrationen.",
-      "missing_configuration": "The component is not configured. Please follow the documentation.",
-      "no_url_available": "No URL available. For information about this error, [check the help section]({docs_url})",
-      "oauth_error": "Received invalid token data.",
-      "oauth_failed": "Error while obtaining access token.",
-      "oauth_implementation_unavailable": "No OAuth2 implementations are currently available.",
-      "oauth_timeout": "Timeout while resolving the OAuth token.",
-      "oauth_unauthorized": "OAuth authorization error while obtaining access token.",
-      "reauth_successful": "Re-authentication was successful",
-      "single_instance_allowed": "Already configured. Only a single configuration is possible.",
       "unknown": "Misslyckades på grund av ett oväntat fel.",
-      "user_rejected_authorize": "Account linking rejected: {error}",
       "wrong_account": "Se till att du konfigurerar om mot samma konto."
     },
-    "create_entry": {
-      "default": "Successfully authenticated"
-    },
     "step": {
-      "pick_implementation": {
-        "data": {
-          "implementation": "Application credentials"
-        },
-        "data_description": {
-          "implementation": "The credentials you want to use to authenticate."
-        },
-        "title": "Pick authentication method"
-      },
       "reauth_confirm": {
-        "description": "Daikin Onecta-integrationen behöver autentisera ditt konto igen",
-        "title": "Authentication expired for {name}"
+        "description": "Daikin Onecta-integrationen behöver autentisera ditt konto igen"
       }
     }
   },
@@ -269,11 +243,6 @@
       }
     }
   },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "OAuth2 implementation unavailable, will retry"
-    }
-  },
   "issues": {
     "day_rate_limit": {
       "description": "Du har nått din dagliga anropsgräns till Daikin Cloud, kontrollera din uppdateringsfrekvens i konfigurationen.",
@@ -292,11 +261,9 @@
           "high_scan_start": "Högfrekvent period starttid",
           "low_scan_interval": "Lågfrekvent uppdateringsintervall (minuter)",
           "low_scan_start": "Lågfrekvent period starttid",
-          "scan_ignore": "Antal sekunder en uppdatering ignoreras efter ett kommando",
-          "homekit_fan_mode_aliases": "Expose HomeKit compatible fan speed aliases"
+          "scan_ignore": "Antal sekunder en uppdatering ignoreras efter ett kommando"
         },
-        "description": "Konfigurera Daikin Onecta Molnuppkoppling",
-        "title": "Daikin Onecta"
+        "description": "Konfigurera Daikin Onecta Molnuppkoppling"
       }
     }
   },
