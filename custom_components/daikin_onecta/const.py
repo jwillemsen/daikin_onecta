@@ -679,6 +679,15 @@ ENTITY_METADATA: tuple[DaikinEntityMetadata, ...] = (
         translation_key="ratelimitremainingday",
     ),
     DaikinEntityMetadata(
+        key="RatelimitRetryAfter",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        state_class=None,
+        native_unit_of_measurement=None,
+        entity_registry_enabled_default=False,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        translation_key="ratelimitretryafter",
+    ),
+    DaikinEntityMetadata(
         key="FirmwareUpdate",
         device_class=UpdateDeviceClass.FIRMWARE,
         state_class=None,

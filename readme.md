@@ -62,7 +62,9 @@ intentional changes after upgrading:
   still lengthen a configured interval when its budget protection requires it.
 - Version 5's rate-limit repair issues are no longer created. Current quota,
   remaining calls, Retry-After, and reset information remain available through
-  System Health and the disabled-by-default account diagnostic sensors.
+  System Health. The account device also has disabled-by-default diagnostic
+  sensors for the remaining daily calls and for the time Daikin allows cloud
+  requests again after a rate limit (Retry-After).
 
 The first successful polls after upgrading also remove obsolete version 5
 registry entries for gateways that are present. Gateways that are temporarily

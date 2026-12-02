@@ -6471,6 +6471,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[altherma-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[altherma-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[altherma-sensor][sensor.test_bedroom_1_cooling_daily_electrical_consumption-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -13585,6 +13636,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[altherma3m-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[altherma3m-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[altherma3m-update][update.altherma_firmware_update-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -16301,6 +16403,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[altherma_boost-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[altherma_boost-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[altherma_boost-update][update.altherma_firmware_update-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -17161,6 +17314,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[altherma_firmwareupdate-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[altherma_firmwareupdate-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -21504,6 +21708,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[altherma_schedule-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[altherma_schedule-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[altherma_schedule-update][update.altherma_firmware_update-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -22433,6 +22688,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[climate_fixedfanmode-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[climate_fixedfanmode-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -25397,6 +25703,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[climate_floorheatingairflow-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[climate_floorheatingairflow-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -33500,6 +33857,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[dry-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[dry-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[dry-sensor][sensor.kitchen_error_code-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -41297,6 +41705,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[dry2-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[dry2-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[dry2-sensor][sensor.kitchen_error_code-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -44322,6 +44781,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[dx4_firmwareavailable-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[dx4_firmwareavailable-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[dx4_firmwareavailable-sensor][sensor.living_room_cooling_daily_electrical_consumption-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -45935,6 +46445,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[fanmode-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[fanmode-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[fanmode-sensor][sensor.sala_cooling_daily_electrical_consumption-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -47271,6 +47832,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[gas-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[gas-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -49613,6 +50225,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[holidaymode-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[holidaymode-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[holidaymode-sensor][sensor.ndj_control_mode-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -50407,6 +51070,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[homehub-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[homehub-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -52333,6 +53047,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[mc80z-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[mc80z-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -56067,6 +56832,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[minimal_data-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[minimal_data-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[minimal_data-water_heater][water_heater.altherma_domestic_hot_water_tank-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -58459,6 +59275,57 @@
     'state': 'unknown',
   })
 # ---
+# name: test_platform_entities[nomodel_id-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[nomodel_id-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_platform_entities[nomodel_id-update][update.altherma_firmware_update-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
@@ -59324,6 +60191,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[offlinedevice-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[offlinedevice-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -60800,6 +61718,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[schedule-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[schedule-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -62845,6 +63814,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[skyair-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[skyair-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
@@ -67088,6 +68108,57 @@
     }),
     'context': <ANY>,
     'entity_id': 'sensor.daikin_onecta_account_rate_limit_remaining_day',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_platform_entities[ururu-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': None,
+    'device_class': None,
+    'device_id': <DeviceEntry identifiers=[('daikin_onecta', 'account_1234567890')]>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Rate limit retry after',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.TIMESTAMP: 'timestamp'>,
+    'original_icon': None,
+    'original_name': 'Rate limit retry after',
+    'platform': 'daikin_onecta',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'ratelimitretryafter',
+    'unique_id': '1234567890_rate_limit_retry_after',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_platform_entities[ururu-sensor][sensor.daikin_onecta_account_rate_limit_retry_after-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Daikin Onecta account Rate limit retry after',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.daikin_onecta_account_rate_limit_retry_after',
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,

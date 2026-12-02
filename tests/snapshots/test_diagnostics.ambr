@@ -886,6 +886,12 @@
         'unique_id': '**REDACTED**',
       }),
       'entity_34': dict({
+        'disabled': True,
+        'platform': 'daikin_onecta',
+        'translation_key': 'ratelimitretryafter',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_35': dict({
         'attributes': dict({
           'current_temperature': 53.0,
           'max_temp': 60.0,

@@ -433,6 +433,9 @@
       "ratelimitremainingday": {
         "name": "Rate limit remaining day"
       },
+      "ratelimitretryafter": {
+        "name": "Rate limit retry after"
+      },
       "regioncode": {
         "name": "Region code"
       },
