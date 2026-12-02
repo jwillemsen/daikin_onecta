@@ -238,6 +238,43 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             for previous_sequence in self._manual_refresh_previous_sequences
         )
 
+    def _pending_v5_cleanup_ids(
+        self, cloud_device_ids: set[str]
+    ) -> tuple[set[str], bool]:
+        """Return gateways awaiting v5 registry migration and cleanup."""
+        pending_ids = set(
+            self.config_entry.data.get(PENDING_V5_CLEANUP_GATEWAY_IDS, ())
+        )
+        migration_pending = self.config_entry.minor_version < CONFIG_ENTRY_MINOR_VERSION
+        if migration_pending:
+            pending_ids.update(
+                legacy_gateway_ids_for_cleanup(self.hass, self.config_entry)
+            )
+            pending_ids.update(cloud_device_ids)
+        return pending_ids, migration_pending
+
+    def _migrate_ready_gateways(
+        self,
+        devices: dict[str, DaikinOnectaDevice],
+        cloud_device_ids: set[str],
+        pending_cleanup_ids: set[str],
+        newly_present_ids: set[str],
+    ) -> None:
+        """Migrate gateways only after management points become available."""
+        migration_ids = {
+            device_id
+            for device_id in cloud_device_ids
+            if devices[device_id].device.management_points
+            and (device_id in pending_cleanup_ids or device_id in newly_present_ids)
+        }
+        if not migration_ids:
+            return
+        migrate_legacy_registry_entries(
+            self.hass,
+            self.config_entry,
+            {device_id: devices[device_id] for device_id in migration_ids},
+        )
+
     def _post_write_cooldown_remaining(self) -> timedelta | None:
         """Return the remaining post-write cooldown, if any."""
         if self._last_patch_call is None:
@@ -641,6 +678,12 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     if device_id not in cloud_device_ids:
                         device.mark_unavailable()
 
+                pending_cleanup_ids, migration_pending = self._pending_v5_cleanup_ids(
+                    cloud_device_ids
+                )
+
+                newly_present_ids: set[str] = set()
+                registration_ids: set[str] = set()
                 for dev_data in cloud_devices:
                     if dev_data.id in devices:
                         device = devices[dev_data.id]
@@ -654,25 +697,19 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                         was_present = False
                         registry_metadata_changed = True
                     if not was_present:
-                        migrate_legacy_registry_entries(
-                            self.hass,
-                            self.config_entry,
-                            {device.id: device},
-                        )
+                        newly_present_ids.add(device.id)
                     if registry_metadata_changed and previous_devices is not None:
-                        self._async_register_device(device)
+                        registration_ids.add(device.id)
 
-                pending_cleanup_ids = set(
-                    self.config_entry.data.get(PENDING_V5_CLEANUP_GATEWAY_IDS, ())
+                self._migrate_ready_gateways(
+                    devices,
+                    cloud_device_ids,
+                    pending_cleanup_ids,
+                    newly_present_ids,
                 )
-                migration_pending = (
-                    self.config_entry.minor_version < CONFIG_ENTRY_MINOR_VERSION
-                )
-                if migration_pending:
-                    pending_cleanup_ids.update(
-                        legacy_gateway_ids_for_cleanup(self.hass, self.config_entry)
-                    )
-                    pending_cleanup_ids.update(cloud_device_ids)
+                for device_id in registration_ids:
+                    self._async_register_device(devices[device_id])
+
                 cleanup_ids = {
                     device_id
                     for device_id in cloud_device_ids & pending_cleanup_ids

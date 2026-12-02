@@ -346,6 +346,49 @@ async def test_destructive_cleanup_waits_for_complete_gateway(
     )
 
 
+async def test_registry_migration_waits_for_complete_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Migrate legacy child devices after management points become available."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("indoorUnitHydro")[0]
+    gateway_entry = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    legacy_identifier = (DOMAIN, f"{gateway.id}{point.management_point_type}")
+    legacy_child = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={legacy_identifier},
+        via_device_id=gateway_entry.id,
+    )
+    partial_gateway = deepcopy(gateway)
+    partial_gateway.management_points = []
+
+    await _async_setup_fixture(
+        hass, config_entry, "minimal_data", gateway_devices=[partial_gateway]
+    )
+
+    unchanged_child = device_registry.async_get(legacy_child.id)
+    assert unchanged_child is not None
+    assert unchanged_child.identifiers == {legacy_identifier}
+    assert config_entry.data["pending_v5_cleanup_gateway_ids"] == [gateway.id]
+
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    migrated_child = device_registry.async_get(legacy_child.id)
+    assert migrated_child is not None
+    assert migrated_child.identifiers == {
+        (DOMAIN, management_point_unique_id(gateway.id, point.embedded_id))
+    }
+    assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
+
+
 async def test_upgrade_preserves_supported_firmware_update_entity(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
