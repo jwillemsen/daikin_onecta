@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Oprire oscilare",
-              "swing": "Oscilare orizontală"
+              "off": "Oprire oscilare",
+              "on": "Oscilare orizontală"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Flux de aer prin pardoseală",
-              "stop": "Oprire oscilare",
-              "swing": "Oscilare",
+              "off": "Oprire oscilare",
+              "on": "Oscilare",
               "windnice": "Airflow confort"
             }
           }

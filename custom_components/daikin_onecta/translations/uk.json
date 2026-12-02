@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Стоп",
-              "swing": "Гойдання"
+              "off": "Стоп",
+              "on": "Гойдання"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Потік повітря для підлогового опалення",
-              "stop": "Стоп",
-              "swing": "Гойдання",
+              "off": "Стоп",
+              "on": "Гойдання",
               "windnice": "Комфортний потік повітря"
             }
           }

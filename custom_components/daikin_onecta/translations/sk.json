@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Stop",
-              "swing": "Kývanie"
+              "off": "Stop",
+              "on": "Kývanie"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Prúdenie vzduchu pri podlahovom vykurovaní",
-              "stop": "Stop",
-              "swing": "Kývanie",
+              "off": "Stop",
+              "on": "Kývanie",
               "windnice": "Komfortné prúdenie vzduchu"
             }
           }

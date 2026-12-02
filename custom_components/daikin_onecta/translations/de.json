@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Stopp",
-              "swing": "Schwingen"
+              "off": "Stopp",
+              "on": "Schwingen"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Fußbodenheizung Luftstrom",
-              "stop": "Stopp",
-              "swing": "Schwingen",
+              "off": "Stopp",
+              "on": "Schwingen",
               "windnice": "Komfort Luftstrom"
             }
           }

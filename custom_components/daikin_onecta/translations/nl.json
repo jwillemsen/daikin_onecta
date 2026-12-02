@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Stop",
-              "swing": "Zwenken"
+              "off": "Stop",
+              "on": "Zwenken"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Vloerverwarming‑luchtstroom",
-              "stop": "Stop",
-              "swing": "Zwenken",
+              "off": "Stop",
+              "on": "Zwenken",
               "windnice": "Comfort‑luchtstroom"
             }
           }

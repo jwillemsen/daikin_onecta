@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Álló",
-              "swing": "Mozgó"
+              "off": "Álló",
+              "on": "Mozgó"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Padlófűtés légáramlás",
-              "stop": "Álló",
-              "swing": "Mozgó",
+              "off": "Álló",
+              "on": "Mozgó",
               "windnice": "Kényelmes légáramlás"
             }
           }

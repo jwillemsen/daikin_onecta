@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Στάση",
-              "swing": "Παλινδρόμηση"
+              "off": "Στάση",
+              "on": "Παλινδρόμηση"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Ροή αέρα Δαπέδου",
-              "stop": "Στάση",
-              "swing": "Παλινδρόμηση",
+              "off": "Στάση",
+              "on": "Παλινδρόμηση",
               "windnice": "Ροή αέρα Άνεσης"
             }
           }

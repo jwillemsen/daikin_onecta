@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Stop",
-              "swing": "Ruch żaluzji"
+              "off": "Stop",
+              "on": "Ruch żaluzji"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Nawiew na podłogę",
-              "stop": "Stop",
-              "swing": "Nawiew wahadłowy",
+              "off": "Stop",
+              "on": "Nawiew wahadłowy",
               "windnice": "Komfortowy nawiew"
             }
           }

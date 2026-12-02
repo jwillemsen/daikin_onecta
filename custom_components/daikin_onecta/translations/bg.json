@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Стоп",
-              "swing": "Осцилация"
+              "off": "Стоп",
+              "on": "Осцилация"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Въздушен поток за подово отопление",
-              "stop": "Стоп",
-              "swing": "Осцилация",
+              "off": "Стоп",
+              "on": "Осцилация",
               "windnice": "Комфортен въздушен поток"
             }
           }

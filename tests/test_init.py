@@ -53,8 +53,22 @@ def test_runtime_translations_are_self_contained() -> None:
         data = json.loads(content)
         assert "[%key:" not in content
         assert "roomtemperature" not in data.get("entity", {}).get("climate", {})
+        for climate_translation in data.get("entity", {}).get("climate", {}).values():
+            state_attributes = climate_translation.get("state_attributes", {})
+            for swing_attribute in ("swing_horizontal_mode", "swing_mode"):
+                swing_states = state_attributes.get(swing_attribute, {}).get(
+                    "state", {}
+                )
+                assert "stop" not in swing_states
+                assert "swing" not in swing_states
         if path.name == "en.json":
             assert "homekit_fan_mode_aliases" in data["options"]["step"]["init"]["data"]
+            for climate_translation in data["entity"]["climate"].values():
+                state_attributes = climate_translation.get("state_attributes", {})
+                for swing_attribute in ("swing_horizontal_mode", "swing_mode"):
+                    assert {"off", "on"} <= state_attributes[swing_attribute][
+                        "state"
+                    ].keys()
         else:
             assert not untranslated_common_abort_keys.intersection(
                 data.get("config", {}).get("abort", {})

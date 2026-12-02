@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Oscillazione disattivata",
-              "swing": "Oscillazione"
+              "off": "Oscillazione disattivata",
+              "on": "Oscillazione"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Flusso d’aria per il riscaldamento del pavimento",
-              "stop": "Oscillazione disattivata",
-              "swing": "Oscillazione",
+              "off": "Oscillazione disattivata",
+              "on": "Oscillazione",
               "windnice": "Flusso d'aria confortevole"
             }
           }

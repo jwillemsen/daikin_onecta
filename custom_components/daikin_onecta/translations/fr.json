@@ -65,15 +65,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Arrêt",
-              "swing": "Oscillation"
+              "off": "Arrêt",
+              "on": "Oscillation"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Flux d'air chauffage au sol",
-              "stop": "Arrêt",
-              "swing": "Oscillation",
+              "off": "Arrêt",
+              "on": "Oscillation",
               "windnice": "Flux d'air Confort"
             }
           }

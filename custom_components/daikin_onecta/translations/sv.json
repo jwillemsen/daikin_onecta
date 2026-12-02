@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Stopp",
-              "swing": "Svängning"
+              "off": "Stopp",
+              "on": "Svängning"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Golvvärme - luftflöde",
-              "stop": "Stopp",
-              "swing": "Svängning",
+              "off": "Stopp",
+              "on": "Svängning",
               "windnice": "Komfortluftflöde"
             }
           }

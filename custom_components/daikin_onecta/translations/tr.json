@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Salınım kapalı",
-              "swing": "Salınım"
+              "off": "Salınım kapalı",
+              "on": "Salınım"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Yerden ısıtma hava akışı",
-              "stop": "Salınım kapalı",
-              "swing": "Salınım",
+              "off": "Salınım kapalı",
+              "on": "Salınım",
               "windnice": "Konfor hava akışı"
             }
           }

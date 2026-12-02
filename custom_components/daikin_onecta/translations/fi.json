@@ -68,15 +68,15 @@
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Pysäytä",
-              "swing": "Heiluritoiminto"
+              "off": "Pysäytä",
+              "on": "Heiluritoiminto"
             }
           },
           "swing_mode": {
             "state": {
               "floorheatingairflow": "Lattialämmityksen ilmavirta",
-              "stop": "Pysäytä",
-              "swing": "Heiluritoiminto",
+              "off": "Pysäytä",
+              "on": "Heiluritoiminto",
               "windnice": "Mukavuusilmavirta"
             }
           }

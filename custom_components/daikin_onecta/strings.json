@@ -133,6 +133,8 @@
               "7": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::7%]",
               "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::fixed%]",
               "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::floorheatingairflow%]",
+              "off": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::off%]",
+              "on": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::on%]",
               "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::windnice%]"
             }
           },
@@ -145,6 +147,8 @@
               "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::5%]",
               "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::fixed%]",
               "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::floorheatingairflow%]",
+              "off": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::off%]",
+              "on": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::on%]",
               "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::windnice%]"
             }
           }
@@ -170,6 +174,8 @@
               "7": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::7%]",
               "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::fixed%]",
               "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::floorheatingairflow%]",
+              "off": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::off%]",
+              "on": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::on%]",
               "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_horizontal_mode::state::windnice%]"
             }
           },
@@ -182,6 +188,8 @@
               "5": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::5%]",
               "fixed": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::fixed%]",
               "floorheatingairflow": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::floorheatingairflow%]",
+              "off": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::off%]",
+              "on": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::on%]",
               "windnice": "[%key:component::daikin_onecta::entity::climate::room_temperature::state_attributes::swing_mode::state::windnice%]"
             }
           }
@@ -207,6 +215,8 @@
               "7": "Position 7 (rightmost)",
               "fixed": "Fixed",
               "floorheatingairflow": "Floor heating airflow",
+              "off": "[%key:common::state::off%]",
+              "on": "[%key:common::state::on%]",
               "windnice": "Comfort airflow"
             }
           },
@@ -219,6 +229,8 @@
               "5": "Position 5 (lowest)",
               "fixed": "Fixed",
               "floorheatingairflow": "Floor heating airflow",
+              "off": "[%key:common::state::off%]",
+              "on": "[%key:common::state::on%]",
               "windnice": "Comfort airflow"
             }
           }
