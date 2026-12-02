@@ -560,6 +560,23 @@ class TestOnectaDataUpdateCoordinator:
         assert low_interval == timedelta(minutes=30)
         assert ceil(15 * 3600 / 600) + ceil(9 * 3600 / 1800) <= 110
 
+    async def test_budget_adjusted_polling_intervals_are_logged_once(
+        self,
+        coordinator: OnectaDataUpdateCoordinator,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """Explain when the daily budget raises configured polling intervals."""
+        coordinator.client.rate_limit = RateLimit(day_limit=100)
+        caplog.set_level(logging.INFO, logger=coordinator_module._LOGGER.name)
+
+        first = coordinator._polling_intervals()
+        second = coordinator._polling_intervals()
+
+        assert first == second
+        assert first[0] > timedelta(minutes=10)
+        assert first[1] > timedelta(minutes=30)
+        assert caplog.text.count("Increasing Daikin polling intervals") == 1
+
     async def test_transient_command_token_failure_returns_failure(
         self,
         coordinator: OnectaDataUpdateCoordinator,

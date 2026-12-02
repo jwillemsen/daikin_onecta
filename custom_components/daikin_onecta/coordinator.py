@@ -50,7 +50,7 @@ from daikin_onecta.exceptions import (
 from daikin_onecta.models import GatewayDevice
 from daikin_onecta.rate_limit import RateLimit
 
-from .const import CONFIG_ENTRY_MINOR_VERSION, DOMAIN
+from .const import CONFIG_ENTRY_MINOR_VERSION, DOMAIN, PENDING_V5_CLEANUP_GATEWAY_IDS
 from .device import DaikinOnectaDevice, management_point_device_info
 from .migration import (
     legacy_gateway_ids_for_cleanup,
@@ -69,7 +69,6 @@ _SITES_DIAGNOSTICS_CACHE_DURATION = timedelta(hours=6)
 _DEFAULT_DAILY_CALL_LIMIT = 200
 _POLLING_BUDGET_FRACTION = 0.55
 _MINIMUM_POLL_INTERVAL = timedelta(minutes=3)
-_PENDING_V5_CLEANUP_GATEWAY_IDS = "pending_v5_cleanup_gateway_ids"
 _POLLING_SCHEDULE_OPTION_KEYS = (
     "high_scan_interval",
     "low_scan_interval",
@@ -132,6 +131,9 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         self._manual_refresh_previous_sequences: list[int] = []
         self._unsub_post_write_refresh: CALLBACK_TYPE | None = None
         self._sites_cache: tuple[datetime, list[Site]] | None = None
+        self._last_budget_adjustment: (
+            tuple[timedelta, timedelta, timedelta, timedelta, int] | None
+        ) = None
         self._polling_schedule_options = self._polling_schedule_settings(config_entry)
 
         super().__init__(
@@ -661,7 +663,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                         self._async_register_device(device)
 
                 pending_cleanup_ids = set(
-                    self.config_entry.data.get(_PENDING_V5_CLEANUP_GATEWAY_IDS, ())
+                    self.config_entry.data.get(PENDING_V5_CLEANUP_GATEWAY_IDS, ())
                 )
                 migration_pending = (
                     self.config_entry.minor_version < CONFIG_ENTRY_MINOR_VERSION
@@ -687,11 +689,11 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                 if migration_pending or cleanup_ids:
                     entry_data = dict(self.config_entry.data)
                     if pending_cleanup_ids:
-                        entry_data[_PENDING_V5_CLEANUP_GATEWAY_IDS] = sorted(
+                        entry_data[PENDING_V5_CLEANUP_GATEWAY_IDS] = sorted(
                             pending_cleanup_ids
                         )
                     else:
-                        entry_data.pop(_PENDING_V5_CLEANUP_GATEWAY_IDS, None)
+                        entry_data.pop(PENDING_V5_CLEANUP_GATEWAY_IDS, None)
                     self.hass.config_entries.async_update_entry(
                         self.config_entry,
                         data=entry_data,
@@ -835,7 +837,29 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                 ceil(high_interval * interval_ratio),
             )
 
-        return timedelta(seconds=high_interval), timedelta(seconds=low_interval)
+        result = timedelta(seconds=high_interval), timedelta(seconds=low_interval)
+        budget_adjustment = (
+            requested_high,
+            requested_low,
+            result[0],
+            result[1],
+            daily_budget,
+        )
+        if result[0] > requested_high or result[1] > requested_low:
+            if budget_adjustment != self._last_budget_adjustment:
+                _LOGGER.info(
+                    "Increasing Daikin polling intervals from %s/%s to %s/%s "
+                    "to keep scheduled polling within %s calls per day",
+                    requested_high,
+                    requested_low,
+                    result[0],
+                    result[1],
+                    daily_budget,
+                )
+            self._last_budget_adjustment = budget_adjustment
+        else:
+            self._last_budget_adjustment = None
+        return result
 
     def _polling_window_starts(self) -> tuple[time, time]:
         """Return the configured high- and low-frequency window starts."""

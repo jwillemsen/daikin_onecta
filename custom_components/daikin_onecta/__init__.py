@@ -20,7 +20,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from daikin_onecta import OnectaAccessTokenError, get_account_id
 
-from .const import DOMAIN
+from .const import DOMAIN, PENDING_V5_CLEANUP_GATEWAY_IDS
 from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
 from .migration import migrate_account_entity_unique_ids
@@ -208,7 +208,29 @@ async def _async_gateway_or_point_confirmed_absent(
         result := _cached_device_removal_result(coordinator, gateway_id, embedded_id)
     ) is not None:
         return result
+    if embedded_id is None:
+        _remove_pending_v5_cleanup_gateway_id(
+            coordinator.hass, config_entry, gateway_id
+        )
     return True
+
+
+def _remove_pending_v5_cleanup_gateway_id(
+    hass: HomeAssistant,
+    config_entry: DaikinOnectaConfigEntry,
+    gateway_id: str,
+) -> None:
+    """Stop waiting to migrate a gateway confirmed removed from the account."""
+    pending_ids = set(config_entry.data.get(PENDING_V5_CLEANUP_GATEWAY_IDS, ()))
+    if gateway_id not in pending_ids:
+        return
+    pending_ids.remove(gateway_id)
+    entry_data = dict(config_entry.data)
+    if pending_ids:
+        entry_data[PENDING_V5_CLEANUP_GATEWAY_IDS] = sorted(pending_ids)
+    else:
+        entry_data.pop(PENDING_V5_CLEANUP_GATEWAY_IDS, None)
+    hass.config_entries.async_update_entry(config_entry, data=entry_data)
 
 
 def _cached_device_removal_result(

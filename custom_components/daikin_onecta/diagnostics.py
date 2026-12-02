@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceEntry
 
-from .const import DOMAIN
+from .const import DOMAIN, PENDING_V5_CLEANUP_GATEWAY_IDS
 from .coordinator import DaikinOnectaConfigEntry
 from .device import DaikinOnectaDevice
 from .utils import management_point_unique_id
@@ -31,7 +31,7 @@ TO_REDACT = {
     "macAddress",
     "mac_address",
     "name",
-    "pending_v5_cleanup_gateway_ids",
+    PENDING_V5_CLEANUP_GATEWAY_IDS,
     "placeID",
     "place_id",
     "refresh_token",

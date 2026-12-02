@@ -163,9 +163,17 @@ async def test_remove_gateway_absent_from_cached_devices(
     coordinator = config_entry.runtime_data
     gateway_id = _gateway_id(missing_gateway)
     coordinator.data.pop(gateway_id)
+    hass.config_entries.async_update_entry(
+        config_entry,
+        data={
+            **config_entry.data,
+            "pending_v5_cleanup_gateway_ids": [gateway_id],
+        },
+    )
     mock_onecta_client.get_sites.return_value = [Site(id="site", gateway_device_ids=[])]
 
     assert await async_remove_config_entry_device(hass, config_entry, missing_gateway)
+    assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
     mock_onecta_client.get_sites.assert_awaited_once_with()
 
 
