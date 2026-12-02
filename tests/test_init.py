@@ -320,6 +320,35 @@ async def test_remove_management_point_device_gateway_gone(
     assert device_registry.async_get(child.id) is None
 
 
+async def test_remove_device_refuses_replaced_coordinator(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    hass_ws_client: WebSocketGenerator,
+    freezer: FrozenDateTimeFactory,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Refuse removal when the config entry reloads during the Sites request."""
+    await _async_setup_fixture(hass, config_entry, "altherma")
+    child = _get_domestic_hot_water_tank_child(config_entry, device_registry)
+    original_coordinator = config_entry.runtime_data
+    mock_onecta_client.get_gateway_devices.return_value = []
+    await _async_poll(hass, config_entry, freezer)
+
+    async def replace_coordinator() -> list[Site]:
+        config_entry.runtime_data = MagicMock()
+        return [Site(id="site", gateway_device_ids=["other-gateway"])]
+
+    mock_onecta_client.get_sites.side_effect = replace_coordinator
+    try:
+        response = await _async_remove_device(hass, hass_ws_client, child)
+    finally:
+        config_entry.runtime_data = original_coordinator
+
+    assert not response["success"]
+    assert device_registry.async_get(child.id) is not None
+
+
 async def test_remove_management_point_device_management_point_gone(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

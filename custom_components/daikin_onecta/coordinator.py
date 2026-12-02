@@ -148,12 +148,12 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         options_changed = polling_schedule_options != self._polling_schedule_options
         self._polling_schedule_options = polling_schedule_options
         self.update_interval = self._determine_update_interval()
-        if not options_changed:
-            return
-        # DataUpdateCoordinator does not expose a public timer-reschedule API.
-        # Rescheduling avoids an immediate cloud request when options change.
-        self._schedule_refresh()
-        if self._unsub_post_write_refresh is not None:
+        if options_changed and self.last_update_success:
+            # This public coordinator API also resets the existing poll timer.
+            self.async_set_updated_data(self.data)
+        else:
+            self.async_update_listeners()
+        if options_changed and self._unsub_post_write_refresh is not None:
             self.schedule_post_write_refresh()
 
     @staticmethod

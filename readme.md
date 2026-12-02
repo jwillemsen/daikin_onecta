@@ -34,6 +34,32 @@ the proposed Core integration:
 Version 6 requires Home Assistant 2026.12 or newer and uses
 `daikin-onecta==0.7.7`.
 
+### Upgrading from version 5
+
+Version 6 migrates existing account, gateway, management-point, and entity
+registry entries where possible. Because entities now follow Home Assistant's
+platform and naming conventions, review automations and dashboards for these
+intentional changes after upgrading:
+
+- Econo mode on climate devices is now the climate entity's `eco` preset
+  instead of a separate switch. Select the `none` preset to disable it.
+- Swing states use Home Assistant's `off` and `on` values instead of Daikin's
+  `stop` and `swing` values. Devices with fixed louvre control additionally
+  expose their supported numbered positions.
+- Mode sensors are translated enum sensors. Native camelCase values such as
+  `weatherDependentHeatingFixedCooling` therefore become snake_case states
+  such as `weather_dependent_heating_fixed_cooling`.
+- Leaving-water offset is exposed as a temperature-delta number. The related
+  climate entity remains only when the offset is the zone's sole climate
+  setpoint and no longer exposes the offset as an absolute target temperature.
+- Firmware versions are device metadata. An update entity is created only when
+  Daikin actually offers firmware-update capability for that management point.
+
+The first successful polls after upgrading also remove obsolete version 5
+registry entries for gateways that are present. Gateways that are temporarily
+offline remain queued for cleanup until they return, so their entities are not
+removed based on incomplete cloud data.
+
 > [!IMPORTANT]
 > In order to use this integration you need to create an account on the Daikin Developer Portal at https://developer.cloud.daikineurope.com/login. The status of the Daikin Cloud can be found online at https://daikincloudsolutions.statuspage.io.
 

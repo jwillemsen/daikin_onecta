@@ -370,6 +370,11 @@ async def test_firmware_install_records_pending_state_before_waiting_poll(
         finish_install.set()
         await install_task
 
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.attributes[UpdateEntityStateAttribute.IN_PROGRESS] is True
+        assert state.attributes["supported_features"] & UpdateEntityFeature.PROGRESS
+
         # Query the stale cloud model after the install service returns.
         freezer.tick(coordinator.update_interval)
         async_fire_time_changed(hass)

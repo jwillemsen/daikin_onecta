@@ -171,6 +171,35 @@ async def test_full_flow(
     assert entry.minor_version == 5
 
 
+@pytest.mark.usefixtures("current_request_with_host", "setup_credentials")
+async def test_oauth_response_without_access_token_aborts(
+    hass: HomeAssistant,
+    hass_client_no_auth: ClientSessionGenerator,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """Abort cleanly when the OAuth response omits its access token."""
+    assert await async_setup_component(hass, DOMAIN, {})
+    result = await _async_start_user_flow(hass)
+    state = oauth_state(result)
+    client = await hass_client_no_auth()
+    response = await client.get(f"/auth/external/callback?code=abcd&state={state}")
+    assert response.status == HTTP_OK
+    aioclient_mock.post(
+        OAUTH2_TOKEN,
+        json={
+            "refresh_token": "mock-refresh-token",
+            "type": "Bearer",
+            "expires_in": 60,
+        },
+    )
+
+    result = await _async_complete_user_flow(hass, result["flow_id"])
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "invalid_token"
+    assert hass.config_entries.async_entries(DOMAIN) == []
+
+
 async def test_options_flow_preserves_configurable_polling(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

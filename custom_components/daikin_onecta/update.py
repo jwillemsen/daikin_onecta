@@ -133,6 +133,8 @@ class DaikinFirmwareUpdateEntity(DaikinManagementPointEntity, UpdateEntity):
             raise
         requested_sequence = self.coordinator.cloud_update_sequence
         self._set_pending_install(requested_sequence)
+        self._attr_supported_features |= UpdateEntityFeature.PROGRESS
+        self.async_write_ha_state()
         self.coordinator.schedule_post_write_refresh()
 
     def _set_pending_install(self, requested_sequence: int) -> None:

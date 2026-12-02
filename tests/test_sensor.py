@@ -293,6 +293,31 @@ async def test_unknown_enum_value_keeps_sensor_updating(
     assert caplog.text.count("Ignoring unsupported Daikin enum value") == 1
 
 
+async def test_non_string_enum_value_is_unknown(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+) -> None:
+    """Publish unknown instead of an invalid non-string enum state."""
+    await _async_setup_fixture(hass, config_entry, "altherma")
+    coordinator = config_entry.runtime_data
+    device = next(iter(coordinator.data.values()))
+    point = next(
+        point
+        for point in device.device.management_points
+        if point.scalar_characteristic("setpointMode") is not None
+    )
+    characteristic = point.scalar_characteristic("setpointMode")
+    assert characteristic is not None
+    characteristic.value = 1
+
+    coordinator.async_update_listeners()
+    await hass.async_block_till_done()
+
+    state = hass.states.get("sensor.altherma_setpoint_mode")
+    assert state is not None
+    assert state.state == "unknown"
+
+
 async def test_operation_mode_is_exposed_as_raw_enum_sensor(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

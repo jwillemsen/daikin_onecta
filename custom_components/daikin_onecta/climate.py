@@ -1154,12 +1154,13 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
                 self._raise_command_failed("set_preset_mode_failed")
         if preset_mode == PRESET_AWAY:
             today = dt_util.now().date()
+            end_date = today + timedelta(days=60)
             await self._async_execute_sub_client_command(
                 OnectaClient.climate_control,
                 lambda climate: climate.set_holiday_mode(
                     True,
                     start_date=today,
-                    end_date=today + timedelta(days=60),
+                    end_date=end_date,
                 ),
                 "set_preset_mode_failed",
             )
@@ -1172,6 +1173,8 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
         preset = self._preset_characteristic(daikin_mode, self._climate_control())
         if preset_mode == PRESET_AWAY and preset is not None:
             preset.value.enabled = True
+            preset.value.start_date = today.isoformat()
+            preset.value.end_date = end_date.isoformat()
         elif preset is not None:
             preset.value = "on"
 

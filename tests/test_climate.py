@@ -42,6 +42,7 @@ from homeassistant.components.climate import (
     ClimateServiceArgument,
     HVACMode,
 )
+from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     SERVICE_TURN_OFF,
@@ -79,6 +80,7 @@ from custom_components.daikin_onecta.services import (
     OnectaService,
     OnectaServiceArgument,
 )
+from custom_components.daikin_onecta.utils import management_point_unique_id
 
 from .conftest import DOMAIN, MockOnectaClient
 from .platform_helpers import (
@@ -1025,6 +1027,59 @@ async def test_climate_service_toggles_presets(
         call_args.args[:3]
         for call_args in mock_onecta_client.patch_characteristic.await_args_list
     ] == expected_patch_prefix[native_characteristic]
+
+
+@pytest.mark.usefixtures("mock_onecta_client")
+async def test_away_preset_publishes_default_holiday_dates(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Publish the default holiday period immediately after enabling Away."""
+    freezer.move_to("2026-12-02 12:00:00")
+    (
+        entity_id,
+        gateway_id,
+        point,
+        coordinator,
+    ) = await _async_setup_climate_service_fixture(hass, config_entry, entity_registry)
+    climate_control = point.climate_control
+    assert climate_control is not None
+    assert climate_control.on_off_mode is not None
+    assert climate_control.operation_mode is not None
+    climate_control.on_off_mode.value = "on"
+    climate_control.operation_mode.value = "heating"
+    holiday_mode = climate_control.mode_characteristic("holidayMode")
+    assert holiday_mode is not None
+    holiday_mode.value.enabled = False
+    coordinator.async_update_listeners()
+
+    await hass.services.async_call(
+        CLIMATE_DOMAIN,
+        SERVICE_SET_PRESET_MODE,
+        {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_AWAY},
+        blocking=True,
+    )
+
+    assert holiday_mode.value.enabled
+    assert holiday_mode.value.start_date == "2026-12-02"
+    assert holiday_mode.value.end_date == "2027-01-31"
+    start_entity_id = entity_registry.async_get_entity_id(
+        SENSOR_DOMAIN,
+        DOMAIN,
+        management_point_unique_id(gateway_id, point.embedded_id, "holiday_start_date"),
+    )
+    end_entity_id = entity_registry.async_get_entity_id(
+        SENSOR_DOMAIN,
+        DOMAIN,
+        management_point_unique_id(gateway_id, point.embedded_id, "holiday_end_date"),
+    )
+    assert start_entity_id is not None and end_entity_id is not None
+    start_state = hass.states.get(start_entity_id)
+    end_state = hass.states.get(end_entity_id)
+    assert start_state is not None and start_state.state == "2026-12-02"
+    assert end_state is not None and end_state.state == "2027-01-31"
 
 
 async def test_set_holiday_period_action(

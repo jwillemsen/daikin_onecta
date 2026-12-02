@@ -517,10 +517,9 @@ class DaikinValueSensor(DaikinManagementPointEntity, SensorEntity):
         result: object = characteristic.value if characteristic is not None else None
         if self._value == "errorCode" and result == "":
             return None
-        if (
-            isinstance(result, str)
-            and self.entity_description.device_class is SensorDeviceClass.ENUM
-        ):
+        if self.entity_description.device_class is SensorDeviceClass.ENUM:
+            if not isinstance(result, str):
+                return None
             state = enum_value_to_state(result)
             if state not in (self.entity_description.options or []):
                 if result not in self._unknown_enum_values:

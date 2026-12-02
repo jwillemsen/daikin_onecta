@@ -109,7 +109,7 @@ class FlowHandler(
         """Create an OAuth config entry."""
         try:
             unique_id = get_account_id(data["token"]["access_token"])
-        except OnectaAccessTokenError:
+        except KeyError, OnectaAccessTokenError:
             return self.async_abort(reason="invalid_token")
 
         await self.async_set_unique_id(unique_id)
