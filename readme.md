@@ -31,7 +31,7 @@ the proposed Core integration:
   integration's daily API-budget protection and can therefore be increased when
   needed to remain within Daikin's quota.
 
-Version 6 requires Home Assistant 2027.1 or newer and uses
+Version 6 requires Home Assistant 2026.12 or newer and uses
 `daikin-onecta>=0.7.7`.
 
 > [!IMPORTANT]
