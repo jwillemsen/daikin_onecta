@@ -42,6 +42,7 @@ def management_point_device_info(
             identifiers={(DOMAIN, identifier)},
             parent_device_id=_gateway_device_id(device, embedded_id),
             translation_key=None if name else "climate_zone",
+            translation_placeholders={"gateway": device.name} if not name else None,
             name=name,
         )
 
@@ -51,6 +52,7 @@ def management_point_device_info(
         translation_key=MANAGEMENT_POINT_DEVICE_TRANSLATION_KEYS.get(
             management_point_type, "management_point"
         ),
+        translation_placeholders={"gateway": device.name},
         sw_version=management_point.version,
     )
 

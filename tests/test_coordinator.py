@@ -199,7 +199,7 @@ async def test_management_point_hardware_is_registered_with_software_version(
         (DOMAIN, f"{device.id}_{point.embedded_id}"), config_entry.entry_id
     )
     assert point_entry is not None
-    assert point_entry.name == "User interface"
+    assert point_entry.name == f"{device.name}: User interface"
     assert point_entry.via_device_id == gateway_entry.id
     assert point_entry.sw_version == point.version
 

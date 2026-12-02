@@ -64,11 +64,13 @@ HOLIDAY_DATE_DESCRIPTIONS = {
         key="holiday_start_date",
         translation_key="holiday_start_date",
         device_class=SensorDeviceClass.DATE,
+        entity_registry_enabled_default=False,
     ),
     "holiday_end_date": SensorEntityDescription(
         key="holiday_end_date",
         translation_key="holiday_end_date",
         device_class=SensorDeviceClass.DATE,
+        entity_registry_enabled_default=False,
     ),
 }
 

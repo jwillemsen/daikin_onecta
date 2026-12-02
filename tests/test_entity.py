@@ -62,11 +62,11 @@ async def test_gateway_device_registry_uses_cloud_metadata(
         (DOMAIN, f"{gateway_id}_outdoorUnit"), config_entry.entry_id
     )
     assert indoor_unit is not None
-    assert indoor_unit.name == "Indoor unit"
+    assert indoor_unit.name == f"{device.name}: Indoor unit"
     indoor_unit_point = device.device.management_points_by_type("indoorUnit")[0]
     assert indoor_unit.sw_version == indoor_unit_point.version
     assert outdoor_unit is not None
-    assert outdoor_unit.name == "Outdoor unit"
+    assert outdoor_unit.name == f"{device.name}: Outdoor unit"
 
 
 async def test_main_zone_embedded_id_remains_a_climate_control(

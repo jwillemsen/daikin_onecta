@@ -545,16 +545,17 @@
         'disabled': False,
         'platform': 'daikin_onecta',
         'state': 'off',
-        'translation_key': 'isfirmwareupdatesupported',
+        'translation_key': 'isholidaymodeactive',
         'unique_id': '**REDACTED**',
       }),
       'entity_1': dict({
         'attributes': dict({
+          'device_class': 'problem',
         }),
         'disabled': False,
         'platform': 'daikin_onecta',
         'state': 'off',
-        'translation_key': 'isholidaymodeactive',
+        'translation_key': 'isinerrorstate',
         'unique_id': '**REDACTED**',
       }),
       'entity_10': dict({
@@ -643,14 +644,18 @@
       }),
       'entity_16': dict({
         'attributes': dict({
-          'device_class': 'energy',
-          'state_class': 'total_increasing',
-          'unit_of_measurement': 'kWh',
+          'device_class': 'enum',
+          'options': list([
+            'reheat_only',
+            'reheat_schedule',
+            'schedule_only',
+            'scheduled_reheat',
+          ]),
         }),
         'disabled': False,
         'platform': 'daikin_onecta',
-        'state': '0',
-        'translation_key': 'heatingdailyelectricalconsumption',
+        'state': 'reheat_only',
+        'translation_key': 'heatupmode',
         'unique_id': '**REDACTED**',
       }),
       'entity_17': dict({
@@ -661,8 +666,8 @@
         }),
         'disabled': False,
         'platform': 'daikin_onecta',
-        'state': '0',
-        'translation_key': 'heatingmonthlyelectricalconsumption',
+        'state': '4',
+        'translation_key': 'heatingdailyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
       'entity_18': dict({
@@ -674,10 +679,107 @@
         'disabled': False,
         'platform': 'daikin_onecta',
         'state': '0',
-        'translation_key': 'heatingweeklyelectricalconsumption',
+        'translation_key': 'heatingmonthlyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
       'entity_19': dict({
+        'attributes': dict({
+          'device_class': 'energy',
+          'state_class': 'total_increasing',
+          'unit_of_measurement': 'kWh',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': '22',
+        'translation_key': 'heatingweeklyelectricalconsumption',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_2': dict({
+        'attributes': dict({
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'off',
+        'translation_key': 'isininstallerstate',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_20': dict({
+        'attributes': dict({
+          'device_class': 'energy',
+          'state_class': 'total_increasing',
+          'unit_of_measurement': 'kWh',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': '1232',
+        'translation_key': 'heatingyearlyelectricalconsumption',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_21': dict({
+        'attributes': dict({
+          'device_class': 'enum',
+          'options': list([
+            'fixed',
+            'weather_dependent',
+            'weather_dependent_heating_fixed_cooling',
+            'weather_dependent_cooling_fixed_heating',
+          ]),
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'fixed',
+        'translation_key': 'setpointmode',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_22': dict({
+        'attributes': dict({
+          'device_class': 'temperature',
+          'state_class': 'measurement',
+          'unit_of_measurement': '°C',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': '53',
+        'translation_key': 'tanktemperature',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_23': dict({
+        'attributes': dict({
+          'device_class': 'energy',
+          'state_class': 'total_increasing',
+          'unit_of_measurement': 'kWh',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': '0',
+        'translation_key': 'heatingdailyelectricalconsumption',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_24': dict({
+        'attributes': dict({
+          'device_class': 'energy',
+          'state_class': 'total_increasing',
+          'unit_of_measurement': 'kWh',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': '0',
+        'translation_key': 'heatingmonthlyelectricalconsumption',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_25': dict({
+        'attributes': dict({
+          'device_class': 'energy',
+          'state_class': 'total_increasing',
+          'unit_of_measurement': 'kWh',
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': '0',
+        'translation_key': 'heatingweeklyelectricalconsumption',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_26': dict({
         'attributes': dict({
           'device_class': 'energy',
           'state_class': 'total_increasing',
@@ -689,23 +791,13 @@
         'translation_key': 'heatingyearlyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
-      'entity_2': dict({
-        'attributes': dict({
-          'device_class': 'problem',
-        }),
-        'disabled': False,
-        'platform': 'daikin_onecta',
-        'state': 'off',
-        'translation_key': 'isinemergencystate',
-        'unique_id': '**REDACTED**',
-      }),
-      'entity_20': dict({
+      'entity_27': dict({
         'disabled': True,
         'platform': 'daikin_onecta',
         'translation_key': 'ipaddress',
         'unique_id': '**REDACTED**',
       }),
-      'entity_21': dict({
+      'entity_28': dict({
         'attributes': dict({
           'device_class': 'temperature',
           'state_class': 'measurement',
@@ -717,7 +809,7 @@
         'translation_key': 'leavingwatertemperature',
         'unique_id': '**REDACTED**',
       }),
-      'entity_22': dict({
+      'entity_29': dict({
         'attributes': dict({
           'device_class': 'enum',
           'options': list([
@@ -738,7 +830,16 @@
         'translation_key': 'operationmode',
         'unique_id': '**REDACTED**',
       }),
-      'entity_23': dict({
+      'entity_3': dict({
+        'attributes': dict({
+        }),
+        'disabled': False,
+        'platform': 'daikin_onecta',
+        'state': 'off',
+        'translation_key': 'isfirmwareupdatesupported',
+        'unique_id': '**REDACTED**',
+      }),
+      'entity_30': dict({
         'attributes': dict({
           'device_class': 'temperature',
           'state_class': 'measurement',
@@ -750,7 +851,7 @@
         'translation_key': 'outdoortemperature',
         'unique_id': '**REDACTED**',
       }),
-      'entity_24': dict({
+      'entity_31': dict({
         'attributes': dict({
           'device_class': 'temperature',
           'state_class': 'measurement',
@@ -760,102 +861,6 @@
         'platform': 'daikin_onecta',
         'state': '21.2',
         'translation_key': 'roomtemperature',
-        'unique_id': '**REDACTED**',
-      }),
-      'entity_25': dict({
-        'attributes': dict({
-          'device_class': 'enum',
-          'options': list([
-            'fixed',
-            'weather_dependent',
-            'weather_dependent_heating_fixed_cooling',
-            'weather_dependent_cooling_fixed_heating',
-          ]),
-        }),
-        'disabled': False,
-        'platform': 'daikin_onecta',
-        'state': 'fixed',
-        'translation_key': 'setpointmode',
-        'unique_id': '**REDACTED**',
-      }),
-      'entity_26': dict({
-        'disabled': True,
-        'platform': 'daikin_onecta',
-        'translation_key': 'ratelimitremainingday',
-        'unique_id': '**REDACTED**',
-      }),
-      'entity_27': dict({
-        'attributes': dict({
-          'device_class': 'enum',
-          'options': list([
-            'reheat_only',
-            'reheat_schedule',
-            'schedule_only',
-            'scheduled_reheat',
-          ]),
-        }),
-        'disabled': False,
-        'platform': 'daikin_onecta',
-        'state': 'reheat_only',
-        'translation_key': 'heatupmode',
-        'unique_id': '**REDACTED**',
-      }),
-      'entity_28': dict({
-        'attributes': dict({
-          'device_class': 'energy',
-          'state_class': 'total_increasing',
-          'unit_of_measurement': 'kWh',
-        }),
-        'disabled': False,
-        'platform': 'daikin_onecta',
-        'state': '4',
-        'translation_key': 'heatingdailyelectricalconsumption',
-        'unique_id': '**REDACTED**',
-      }),
-      'entity_29': dict({
-        'attributes': dict({
-          'device_class': 'energy',
-          'state_class': 'total_increasing',
-          'unit_of_measurement': 'kWh',
-        }),
-        'disabled': False,
-        'platform': 'daikin_onecta',
-        'state': '0',
-        'translation_key': 'heatingmonthlyelectricalconsumption',
-        'unique_id': '**REDACTED**',
-      }),
-      'entity_3': dict({
-        'attributes': dict({
-          'device_class': 'problem',
-        }),
-        'disabled': False,
-        'platform': 'daikin_onecta',
-        'state': 'off',
-        'translation_key': 'isinerrorstate',
-        'unique_id': '**REDACTED**',
-      }),
-      'entity_30': dict({
-        'attributes': dict({
-          'device_class': 'energy',
-          'state_class': 'total_increasing',
-          'unit_of_measurement': 'kWh',
-        }),
-        'disabled': False,
-        'platform': 'daikin_onecta',
-        'state': '22',
-        'translation_key': 'heatingweeklyelectricalconsumption',
-        'unique_id': '**REDACTED**',
-      }),
-      'entity_31': dict({
-        'attributes': dict({
-          'device_class': 'energy',
-          'state_class': 'total_increasing',
-          'unit_of_measurement': 'kWh',
-        }),
-        'disabled': False,
-        'platform': 'daikin_onecta',
-        'state': '1232',
-        'translation_key': 'heatingyearlyelectricalconsumption',
         'unique_id': '**REDACTED**',
       }),
       'entity_32': dict({
@@ -875,15 +880,9 @@
         'unique_id': '**REDACTED**',
       }),
       'entity_33': dict({
-        'attributes': dict({
-          'device_class': 'temperature',
-          'state_class': 'measurement',
-          'unit_of_measurement': '°C',
-        }),
-        'disabled': False,
+        'disabled': True,
         'platform': 'daikin_onecta',
-        'state': '53',
-        'translation_key': 'tanktemperature',
+        'translation_key': 'ratelimitremainingday',
         'unique_id': '**REDACTED**',
       }),
       'entity_34': dict({
@@ -915,16 +914,17 @@
         'disabled': False,
         'platform': 'daikin_onecta',
         'state': 'off',
-        'translation_key': 'isininstallerstate',
+        'translation_key': 'isholidaymodeactive',
         'unique_id': '**REDACTED**',
       }),
       'entity_5': dict({
         'attributes': dict({
+          'device_class': 'problem',
         }),
         'disabled': False,
         'platform': 'daikin_onecta',
         'state': 'off',
-        'translation_key': 'isholidaymodeactive',
+        'translation_key': 'isinemergencystate',
         'unique_id': '**REDACTED**',
       }),
       'entity_6': dict({

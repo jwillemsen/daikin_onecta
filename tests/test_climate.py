@@ -1029,7 +1029,7 @@ async def test_climate_service_toggles_presets(
     ] == expected_patch_prefix[native_characteristic]
 
 
-@pytest.mark.usefixtures("mock_onecta_client")
+@pytest.mark.usefixtures("entity_registry_enabled_by_default", "mock_onecta_client")
 async def test_away_preset_publishes_default_holiday_dates(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
@@ -3076,7 +3076,7 @@ async def test_climate_platform_services_and_management_points(
     )
     assert gateway_device is not None
     assert living_room_device.name == "Living Room"
-    assert bedroom_device.name == "Climate zone"
+    assert bedroom_device.name == "Living Room: Climate zone"
     for embedded_id, zone_device in (
         ("living_room", living_room_device),
         ("bedroom", bedroom_device),

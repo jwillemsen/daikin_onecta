@@ -213,7 +213,7 @@ class DaikinManagementPointEntity(DaikinOnectaEntity):
             (DOMAIN, self._device_id), self.coordinator.config_entry.entry_id
         )
         gateway_name = (
-            gateway_device.name_by_user or gateway_device.name
+            gateway_device.name_by_user or gateway_device.name or self._device.name
             if gateway_device is not None
             else self._device.name
         )
@@ -223,6 +223,11 @@ class DaikinManagementPointEntity(DaikinOnectaEntity):
             if point is not None and point.name is not None and point.name.value
             else management_point_device.name
         )
+        if point_name is None:
+            return gateway_name
+        cloud_gateway_prefix = f"{self._device.name}: "
+        if point_name.startswith(cloud_gateway_prefix):
+            point_name = point_name.removeprefix(cloud_gateway_prefix)
         return f"{gateway_name} {point_name}"
 
     @property

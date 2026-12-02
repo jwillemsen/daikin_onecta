@@ -104,6 +104,31 @@ async def test_calculated_leaving_water_temperature_is_a_sensor(
     assert leaving_water_climate_entity is not None
 
 
+async def test_holiday_date_sensors_are_disabled_by_default(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Register holiday dates disabled by default."""
+    await _async_setup_fixture(hass, config_entry, "holidaymode")
+    coordinator = config_entry.runtime_data
+    gateway = next(iter(coordinator.data.values()))
+    point = gateway.device.management_points_by_type("climateControl")[0]
+
+    for key in ("holiday_start_date", "holiday_end_date"):
+        entity_id = entity_registry.async_get_entity_id(
+            SENSOR_DOMAIN,
+            DOMAIN,
+            management_point_unique_id(gateway.id, point.embedded_id, key),
+        )
+        assert entity_id is not None
+        entry = entity_registry.async_get(entity_id)
+        assert entry is not None
+        assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        assert hass.states.get(entity_id) is None
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_holiday_date_sensors_are_unknown_when_holiday_mode_is_inactive(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
