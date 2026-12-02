@@ -43,6 +43,9 @@ intentional changes after upgrading:
 
 - Econo mode on climate devices is now the climate entity's `eco` preset
   instead of a separate switch. Select the `none` preset to disable it.
+- Powerful mode and on/off control on climate devices are no longer separate
+  switches. Powerful mode is the climate entity's `boost` preset, while power
+  is controlled through its HVAC mode.
 - Swing states use Home Assistant's `off` and `on` values instead of Daikin's
   `stop` and `swing` values. Devices with fixed louvre control additionally
   expose their supported numbered positions.
@@ -54,6 +57,12 @@ intentional changes after upgrading:
   setpoint and no longer exposes the offset as an absolute target temperature.
 - Firmware versions are device metadata. An update entity is created only when
   Daikin actually offers firmware-update capability for that management point.
+- Polling intervals can be raised in the integration options to reduce cloud
+  requests and fit the account's daily API-call budget. The integration can
+  still lengthen a configured interval when its budget protection requires it.
+- Version 5's rate-limit repair issues are no longer created. Current quota,
+  remaining calls, Retry-After, and reset information remain available through
+  System Health and the disabled-by-default account diagnostic sensors.
 
 The first successful polls after upgrading also remove obsolete version 5
 registry entries for gateways that are present. Gateways that are temporarily
