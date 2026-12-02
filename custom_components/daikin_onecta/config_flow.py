@@ -122,7 +122,7 @@ class FlowHandler(
                 reason := await self._async_test_api_access(access_token)
             ) == "invalid_auth":
                 return self.async_abort(reason="invalid_auth")
-            return self.async_update_reload_and_abort(reauth_entry, data=data)
+            return self.async_update_reload_and_abort(reauth_entry, data_updates=data)
 
         self._abort_if_unique_id_configured()
 

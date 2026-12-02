@@ -4,6 +4,7 @@
     'config_entry': dict({
       'data': dict({
         'auth_implementation': 'cloud',
+        'pending_v5_cleanup_gateway_ids': '**REDACTED**',
         'token': '**REDACTED**',
       }),
       'disabled_by': None,

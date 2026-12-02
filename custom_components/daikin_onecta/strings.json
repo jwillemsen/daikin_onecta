@@ -5,6 +5,7 @@
       "cannot_connect": "Unable to connect to the Daikin API.",
       "invalid_auth": "The Daikin API rejected the authentication token.",
       "invalid_token": "Invalid or expired token; please restart OAuth setup.",
+      "missing_configuration": "The component is not configured. Please follow the documentation.",
       "rate_limited": "The Daikin API is temporarily rate limited. Try again later.",
       "wrong_account": "Please ensure you reconfigure against the same account."
     },

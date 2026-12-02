@@ -53,6 +53,14 @@ async def test_diagnostics(
         ),
     )
     coordinator = config_entry.runtime_data
+    gateway_id = next(iter(coordinator.data))
+    hass.config_entries.async_update_entry(
+        config_entry,
+        data={
+            **config_entry.data,
+            "pending_v5_cleanup_gateway_ids": [gateway_id],
+        },
+    )
     mock_onecta_client.get_gateway_devices.reset_mock()
     mock_onecta_client.get_sites.return_value = [
         Site(
@@ -76,6 +84,10 @@ async def test_diagnostics(
         )
 
     assert diagnostics["config_entry"]["data"]["token"] == REDACTED
+    assert (
+        diagnostics["config_entry"]["data"]["pending_v5_cleanup_gateway_ids"]
+        == REDACTED
+    )
     assert diagnostics == snapshot(
         exclude=props("entry_id", "created_at", "modified_at")
     )
@@ -91,7 +103,6 @@ async def test_diagnostics(
     assert gateway["characteristics"]["ipAddress"] == REDACTED
     assert diagnostics["sites"]["data"][0]["id"] == REDACTED
     assert diagnostics["sites"]["data"][0]["name"] == REDACTED
-    gateway_id = next(iter(coordinator.data))
     assert diagnostics["sites"]["gateway_membership"][0] == {
         "gateway_id_hash": sha256(
             b"first diagnostic salt" + gateway_id.encode()
@@ -103,6 +114,7 @@ async def test_diagnostics(
         != second_diagnostics["sites"]["gateway_membership"][0]["gateway_id_hash"]
     )
     assert gateway_id not in repr(diagnostics["sites"])
+    assert gateway_id not in repr(diagnostics["config_entry"])
     mock_onecta_client.get_sites.assert_awaited_once_with()
     mock_onecta_client.get_gateway_devices.assert_not_awaited()
 

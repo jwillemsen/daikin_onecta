@@ -31,6 +31,7 @@ TO_REDACT = {
     "macAddress",
     "mac_address",
     "name",
+    "pending_v5_cleanup_gateway_ids",
     "placeID",
     "place_id",
     "refresh_token",

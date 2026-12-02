@@ -13,6 +13,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
+import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 from pytest_homeassistant.typing import WebSocketGenerator
@@ -62,6 +63,9 @@ def test_runtime_translations_are_self_contained() -> None:
                 assert "stop" not in swing_states
                 assert "swing" not in swing_states
         if path.name == "en.json":
+            assert data["config"]["abort"]["missing_configuration"] == (
+                "The component is not configured. Please follow the documentation."
+            )
             assert "homekit_fan_mode_aliases" in data["options"]["step"]["init"]["data"]
             for climate_translation in data["entity"]["climate"].values():
                 state_attributes = climate_translation.get("state_attributes", {})
@@ -73,6 +77,50 @@ def test_runtime_translations_are_self_contained() -> None:
             assert not untranslated_common_abort_keys.intersection(
                 data.get("config", {}).get("abort", {})
             )
+
+
+@pytest.mark.parametrize(
+    ("language", "swing_attribute", "off_label", "on_label"),
+    [
+        pytest.param(
+            "it",
+            "swing_mode",
+            "Oscillazione disattivata",
+            "Oscillazione",
+            id="italian-vertical",
+        ),
+        pytest.param(
+            "it",
+            "swing_horizontal_mode",
+            "Oscillazione disattivata",
+            "Oscillazione",
+            id="italian-horizontal",
+        ),
+        pytest.param("nl", "swing_mode", "Stop", "Zwenken", id="dutch-vertical"),
+        pytest.param(
+            "nl",
+            "swing_horizontal_mode",
+            "Stop",
+            "Zwenken",
+            id="dutch-horizontal",
+        ),
+    ],
+)
+def test_swing_translation_key_migration_preserves_localized_labels(
+    language: str, swing_attribute: str, off_label: str, on_label: str
+) -> None:
+    """Keep existing swing translations under the HA state keys."""
+    translations = json.loads(
+        Path(
+            f"custom_components/daikin_onecta/translations/{language}.json"
+        ).read_text()
+    )
+    state_attributes = translations["entity"]["climate"]["room_temperature"][
+        "state_attributes"
+    ]
+    states = state_attributes[swing_attribute]["state"]
+    assert states["off"] == off_label
+    assert states["on"] == on_label
 
 
 async def test_unload_config_entry_cancels_post_write_refresh(
