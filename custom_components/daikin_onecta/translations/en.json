@@ -263,7 +263,7 @@
       "schedule": {
         "name": "Schedule",
         "state": {
-          "home_assistant_schedule_is_disabled": "Off"
+          "off": "Off"
         }
       }
     },

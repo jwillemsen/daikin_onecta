@@ -25,7 +25,7 @@ SELECT_DESCRIPTIONS = {
 }
 
 PARALLEL_UPDATES = 1
-SCHEDULE_DISABLED = "home_assistant_schedule_is_disabled"
+SCHEDULE_DISABLED = "off"
 
 
 async def async_setup_entry(

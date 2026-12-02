@@ -671,7 +671,12 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                         legacy_gateway_ids_for_cleanup(self.hass, self.config_entry)
                     )
                     pending_cleanup_ids.update(cloud_device_ids)
-                cleanup_ids = cloud_device_ids & pending_cleanup_ids
+                cleanup_ids = {
+                    device_id
+                    for device_id in cloud_device_ids & pending_cleanup_ids
+                    if devices[device_id].gateway_online
+                    and devices[device_id].device.management_points
+                }
                 if cleanup_ids:
                     remove_obsolete_v5_entities(
                         self.hass,

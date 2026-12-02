@@ -1,5 +1,5 @@
 -r requirements_dev.txt
-pytest-homeassistant @ git+https://github.com/home-assistant/core.git@dev#subdirectory=packages/pytest-homeassistant
+pytest-homeassistant @ git+https://github.com/home-assistant/core.git@2026.12.0b5#subdirectory=packages/pytest-homeassistant
 pytest-cov
 pytest-timeout
 anyio

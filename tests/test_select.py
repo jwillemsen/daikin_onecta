@@ -209,21 +209,48 @@ async def test_schedule_named_off_does_not_disable_schedule(
     point = device.device.management_points_by_type("climateControl")[0]
     assert point.schedule is not None
     assert point.schedule.value is not None
-    point.schedule.value.modes["any"].schedules["1"].name = Characteristic(value="off")
+    schedule_mode = point.schedule.value.modes["any"]
+    schedule_mode.schedules["1"].name = Characteristic(value="off")
+    assert schedule_mode.enabled is not None
+    schedule_mode.enabled.value = True
     coordinator.async_update_listeners()
     await hass.async_block_till_done()
 
     state = hass.states.get(MASTER_SCHEDULE_ENTITY_ID)
     assert state is not None
-    assert "off" in state.attributes[SelectEntityCapabilityAttribute.OPTIONS]
-    assert (
-        SCHEDULE_DISABLED in state.attributes[SelectEntityCapabilityAttribute.OPTIONS]
-    )
+    options = state.attributes[SelectEntityCapabilityAttribute.OPTIONS]
+    native_off_option = "off (1)"
+    assert SCHEDULE_DISABLED in options
+    assert native_off_option in options
 
     await hass.services.async_call(
         SELECT_DOMAIN,
         SERVICE_SELECT_OPTION,
-        {ATTR_ENTITY_ID: state.entity_id, SelectServiceArgument.OPTION: "off"},
+        {
+            ATTR_ENTITY_ID: state.entity_id,
+            SelectServiceArgument.OPTION: SCHEDULE_DISABLED,
+        },
+        blocking=True,
+    )
+
+    mock_onecta_client.put_management_point.assert_awaited_once_with(
+        device.id,
+        point.embedded_id,
+        "schedule/any/current",
+        {"scheduleId": "0", "enabled": False},
+    )
+    updated_state = hass.states.get(state.entity_id)
+    assert updated_state is not None
+    assert updated_state.state == SCHEDULE_DISABLED
+
+    mock_onecta_client.put_management_point.reset_mock()
+    await hass.services.async_call(
+        SELECT_DOMAIN,
+        SERVICE_SELECT_OPTION,
+        {
+            ATTR_ENTITY_ID: state.entity_id,
+            SelectServiceArgument.OPTION: native_off_option,
+        },
         blocking=True,
     )
 
@@ -235,7 +262,7 @@ async def test_schedule_named_off_does_not_disable_schedule(
     )
     updated_state = hass.states.get(state.entity_id)
     assert updated_state is not None
-    assert updated_state.state == "off"
+    assert updated_state.state == native_off_option
 
 
 async def test_duplicate_schedule_names_have_unique_select_options(

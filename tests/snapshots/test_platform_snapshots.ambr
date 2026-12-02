@@ -4393,7 +4393,7 @@
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'User defined',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -4432,7 +4432,7 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Altherma Schedule',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         'User defined',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -4440,7 +4440,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[altherma-select][select.test_bedroom_1_schedule-entry]
@@ -4454,7 +4454,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -4495,7 +4495,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -4503,7 +4503,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[altherma-select][select.test_bedroom_2_schedule-entry]
@@ -4517,7 +4517,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -4558,7 +4558,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -4566,7 +4566,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[altherma-select][select.test_living_room_schedule-entry]
@@ -4580,7 +4580,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -4621,7 +4621,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -4629,7 +4629,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[altherma-select][select.test_office_schedule-entry]
@@ -4643,7 +4643,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -4684,7 +4684,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -4692,7 +4692,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[altherma-sensor][sensor.altherma_control_mode-entry]
@@ -14614,7 +14614,7 @@
         'User defined 1',
         'User defined 2',
         'User defined 3',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -14655,7 +14655,7 @@
         'User defined 1',
         'User defined 2',
         'User defined 3',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -14663,7 +14663,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[altherma_boost-sensor][sensor.altherma_control_mode-entry]
@@ -19760,7 +19760,7 @@
         'User defined 1',
         'User defined 2',
         'User defined 3',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -19801,7 +19801,7 @@
         'User defined 1',
         'User defined 2',
         'User defined 3',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -19809,7 +19809,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[altherma_schedule-select][select.domestic_hot_water_tank_schedule-entry]
@@ -22336,7 +22336,7 @@
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         '0',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -22375,7 +22375,7 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Test office Schedule',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         '0',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -22383,7 +22383,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[climate_fixedfanmode-sensor][sensor.daikin_onecta_account_rate_limit_remaining_day-entry]
@@ -25235,7 +25235,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -25276,7 +25276,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -25284,7 +25284,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[climate_floorheatingairflow-select][select.test_room_b_schedule-entry]
@@ -25298,7 +25298,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -25339,7 +25339,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -25347,7 +25347,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[climate_floorheatingairflow-sensor][sensor.daikin_onecta_account_rate_limit_remaining_day-entry]
@@ -31719,7 +31719,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -31760,7 +31760,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -31768,7 +31768,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry-select][select.bedroom_2_schedule-entry]
@@ -31782,7 +31782,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -31823,7 +31823,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -31831,7 +31831,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry-select][select.bedroom_3_schedule-entry]
@@ -31843,7 +31843,7 @@
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         '0',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -31882,7 +31882,7 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Bedroom 3 Schedule',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         '0',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -31890,7 +31890,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry-select][select.kitchen_schedule-entry]
@@ -31904,7 +31904,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -31945,7 +31945,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -31953,7 +31953,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry-select][select.lounge_schedule-entry]
@@ -31967,7 +31967,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -32008,7 +32008,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -32016,7 +32016,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry-select][select.master_bathroom_schedule-entry]
@@ -32030,7 +32030,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -32071,7 +32071,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -32079,7 +32079,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry-select][select.master_bedroom_schedule-entry]
@@ -32093,7 +32093,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -32134,7 +32134,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -32142,7 +32142,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry-sensor][sensor.bedroom_1_error_code-entry]
@@ -39516,7 +39516,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -39557,7 +39557,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -39565,7 +39565,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry2-select][select.bedroom_2_schedule-entry]
@@ -39579,7 +39579,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -39620,7 +39620,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -39628,7 +39628,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry2-select][select.bedroom_3_schedule-entry]
@@ -39640,7 +39640,7 @@
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         '0',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -39679,7 +39679,7 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Bedroom 3 Schedule',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         '0',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -39687,7 +39687,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry2-select][select.kitchen_schedule-entry]
@@ -39701,7 +39701,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -39742,7 +39742,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -39750,7 +39750,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry2-select][select.lounge_schedule-entry]
@@ -39764,7 +39764,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -39805,7 +39805,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -39813,7 +39813,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry2-select][select.master_bathroom_schedule-entry]
@@ -39827,7 +39827,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -39868,7 +39868,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -39876,7 +39876,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry2-select][select.master_bedroom_schedule-entry]
@@ -39890,7 +39890,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -39931,7 +39931,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -39939,7 +39939,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dry2-sensor][sensor.bedroom_1_error_code-entry]
@@ -44219,7 +44219,7 @@
     'capabilities': dict({
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         '0',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -44258,7 +44258,7 @@
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Living room Schedule',
       <SelectEntityCapabilityAttribute.OPTIONS: 'options'>: list([
         '0',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -44266,7 +44266,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[dx4_firmwareavailable-sensor][sensor.daikin_onecta_account_rate_limit_remaining_day-entry]
@@ -45830,7 +45830,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -45871,7 +45871,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -45879,7 +45879,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[fanmode-sensor][sensor.daikin_onecta_account_rate_limit_remaining_day-entry]
@@ -51647,7 +51647,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -51688,7 +51688,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -51696,7 +51696,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[mc80z-select][select.domestic_hot_water_tank_schedule-entry]
@@ -56947,7 +56947,7 @@
         'User defined 1',
         'User defined 2',
         'User defined 3',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -56988,7 +56988,7 @@
         'User defined 1',
         'User defined 2',
         'User defined 3',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -60701,7 +60701,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -60742,7 +60742,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -60750,7 +60750,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[schedule-sensor][sensor.daikin_onecta_account_rate_limit_remaining_day-entry]
@@ -62620,7 +62620,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -62661,7 +62661,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -62669,7 +62669,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[skyair-select][select.test_bedroom_2_schedule-entry]
@@ -62683,7 +62683,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -62724,7 +62724,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -62732,7 +62732,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[skyair-select][select.test_living_room_schedule-entry]
@@ -62746,7 +62746,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -62787,7 +62787,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -62795,7 +62795,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[skyair-sensor][sensor.daikin_onecta_account_rate_limit_remaining_day-entry]
@@ -66989,7 +66989,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'config_entry_id': <ANY>,
@@ -67030,7 +67030,7 @@
         '0',
         '1',
         '2',
-        'home_assistant_schedule_is_disabled',
+        'off',
       ]),
     }),
     'context': <ANY>,
@@ -67038,7 +67038,7 @@
     'last_changed': <ANY>,
     'last_reported': <ANY>,
     'last_updated': <ANY>,
-    'state': 'home_assistant_schedule_is_disabled',
+    'state': 'off',
   })
 # ---
 # name: test_platform_entities[ururu-sensor][sensor.daikin_onecta_account_rate_limit_remaining_day-entry]
