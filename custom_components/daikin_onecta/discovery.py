@@ -71,6 +71,22 @@ def has_climate_entity(point: ManagementPoint) -> bool:
     )
 
 
+def has_water_heater_control(management_point: ManagementPoint) -> bool:
+    """Return whether a point exposes domestic-hot-water control data."""
+    hot_water = management_point.domestic_hot_water
+    return bool(
+        hot_water is not None
+        and any(
+            control is not None
+            for control in (
+                hot_water.power,
+                hot_water.powerful_mode,
+                hot_water.temperature,
+            )
+        )
+    )
+
+
 def scalar_platform(name: str) -> Platform | None:
     """Return the stable platform assigned to a scalar characteristic key."""
     # Platform ownership comes from the characteristic's integration metadata,

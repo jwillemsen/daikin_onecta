@@ -55,6 +55,19 @@ intentional changes after upgrading:
 - Leaving-water offset is exposed as a temperature-delta number. The related
   climate entity remains only when the offset is the zone's sole climate
   setpoint and no longer exposes the offset as an absolute target temperature.
+- Climate entities for calculated setpoints, such as the calculated
+  leaving-water temperature, are replaced by sensors. Water heater entities
+  without any power or temperature control are removed.
+- The dry keep setting is a binary sensor instead of a sensor.
+- Humidification mode is no longer reported as `dry`. The climate entity's state
+  is `unknown` while the device is humidifying, and the mode can't be selected
+  from Home Assistant.
+- Setting a water heater's temperature while it is off now raises an error
+  instead of being silently ignored. In automations that do this, turn the water
+  heater on first or pass an operation mode in the same action.
+- The separate `Gateway` device, and the `ClimateControl` device of gateways with
+  a single climate zone, are merged into the main gateway device. Their entities
+  are kept, but update automations that refer to the old devices.
 - Firmware versions are device metadata. An update entity is created only when
   Daikin actually offers firmware-update capability for that management point.
 - Polling intervals can be raised in the integration options to reduce cloud
