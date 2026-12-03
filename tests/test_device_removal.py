@@ -717,3 +717,34 @@ async def test_remove_merged_gateway_requires_all_gateways_absent(
     await hass.async_block_till_done()
 
     assert await async_remove_config_entry_device(hass, config_entry, merged)
+
+
+async def test_remove_merged_gateway_rechecks_presence_after_lookups(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    missing_gateway: dr.DeviceEntry,
+    device_registry: dr.DeviceRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Keep a merged device when a gateway returns during a later lookup."""
+    coordinator = config_entry.runtime_data
+    gateway = next(iter(coordinator.data.values()))
+    # Sorts after the gateway that returns.
+    merged = device_registry.async_update_device(
+        missing_gateway.id,
+        new_identifiers={*missing_gateway.identifiers, (DOMAIN, "~old-gateway")},
+    )
+    assert merged is not None
+    lookups = 0
+
+    async def get_sites() -> list[Site]:
+        nonlocal lookups
+        lookups += 1
+        if lookups == 2:
+            gateway.set_device_data(gateway.device)
+        return [Site(id="site", gateway_device_ids=["other-gateway"])]
+
+    mock_onecta_client.get_sites.side_effect = get_sites
+
+    assert not await async_remove_config_entry_device(hass, config_entry, merged)
+    assert lookups == 2

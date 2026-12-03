@@ -181,15 +181,24 @@ async def async_remove_config_entry_device(
         )
 
     coordinator = config_entry.runtime_data
-    if any(
-        _cached_device_removal_result(coordinator, gateway_id, None) is False
-        for gateway_id in identifiers
-    ):
+    if _any_gateway_present(coordinator, identifiers):
         return False
     for gateway_id in identifiers:
         if not await _async_gateway_or_point_confirmed_absent(config_entry, gateway_id):
             return False
-    return True
+    # A poll during a later lookup may have restored an earlier gateway.
+    return not _any_gateway_present(coordinator, identifiers)
+
+
+def _any_gateway_present(
+    coordinator: OnectaDataUpdateCoordinator, gateway_ids: list[str]
+) -> bool:
+    """Return whether the latest poll included one of the gateways."""
+    devices = coordinator.data or {}
+    return any(
+        gateway_id in devices and devices[gateway_id].present_in_cloud
+        for gateway_id in gateway_ids
+    )
 
 
 async def _async_gateway_or_point_confirmed_absent(
