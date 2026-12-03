@@ -415,7 +415,8 @@
           "heating_day": "Riscaldamento diurno",
           "heating_night": "Riscaldamento notturno",
           "humidification": "Umidificazione",
-          "off": "Spento"
+          "off": "Spento",
+          "standby": "Standby"
         }
       },
       "outdoortemperature": {

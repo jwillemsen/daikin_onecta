@@ -591,7 +591,9 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
     async def _async_update_data(self) -> dict[str, DaikinOnectaDevice]:
         """Fetch the latest device state from Daikin."""
         previous_devices = self.data_or_none
-        devices = previous_devices or {}
+        # Keep using an empty dict already held by the coordinator, so platforms
+        # see gateways as soon as they are added.
+        devices = {} if previous_devices is None else previous_devices
         if (remaining := self._polling_backoff_remaining()) is not None:
             self.update_interval = remaining
             if not self.last_update_success or previous_devices is None:

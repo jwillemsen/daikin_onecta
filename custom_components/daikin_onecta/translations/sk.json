@@ -415,7 +415,8 @@
           "heating_day": "Kúrenie cez deň",
           "heating_night": "Kúrenie v noci",
           "humidification": "Zvlhčovanie",
-          "off": "Vypnuté"
+          "off": "Vypnuté",
+          "standby": "Pohotovostný režim"
         }
       },
       "outdoortemperature": {

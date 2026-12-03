@@ -415,7 +415,8 @@
           "heating_day": "Θέρμανση ημέρας",
           "heating_night": "Θέρμανση νύχτας",
           "humidification": "Ύγρανση",
-          "off": "Ανενεργό"
+          "off": "Ανενεργό",
+          "standby": "Αναμονή"
         }
       },
       "outdoortemperature": {

@@ -415,7 +415,8 @@
           "heating_day": "Дневно отопление",
           "heating_night": "Нощно отопление",
           "humidification": "Овлажняване",
-          "off": "Изключено"
+          "off": "Изключено",
+          "standby": "В готовност"
         }
       },
       "outdoortemperature": {

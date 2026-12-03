@@ -38,6 +38,14 @@ trigger:
       seconds: 0
       milliseconds: 0
 condition:
+  - condition: not
+    conditions:
+      - condition: state
+        entity_id: !input water_heater
+        state:
+          - "off"
+          - unavailable
+          - unknown
   - condition: numeric_state
     entity_id: !input outdoor_temperatur
     below: 24

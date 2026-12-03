@@ -415,7 +415,8 @@
           "heating_day": "Lämmitys (päivä)",
           "heating_night": "Lämmitys (yö)",
           "humidification": "Kostutus",
-          "off": "Pois"
+          "off": "Pois",
+          "standby": "Valmiustila"
         }
       },
       "outdoortemperature": {

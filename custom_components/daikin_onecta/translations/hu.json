@@ -415,7 +415,8 @@
           "heating_day": "Nappali fűtés",
           "heating_night": "Éjszakai fűtés",
           "humidification": "Párásítás",
-          "off": "Ki"
+          "off": "Ki",
+          "standby": "Készenlét"
         }
       },
       "outdoortemperature": {

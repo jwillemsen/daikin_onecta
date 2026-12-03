@@ -6,7 +6,13 @@ from unittest.mock import MagicMock, patch
 from daikin_onecta.models import GatewayDevice
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import (
+    area_registry as ar,
+    device_registry as dr,
+    entity_registry as er,
+    label_registry as lr,
+)
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.daikin_onecta import async_migrate_entry
@@ -239,17 +245,32 @@ async def test_upgrade_preserves_controllable_water_heater(
     assert hass.states.get(retained.entity_id) is not None
 
 
+@pytest.mark.parametrize(
+    ("gateway_area", "expected_area"),
+    [(None, "climateControl"), ("existing", "existing")],
+)
 async def test_upgrade_merges_empty_child_devices_into_gateway(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
+    area_registry: ar.AreaRegistry,
     device_registry: dr.DeviceRegistry,
     entity_registry: er.EntityRegistry,
+    label_registry: lr.LabelRegistry,
+    gateway_area: str | None,
+    expected_area: str,
 ) -> None:
-    """Remove v5 gateway and single-zone devices without losing entities."""
+    """Remove v5 gateway and single-zone devices without losing user data."""
     gateway = _load_gateway_devices("minimal_data")[0]
     gateway_entry = device_registry.async_get_or_create(
         config_entry_id=config_entry.entry_id,
         identifiers={(DOMAIN, gateway.id)},
+    )
+    device_registry.async_update_device(
+        gateway_entry.id,
+        area_id=(
+            area_registry.async_get_or_create(gateway_area).id if gateway_area else None
+        ),
+        labels={label_registry.async_create("existing").label_id},
     )
     points = [
         *gateway.management_points_by_type("gateway"),
@@ -262,6 +283,11 @@ async def test_upgrade_merges_empty_child_devices_into_gateway(
             config_entry_id=config_entry.entry_id,
             identifiers={(DOMAIN, f"{gateway.id}{point.management_point_type}")},
             via_device_id=gateway_entry.id,
+        )
+        device_registry.async_update_device(
+            child.id,
+            area_id=area_registry.async_get_or_create(point.management_point_type).id,
+            labels={label_registry.async_create(point.management_point_type).label_id},
         )
         # A disabled entity is never re-added by a platform.
         entity = entity_registry.async_get_or_create(
@@ -283,6 +309,17 @@ async def test_upgrade_merges_empty_child_devices_into_gateway(
         assert migrated is not None
         assert migrated.device_id == gateway_entry.id
         assert migrated.disabled_by is er.RegistryEntryDisabler.USER
+
+    migrated_gateway = device_registry.async_get(gateway_entry.id)
+    assert migrated_gateway is not None
+    expected = area_registry.async_get_area_by_name(expected_area)
+    assert expected is not None
+    assert migrated_gateway.area_id == expected.id
+    assert migrated_gateway.labels == {
+        "existing",
+        "gateway",
+        "climatecontrol",
+    }
 
 
 async def test_upgrade_preserves_multiple_climate_zone_devices(
@@ -400,6 +437,7 @@ async def test_destructive_cleanup_waits_for_offline_gateway(
     assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
     assert config_entry.data["pending_v5_cleanup_gateway_ids"] == [gateway.id]
     assert entity_registry.async_get(obsolete.entity_id) is not None
+    assert not hass.states.async_entity_ids(Platform.CLIMATE)
 
     mock_onecta_client.get_gateway_devices.return_value = [gateway]
     await config_entry.runtime_data.async_refresh()
@@ -407,6 +445,8 @@ async def test_destructive_cleanup_waits_for_offline_gateway(
 
     assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
     assert entity_registry.async_get(obsolete.entity_id) is None
+    # The gateway's entities appear in the same poll.
+    assert hass.states.async_entity_ids(Platform.CLIMATE)
 
 
 async def _assert_destructive_cleanup_waits_for_gateway(

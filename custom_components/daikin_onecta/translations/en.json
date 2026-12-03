@@ -415,7 +415,8 @@
           "heating_day": "Heating day",
           "heating_night": "Heating night",
           "humidification": "Humidification",
-          "off": "Off"
+          "off": "Off",
+          "standby": "Standby"
         }
       },
       "outdoortemperature": {

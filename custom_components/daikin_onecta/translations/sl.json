@@ -415,7 +415,8 @@
           "heating_day": "Dnevno ogrevanje",
           "heating_night": "Nočno ogrevanje",
           "humidification": "Vlaženje",
-          "off": "Izklopljeno"
+          "off": "Izklopljeno",
+          "standby": "Stanje pripravljenosti"
         }
       },
       "outdoortemperature": {

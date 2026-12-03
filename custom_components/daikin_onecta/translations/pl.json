@@ -415,7 +415,8 @@
           "heating_day": "Grzanie w dzień",
           "heating_night": "Grzanie w nocy",
           "humidification": "Nawilżanie",
-          "off": "Wyłączono"
+          "off": "Wyłączono",
+          "standby": "Czuwanie"
         }
       },
       "outdoortemperature": {
