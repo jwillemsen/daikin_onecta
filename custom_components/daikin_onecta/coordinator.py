@@ -189,6 +189,16 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             "ratelimit_reset": rate_limit.reset,
         }
 
+    @property
+    def rate_limit_retry_at(self) -> datetime | None:
+        """Return when Daikin allows cloud requests again after a rate limit."""
+        if (
+            self._polling_backoff_until is None
+            or self._polling_backoff_until <= dt_util.utcnow()
+        ):
+            return None
+        return self._polling_backoff_until
+
     async def async_get_access_token(self) -> str:
         """Return a valid OAuth access token."""
         await self.session.async_ensure_token_valid()
@@ -457,6 +467,8 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             or retry_at > self._polling_backoff_until
         ):
             self._polling_backoff_until = retry_at
+            # Publish the new deadline now; refreshes wait until it passes.
+            self.async_update_listeners()
             if not was_active:
                 _LOGGER.info(
                     "Daikin rate-limited cloud requests; polling paused for %s seconds",

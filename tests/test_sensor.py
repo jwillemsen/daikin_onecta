@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import timedelta
 import logging
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -13,9 +14,15 @@ from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntityDescription,
 )
-from homeassistant.const import EntityCategory, Platform, UnitOfTemperature
+from homeassistant.const import (
+    STATE_UNKNOWN,
+    EntityCategory,
+    Platform,
+    UnitOfTemperature,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -444,6 +451,7 @@ async def test_empty_error_code_is_unknown(
         "regionCode",
         "timeZone",
         "RatelimitRemainingDay",
+        "RatelimitRetryAfter",
     ],
 )
 def test_diagnostic_sensor_descriptions_are_disabled_by_default(key: str) -> None:
@@ -470,6 +478,7 @@ async def test_diagnostic_entities_are_registered_but_disabled(
         "regionCode",
         "timeZone",
         "RatelimitRemainingDay",
+        "RatelimitRetryAfter",
     }
     translations = {SENSOR_DESCRIPTIONS[key].translation_key for key in keys}
     entries = [
@@ -480,9 +489,9 @@ async def test_diagnostic_entities_are_registered_but_disabled(
         if entry.domain == SENSOR_DOMAIN and entry.translation_key in translations
     ]
     assert len(entries) > 1
-    assert f"{config_entry.unique_id}_rate_limit_remaining_day" in {
-        entry.unique_id for entry in entries
-    }
+    unique_ids = {entry.unique_id for entry in entries}
+    assert f"{config_entry.unique_id}_rate_limit_remaining_day" in unique_ids
+    assert f"{config_entry.unique_id}_rate_limit_retry_after" in unique_ids
     for entry in entries:
         assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
         assert hass.states.get(entry.entity_id) is None
@@ -753,3 +762,49 @@ async def test_limit_sensor_updates_through_coordinator_listener(
     state = hass.states.get(registered.entity_id)
     assert state is not None
     assert state.state == "123"
+
+
+async def test_retry_after_sensor_tracks_rate_limit_deadline(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Publish Daikin's Retry-After deadline and clear it once it passes."""
+    registered = entity_registry.async_get_or_create(
+        SENSOR_DOMAIN,
+        DOMAIN,
+        f"{config_entry.unique_id}_rate_limit_retry_after",
+        config_entry=config_entry,
+        disabled_by=None,
+    )
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    coordinator = config_entry.runtime_data
+
+    state = hass.states.get(registered.entity_id)
+    assert state is not None
+    assert state.state == STATE_UNKNOWN
+
+    retry_at = dt_util.utcnow() + timedelta(seconds=120)
+    coordinator._set_polling_backoff(120)
+    await hass.async_block_till_done()
+
+    state = hass.states.get(registered.entity_id)
+    assert state is not None
+    assert state.attributes["device_class"] == SensorDeviceClass.TIMESTAMP
+    assert dt_util.parse_datetime(state.state) == retry_at.replace(microsecond=0)
+
+    # The deadline stays visible while the coordinator reports failures.
+    coordinator.last_update_success = False
+    coordinator.async_update_listeners()
+    await hass.async_block_till_done()
+    state = hass.states.get(registered.entity_id)
+    assert state is not None
+    assert dt_util.parse_datetime(state.state) == retry_at.replace(microsecond=0)
+
+    freezer.tick(timedelta(seconds=121))
+    coordinator.async_update_listeners()
+    await hass.async_block_till_done()
+    state = hass.states.get(registered.entity_id)
+    assert state is not None
+    assert state.state == STATE_UNKNOWN

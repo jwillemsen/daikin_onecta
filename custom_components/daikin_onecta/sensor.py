@@ -1,7 +1,7 @@
 """Support for Daikin AC sensors."""
 
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, datetime
 import logging
 from typing import Literal, cast, override
 
@@ -354,7 +354,12 @@ async def async_setup_entry(
             coordinator,
             SENSOR_DESCRIPTIONS["RatelimitRemainingDay"],
             "remaining_day",
-        )
+        ),
+        DaikinRetryAfterSensor(
+            coordinator,
+            SENSOR_DESCRIPTIONS["RatelimitRetryAfter"],
+            "retry_after",
+        ),
     ]
     async_add_entities(sensors)
     add_entities_on_coordinator_update(
@@ -621,6 +626,21 @@ class DaikinLimitSensor(DaikinOnectaAccountEntity, SensorEntity):
         """Refresh the rate-limit value."""
         self._attr_native_value = self.sensor_value()
 
-    def sensor_value(self) -> int | None:
+    def sensor_value(self) -> int | datetime | None:
         """Return the current API rate-limit value."""
         return self.coordinator.rate_limits[self._limit_key]
+
+
+class DaikinRetryAfterSensor(DaikinLimitSensor):
+    """Represent when Daikin allows cloud requests again after a rate limit."""
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Return availability; the deadline is known even when refreshes fail."""
+        return True
+
+    @override
+    def sensor_value(self) -> datetime | None:
+        """Return the Retry-After deadline while a rate limit is active."""
+        return self.coordinator.rate_limit_retry_at

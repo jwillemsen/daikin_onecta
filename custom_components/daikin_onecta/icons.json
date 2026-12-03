@@ -33,6 +33,7 @@
       "ipaddress": { "default": "mdi:ip-network" },
       "operationmode": { "default": "mdi:alphabetical" },
       "ratelimitremainingday": { "default": "mdi:information-outline" },
+      "ratelimitretryafter": { "default": "mdi:timer-sand" },
       "regioncode": { "default": "mdi:information-outline" },
       "setpointmode": { "default": "mdi:alphabetical" },
       "sgtin": { "default": "mdi:information-outline" },
