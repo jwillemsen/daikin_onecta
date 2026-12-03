@@ -55,6 +55,7 @@ from .device import DaikinOnectaDevice, management_point_device_info
 from .migration import (
     legacy_gateway_ids_for_cleanup,
     migrate_legacy_registry_entries,
+    remove_obsolete_v5_devices,
     remove_obsolete_v5_entities,
 )
 from .utils import management_point_unique_id
@@ -729,10 +730,14 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     and devices[device_id].device.management_points
                 }
                 if cleanup_ids:
+                    cleanup_devices = {
+                        device_id: devices[device_id] for device_id in cleanup_ids
+                    }
                     remove_obsolete_v5_entities(
-                        self.hass,
-                        self.config_entry,
-                        {device_id: devices[device_id] for device_id in cleanup_ids},
+                        self.hass, self.config_entry, cleanup_devices
+                    )
+                    remove_obsolete_v5_devices(
+                        self.hass, self.config_entry, cleanup_devices
                     )
                     pending_cleanup_ids.difference_update(cleanup_ids)
                 if migration_pending or cleanup_ids:

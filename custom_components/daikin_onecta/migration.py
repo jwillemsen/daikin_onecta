@@ -19,6 +19,7 @@ from .device import DaikinOnectaDevice
 from .discovery import (
     has_firmware_update_entity,
     has_other_climate_setpoint,
+    has_water_heater_control,
     scalar_platform_for_point,
 )
 from .utils import management_point_unique_id
@@ -124,7 +125,28 @@ def remove_obsolete_v5_entities(
                     )
                 )
 
+            if not has_water_heater_control(point):
+                obsolete.add(
+                    (
+                        Platform.WATER_HEATER.value,
+                        management_point_unique_id(device.id, point.embedded_id),
+                    )
+                )
+
             climate_control = point.climate_control
+            if climate_control is not None:
+                # v5 created a climate entity for every setpoint type, including
+                # calculated ones that v6 exposes as sensors.
+                obsolete.update(
+                    (
+                        Platform.CLIMATE.value,
+                        management_point_unique_id(
+                            device.id, point.embedded_id, setpoint_type
+                        ),
+                    )
+                    for setpoint_type in climate_control.setpoint_types
+                    if setpoint_type not in CLIMATE_SETPOINT_TYPES
+                )
             if (
                 climate_control is not None
                 and LEAVING_WATER_OFFSET in climate_control.setpoint_types
@@ -157,6 +179,42 @@ def remove_obsolete_v5_entities(
     for entry in er.async_entries_for_config_entry(registry, config_entry.entry_id):
         if entry.platform == DOMAIN and (entry.domain, entry.unique_id) in obsolete:
             registry.async_remove(entry.entity_id)
+
+
+def remove_obsolete_v5_devices(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    devices: dict[str, DaikinOnectaDevice],
+) -> None:
+    """Merge v5 child devices that v6 represents by the gateway device."""
+    device_registry = dr.async_get(hass)
+    entity_registry = er.async_get(hass)
+    for device in devices.values():
+        gateway_entry = device_registry.async_get_device_by_identifier(
+            (DOMAIN, device.id), config_entry.entry_id
+        )
+        if gateway_entry is None:
+            continue
+        obsolete_points = device.device.management_points_by_type("gateway")
+        climate_points = device.device.management_points_by_type("climateControl")
+        if len(climate_points) == 1:
+            obsolete_points = [*obsolete_points, *climate_points]
+
+        for point in obsolete_points:
+            obsolete_entry = device_registry.async_get_device_by_identifier(
+                (DOMAIN, management_point_unique_id(device.id, point.embedded_id)),
+                config_entry.entry_id,
+            )
+            if obsolete_entry is None or obsolete_entry.id == gateway_entry.id:
+                continue
+            # Removing a device also removes its entities, so move them first.
+            for entity_entry in er.async_entries_for_device(
+                entity_registry, obsolete_entry.id, include_disabled_entities=True
+            ):
+                entity_registry.async_update_entity(
+                    entity_entry.entity_id, device_id=gateway_entry.id
+                )
+            device_registry.async_remove_device(obsolete_entry.id)
 
 
 def _migrate_device_identifiers(

@@ -1,7 +1,8 @@
 rules:
   action-setup:
     status: done
-    comment: Registers the holiday-period action during integration setup.
+    comment: >-
+      Registers the holiday-period and schedule actions during integration setup.
   appropriate-polling: done
   brands: done
   common-modules: done
@@ -10,7 +11,9 @@ rules:
   dependency-transparency: done
   docs-actions:
     status: done
-    comment: The custom holiday-period action is described in services.yaml.
+    comment: >-
+      The custom holiday-period and schedule actions are described in
+      services.yaml.
   docs-conditions:
     status: exempt
     comment: This integration does not provide custom conditions.
@@ -33,9 +36,7 @@ rules:
       Climate, fan, number, switch, schedule, and water-heater actions report
       translated failures.
   config-entry-unloading: done
-  docs-configuration-parameters:
-    status: exempt
-    comment: This integration does not provide an options flow.
+  docs-configuration-parameters: done
   docs-installation-parameters: done
   entity-unavailable: done
   integration-owner: done

@@ -2,7 +2,7 @@
 
 from collections.abc import Awaitable, Callable
 from ipaddress import ip_address
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from urllib.parse import parse_qs, urlparse
 
 from daikin_onecta import (
@@ -352,6 +352,7 @@ async def test_reauth_oauth_create_entry(
     config_entry: MockConfigEntry,
     hass_client_no_auth: ClientSessionGenerator,
     aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Update the existing entry after successful reauthentication."""
     assert await async_setup_component(hass, DOMAIN, {})
@@ -368,6 +369,8 @@ async def test_reauth_oauth_create_entry(
         },
     )
     config_entry.add_to_hass(hass)
+    # A loaded entry has the listener that applies polling options.
+    config_entry.add_update_listener(update_listener_mock := AsyncMock())
     result = await async_reauth_external_step(hass, config_entry, hass_client_no_auth)
     aioclient_mock.post(
         OAUTH2_TOKEN,
@@ -390,6 +393,9 @@ async def test_reauth_oauth_create_entry(
     assert config_entry.data["pending_v5_cleanup_gateway_ids"] == pending_gateway_ids
     assert config_entry.unique_id == "1234567890"
     reload_entry.assert_called_once_with(config_entry.entry_id)
+    await hass.async_block_till_done()
+    update_listener_mock.assert_awaited_once()
+    assert "has an update listener" not in caplog.text
 
 
 @pytest.mark.usefixtures("current_request_with_host", "setup_credentials")

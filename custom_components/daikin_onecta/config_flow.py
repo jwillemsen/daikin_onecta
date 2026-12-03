@@ -122,7 +122,11 @@ class FlowHandler(
                 reason := await self._async_test_api_access(access_token)
             ) == "invalid_auth":
                 return self.async_abort(reason="invalid_auth")
-            return self.async_update_reload_and_abort(reauth_entry, data_updates=data)
+            # The update listener only applies polling options, because it also
+            # runs on every token refresh, so schedule the reload explicitly.
+            result = self.async_update_and_abort(reauth_entry, data_updates=data)
+            self.hass.config_entries.async_schedule_reload(reauth_entry.entry_id)
+            return result
 
         self._abort_if_unique_id_configured()
 

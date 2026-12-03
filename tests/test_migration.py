@@ -16,7 +16,10 @@ from custom_components.daikin_onecta.const import (
     LEAVING_WATER_OFFSET,
 )
 from custom_components.daikin_onecta.device import DaikinOnectaDevice
-from custom_components.daikin_onecta.migration import migrate_legacy_registry_entries
+from custom_components.daikin_onecta.migration import (
+    migrate_legacy_registry_entries,
+    remove_obsolete_v5_devices,
+)
 from custom_components.daikin_onecta.utils import management_point_unique_id
 
 from .conftest import FAKE_ACCESS_TOKEN, MockOnectaClient
@@ -175,6 +178,146 @@ async def test_upgrade_removes_obsolete_firmware_and_offset_entities(
     assert entity_registry.async_get_entity_id(
         Platform.NUMBER, DOMAIN, offset_unique_id
     )
+
+
+async def test_upgrade_removes_unsupported_climate_and_water_heater(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Remove v5 entities for which v6 has no climate or water heater."""
+    gateway = _load_gateway_devices("gas")[0]
+    climate_point = gateway.management_points_by_type("climateControl")[0]
+    tank_point = gateway.management_points_by_type("domesticHotWaterTank")[0]
+    obsolete = [
+        entity_registry.async_get_or_create(
+            platform, DOMAIN, unique_id, config_entry=config_entry
+        )
+        for platform, unique_id in (
+            (
+                Platform.CLIMATE,
+                management_point_unique_id(
+                    gateway.id,
+                    climate_point.embedded_id,
+                    "calculatedLeavingWaterTemperature",
+                ),
+            ),
+            (
+                Platform.WATER_HEATER,
+                management_point_unique_id(gateway.id, tank_point.embedded_id),
+            ),
+        )
+    ]
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "gas")
+
+    for entry in obsolete:
+        assert entity_registry.async_get(entry.entity_id) is None
+
+
+async def test_upgrade_preserves_controllable_water_heater(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Keep a v5 water heater that v6 can still control."""
+    gateway = _load_gateway_devices("altherma")[0]
+    tank_point = gateway.management_points_by_type("domesticHotWaterTank")[0]
+    retained = entity_registry.async_get_or_create(
+        Platform.WATER_HEATER,
+        DOMAIN,
+        management_point_unique_id(gateway.id, tank_point.embedded_id),
+        config_entry=config_entry,
+        suggested_object_id="preserved_tank",
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "altherma")
+
+    assert entity_registry.async_get(retained.entity_id) is not None
+    assert hass.states.get(retained.entity_id) is not None
+
+
+async def test_upgrade_merges_empty_child_devices_into_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Remove v5 gateway and single-zone devices without losing entities."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    gateway_entry = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    points = [
+        *gateway.management_points_by_type("gateway"),
+        *gateway.management_points_by_type("climateControl"),
+    ]
+    assert len(points) == 2
+    legacy = []
+    for point in points:
+        child = device_registry.async_get_or_create(
+            config_entry_id=config_entry.entry_id,
+            identifiers={(DOMAIN, f"{gateway.id}{point.management_point_type}")},
+            via_device_id=gateway_entry.id,
+        )
+        # A disabled entity is never re-added by a platform.
+        entity = entity_registry.async_get_or_create(
+            Platform.SENSOR,
+            DOMAIN,
+            management_point_unique_id(gateway.id, point.embedded_id, "custom"),
+            config_entry=config_entry,
+            device_id=child.id,
+            disabled_by=er.RegistryEntryDisabler.USER,
+        )
+        legacy.append((child, entity))
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+
+    for child, entity in legacy:
+        assert device_registry.async_get(child.id) is None
+        migrated = entity_registry.async_get(entity.entity_id)
+        assert migrated is not None
+        assert migrated.device_id == gateway_entry.id
+        assert migrated.disabled_by is er.RegistryEntryDisabler.USER
+
+
+async def test_upgrade_preserves_multiple_climate_zone_devices(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Keep the v5 zone devices of a gateway with several climate zones."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    zone = gateway.management_points_by_type("climateControl")[0]
+    second_zone = deepcopy(zone)
+    second_zone.embedded_id = "second_zone"
+    gateway.management_points.append(second_zone)
+    gateway_entry = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    identifiers = {
+        (DOMAIN, management_point_unique_id(gateway.id, point.embedded_id))
+        for point in (zone, second_zone)
+    }
+    zone_devices = [
+        device_registry.async_get_or_create(
+            config_entry_id=config_entry.entry_id,
+            identifiers={identifier},
+            via_device_id=gateway_entry.id,
+        )
+        for identifier in identifiers
+    ]
+    remove_obsolete_v5_devices(
+        hass, config_entry, {gateway.id: DaikinOnectaDevice(gateway)}
+    )
+
+    for zone_device in zone_devices:
+        assert device_registry.async_get(zone_device.id) is not None
 
 
 async def test_upgrade_removes_scalar_entity_from_old_platform(
