@@ -415,7 +415,8 @@
           "heating_day": "Heating day",
           "heating_night": "Heating night",
           "humidification": "Humidification",
-          "off": "[%key:common::state::off%]"
+          "off": "[%key:common::state::off%]",
+          "standby": "[%key:common::state::standby%]"
         }
       },
       "outdoortemperature": {

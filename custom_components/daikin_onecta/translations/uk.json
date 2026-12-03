@@ -415,7 +415,8 @@
           "heating_day": "Денний обігрів",
           "heating_night": "Нічний обігрів",
           "humidification": "Зволоження",
-          "off": "Вимкнено"
+          "off": "Вимкнено",
+          "standby": "Режим очікування"
         }
       },
       "outdoortemperature": {

@@ -415,7 +415,8 @@
           "heating_day": "Încălzire zi",
           "heating_night": "Încălzire noapte",
           "humidification": "Umidificare",
-          "off": "Oprit"
+          "off": "Oprit",
+          "standby": "În așteptare"
         }
       },
       "outdoortemperature": {

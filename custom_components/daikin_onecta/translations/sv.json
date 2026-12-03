@@ -415,7 +415,8 @@
           "heating_day": "Värme (dag)",
           "heating_night": "Värme (natt)",
           "humidification": "Befuktning",
-          "off": "Av"
+          "off": "Av",
+          "standby": "Standby"
         }
       },
       "outdoortemperature": {

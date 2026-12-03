@@ -198,7 +198,8 @@ def remove_obsolete_v5_devices(
         obsolete_points = device.device.management_points_by_type("gateway")
         climate_points = device.device.management_points_by_type("climateControl")
         if len(climate_points) == 1:
-            obsolete_points = [*obsolete_points, *climate_points]
+            # The area of the climate device takes precedence.
+            obsolete_points = [*climate_points, *obsolete_points]
 
         for point in obsolete_points:
             obsolete_entry = device_registry.async_get_device_by_identifier(
@@ -214,6 +215,15 @@ def remove_obsolete_v5_devices(
                 entity_registry.async_update_entity(
                     entity_entry.entity_id, device_id=gateway_entry.id
                 )
+            # Keep the user's organization of the device that disappears.
+            gateway_entry = (
+                device_registry.async_update_device(
+                    gateway_entry.id,
+                    area_id=gateway_entry.area_id or obsolete_entry.area_id,
+                    labels=gateway_entry.labels | obsolete_entry.labels,
+                )
+                or gateway_entry
+            )
             device_registry.async_remove_device(obsolete_entry.id)
 
 

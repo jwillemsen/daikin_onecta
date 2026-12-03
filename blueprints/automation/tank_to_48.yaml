@@ -18,6 +18,14 @@ trigger:
     above: 52
     attribute: current_temperature
 condition:
+  - condition: not
+    conditions:
+      - condition: state
+        entity_id: !input water_heater
+        state:
+          - "off"
+          - unavailable
+          - unknown
   - condition: numeric_state
     entity_id: !input water_heater
     attribute: temperature

@@ -128,6 +128,7 @@ ENTITY_METADATA: tuple[DaikinEntityMetadata, ...] = (
             "heating_day",
             "heating_night",
             "humidification",
+            "standby",
         ),
     ),
     DaikinEntityMetadata(

@@ -32,7 +32,7 @@ the proposed Core integration:
   needed to remain within Daikin's quota.
 
 Version 6 requires Home Assistant 2026.12 or newer and uses
-`daikin-onecta==0.7.7`.
+`daikin-onecta==0.7.8`.
 
 ### Upgrading from version 5
 
@@ -43,12 +43,23 @@ intentional changes after upgrading:
 
 - Econo mode on climate devices is now the climate entity's `eco` preset
   instead of a separate switch. Select the `none` preset to disable it.
-- Powerful mode and on/off control on climate devices are no longer separate
-  switches. Powerful mode is the climate entity's `boost` preset, while power
-  is controlled through its HVAC mode.
+- Powerful mode and power on climate devices are no longer separate sensors.
+  Powerful mode is the climate entity's `boost` preset, while power is
+  controlled through its HVAC mode.
 - Swing states use Home Assistant's `off` and `on` values instead of Daikin's
-  `stop` and `swing` values. Devices with fixed louvre control additionally
-  expose their supported numbered positions.
+  `stop` and `swing` values. Devices with fixed louvre control expose their
+  supported numbered positions instead of `fixed`. A unit only has an `off`
+  option when Daikin offers `stop` for it.
+- Air purifier presets use snake_case, for example `anti_pollen` instead of
+  `antiPollen`. The `manualFan` preset is removed: use the `fan.set_percentage`
+  action instead, which selects manual mode. The air purification mode sensor is
+  removed for devices that have an air purifier fan entity.
+- There is one refresh button and one sensor for the remaining daily calls per
+  account instead of per gateway. The refresh button raises an error when the
+  refresh fails or has to wait, for example after a command or because of
+  Daikin's Retry-After.
+- Schedules that Daikin calls `undefined` are listed by their ID, and schedules
+  with the same name as `name (id)`. Update automations that select them.
 - Mode sensors are translated enum sensors. Native camelCase values such as
   `weatherDependentHeatingFixedCooling` therefore become snake_case states
   such as `weather_dependent_heating_fixed_cooling`.
@@ -67,7 +78,8 @@ intentional changes after upgrading:
   heater on first or pass an operation mode in the same action.
 - The separate `Gateway` device, and the `ClimateControl` device of gateways with
   a single climate zone, are merged into the main gateway device. Their entities
-  are kept, but update automations that refer to the old devices.
+  and labels are kept, and their area is used when the gateway has none. Update
+  automations that refer to the old devices.
 - Firmware versions are device metadata. An update entity is created only when
   Daikin actually offers firmware-update capability for that management point.
 - Polling intervals can be raised in the integration options to reduce cloud
@@ -124,7 +136,41 @@ This integration supports the following configuration settings to reduce the amo
 - Low frequency period start time
 - Number of seconds that a data refresh is ignored after a command
 
+The option `Expose HomeKit compatible fan speed aliases` shows the fan modes of
+climate entities under names that HomeKit understands: `low` for `quiet`, and
+`middle`, `medium` and `high` for the fixed speeds 2, 3 and 5. Only speeds that
+the unit supports get an alias. The option is off by default.
+
 Current poll limits can be found under [system health](https://my.home-assistant.io/redirect/system_health).
+
+# Actions
+
+All actions target climate entities of this integration.
+
+- `daikin_onecta.set_holiday_period` enables holiday mode from `start_date` up to
+  and including `end_date`. The device must support holiday mode.
+- `daikin_onecta.get_schedule_data` returns the schedules of a climate zone as
+  Daikin provides them, grouped by operation mode.
+- `daikin_onecta.set_schedule_data` replaces schedules with `schedules`, an edited
+  copy of what `get_schedule_data` returned for that entity. Pass all schedules of
+  each operation mode that you change. Schedules that Daikin reports as not
+  settable must be passed unchanged.
+
+```yaml
+action: daikin_onecta.set_holiday_period
+target:
+  entity_id: climate.living_room
+data:
+  start_date: "2026-12-20"
+  end_date: "2027-01-03"
+```
+
+# Removing the integration
+
+1. Go to [Daikin Onecta integration](https://my.home-assistant.io/redirect/integration/?domain=daikin_onecta), press the three dots next to the account and select `Delete`.
+2. Remove the client id and secret under [Application Credentials](https://www.home-assistant.io/integrations/application_credentials/) if you no longer use them.
+3. Remove `Daikin Onecta` in HACS, or delete the `custom_components/daikin_onecta` folder when you installed it manually.
+4. Restart Home Assistant.
 
 # Reinstall
 
@@ -132,7 +178,7 @@ When you try to reinstall this integration check if you don't have an old client
 
 # Error, warning and caution sensors
 
-The `Is in error state`, `Is in warning state` and `Is in caution state` binary sensors only tell you that the unit signalled a problem; they don't tell you what the problem is. The code behind it, if the unit reports one, is in the separate `Error code` sensor of the same management point, so the `Error code` sensor under `Control` goes with the `Control` binary sensors, and the one under `Outdoor Unit` goes with the outdoor ones. These are diagnostic entities and are enabled by default.
+The `Is in error state`, `Is in warning state` and `Is in caution state` binary sensors only tell you that the unit signalled a problem; they don't tell you what the problem is. The code behind it, if the unit reports one, is in the separate `Error code` sensor of the same management point, so the `Error code` sensor of the outdoor unit device goes with the binary sensors of that device. For gateways with a single climate zone, the ones of the climate control are on the gateway device itself. These are diagnostic entities and are enabled by default.
 
 So when one of the problem binary sensors turns on, read the `Error code` sensor next to it to find out why. This integration passes that code on exactly as the Daikin cloud API returns it and does not interpret it. What a code means depends on your unit, so look it up in the documentation of your unit.
 

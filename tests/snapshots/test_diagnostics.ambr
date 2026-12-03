@@ -822,6 +822,7 @@
             'heating_day',
             'heating_night',
             'humidification',
+            'standby',
           ]),
         }),
         'disabled': False,

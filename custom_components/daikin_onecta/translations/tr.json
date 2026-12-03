@@ -415,7 +415,8 @@
           "heating_day": "Gündüz ısıtma",
           "heating_night": "Gece ısıtma",
           "humidification": "Nemlendirme",
-          "off": "Kapalı"
+          "off": "Kapalı",
+          "standby": "Beklemede"
         }
       },
       "outdoortemperature": {

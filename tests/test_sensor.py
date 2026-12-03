@@ -268,6 +268,7 @@ async def test_calculated_lwt_sensor_uses_current_mode_only(
                 "heating_day",
                 "heating_night",
                 "humidification",
+                "standby",
             ],
         ),
     ],

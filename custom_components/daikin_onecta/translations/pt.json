@@ -415,7 +415,8 @@
           "heating_day": "Aquecimento diurno",
           "heating_night": "Aquecimento noturno",
           "humidification": "Humidificação",
-          "off": "Desligado"
+          "off": "Desligado",
+          "standby": "Em espera"
         }
       },
       "outdoortemperature": {

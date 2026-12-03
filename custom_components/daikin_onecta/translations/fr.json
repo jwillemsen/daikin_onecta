@@ -415,7 +415,8 @@
           "heating_day": "Chauffage jour",
           "heating_night": "Chauffage nuit",
           "humidification": "Humidification",
-          "off": "Éteint"
+          "off": "Éteint",
+          "standby": "Veille"
         }
       },
       "outdoortemperature": {
