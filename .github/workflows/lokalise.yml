@@ -2,11 +2,6 @@ name: Lokalise Translation Pull
 
 # yamllint disable-line rule:truthy
 on:
-  push:
-    branches:
-      - master
-    paths:
-      - "custom_components/daikin_onecta/translations/en.json"
   repository_dispatch:
     types: [lokalise_webhook]
   schedule:
@@ -18,10 +13,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    if: >-
-      github.event_name == 'repository_dispatch' ||
-      github.event_name == 'schedule' ||
-      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -30,27 +21,41 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
       # Officiële installer
       - name: Installeer Lokalise CLI v2
         uses: lokalise/install-lokalise-cli-v2@b8b035d2928bc66e1c8654eb69956cffd7d336e1 # v2.1.0
         with:
           add-to-path: true
 
-      # Download de bestanden exact in het juiste Home Assistant formaat
+      # Download naar een tijdelijke map; de repository wordt pas na validatie bijgewerkt
       - name: Download vertalingen uit Lokalise
+        env:
+          LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
+          LOKALISE_PROJECT_ID: ${{ secrets.LOKALISE_PROJECT_ID }}
         run: |
           lokalise2 file download \
-            --token "${{ secrets.LOKALISE_API_TOKEN }}" \
-            --project-id "${{ secrets.LOKALISE_PROJECT_ID }}" \
+            --token "$LOKALISE_API_TOKEN" \
+            --project-id "$LOKALISE_PROJECT_ID" \
             --format "json" \
             --placeholder-format "icu" \
-            --unzip-to "custom_components/daikin_onecta/translations/" \
+            --unzip-to "$RUNNER_TEMP/lokalise" \
             --bundle-structure \
             "%LANG_ISO%.%FORMAT%" \
             --original-filenames=false \
             --export-empty-as "skip" \
             --indentation "2sp" \
             --add-newline-eof=true
+
+      # en.json blijft ongewijzigd (bron is strings.json); andere talen krijgen
+      # alleen sleutels die in en.json bestaan, zonder [%key:...] verwijzingen
+      # en met dezelfde placeholders als het Engels
+      - name: Voeg geldige vertalingen samen
+        run: python scripts/lokalise_translations.py merge "$RUNNER_TEMP/lokalise"
 
       - name: Clean up temporary files
         run: |

@@ -2,20 +2,12 @@ name: Lokalise Translation Push
 
 # yamllint disable-line rule:truthy
 on:
-  push:
-    branches:
-      - master
-    paths:
-      - "custom_components/daikin_onecta/translations/en.json"
-  repository_dispatch:
-    types: [lokalise_webhook]
   workflow_dispatch:
 
 jobs:
   push-source:
     permissions:
       contents: read
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-slim
     steps:
       - name: Checkout code
@@ -23,20 +15,45 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Installeer Lokalise CLI v2 via curl
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      # Cleanup mode verwijdert sleutels die niet in en.json staan, dus en.json
+      # moet eerst exact overeenkomen met strings.json
+      - name: Controleer en.json tegen strings.json
+        run: python scripts/lokalise_translations.py check
+
+      - name: Installeer Lokalise CLI v2
+        uses: lokalise/install-lokalise-cli-v2@b8b035d2928bc66e1c8654eb69956cffd7d336e1 # v2.1.0
+        with:
+          add-to-path: true
+
+      # Cleanup mode kan niet ongedaan worden gemaakt zonder snapshot
+      - name: Maak een Lokalise snapshot
+        env:
+          LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
+          LOKALISE_PROJECT_ID: ${{ secrets.LOKALISE_PROJECT_ID }}
         run: |
-          url="https://raw.githubusercontent.com"
-          url+="/lokalise/lokalise-cli-2-go/master/install.sh"
-          curl -sfL "$url" | sh
-          sudo mv ./bin/lokalise2 /usr/local/bin/lokalise2
+          lokalise2 snapshot create \
+            --token "$LOKALISE_API_TOKEN" \
+            --project-id "$LOKALISE_PROJECT_ID" \
+            --title "Before en.json push $GITHUB_SHA"
 
       - name: Push en.json naar Lokalise
+        env:
+          LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
+          LOKALISE_PROJECT_ID: ${{ secrets.LOKALISE_PROJECT_ID }}
         run: |
           lokalise2 file upload \
-            --token "${{ secrets.LOKALISE_API_TOKEN }}" \
-            --project-id "${{ secrets.LOKALISE_PROJECT_ID }}" \
+            --token "$LOKALISE_API_TOKEN" \
+            --project-id "$LOKALISE_PROJECT_ID" \
             --file \
             "custom_components/daikin_onecta/translations/en.json" \
             --lang-iso "en" \
             --convert-placeholders=1 \
-            --replace-modified
+            --replace-modified \
+            --cleanup-mode \
+            --poll \
+            --poll-timeout 300s

@@ -1,40 +1,63 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Акаунтът вече е конфигуриран",
+      "cannot_connect": "Не може да се осъществи връзка с Daikin API.",
+      "invalid_auth": "Daikin API отхвърли токена за автентикация.",
       "invalid_token": "Невалиден или изтекъл токен; моля, преконфигурирайте интеграцията.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Неуспешно поради неочаквана грешка.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Компонентът не е конфигуриран. Моля, следвайте документацията.",
+      "rate_limited": "Лимитът на заявките към Daikin API е временно достигнат. Опитайте отново по-късно.",
       "wrong_account": "Уверете се, че преконфигурирате същия акаунт."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Успешна автентикация"
     },
     "step": {
+      "oauth_discovery": {
+        "description": "Home Assistant откри устройство Daikin във вашата мрежа. Натиснете **Изпращане**, за да продължите настройката на Daikin Onecta."
+      },
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Идентификационни данни на приложението"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "Идентификационните данни, които искате да използвате за автентикация."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Изберете метод за автентикация"
       },
       "reauth_confirm": {
         "description": "Интеграцията Daikin Onecta трябва да удостовери акаунта ви отново",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Автентикацията за {name} е изтекла"
       }
+    }
+  },
+  "device": {
+    "account": {
+      "name": "Акаунт в Daikin Onecta"
+    },
+    "climate_zone": {
+      "name": "{gateway}: Климатична зона"
+    },
+    "domestic_hot_water_flow_through": {
+      "name": "{gateway}: Проточен модул за битова гореща вода"
+    },
+    "domestic_hot_water_tank": {
+      "name": "{gateway}: Водосъдържател за битова гореща вода"
+    },
+    "indoor_hydro_unit": {
+      "name": "{gateway}: Вътрешен хидромодул"
+    },
+    "indoor_unit": {
+      "name": "{gateway}: Вътрешно тяло"
+    },
+    "management_point": {
+      "name": "{gateway}: Уред Daikin"
+    },
+    "outdoor_unit": {
+      "name": "{gateway}: Външно тяло"
+    },
+    "user_interface": {
+      "name": "{gateway}: Потребителски интерфейс"
     }
   },
   "entity": {
@@ -42,8 +65,14 @@
       "daylightsavingtimeenabled": {
         "name": "Включено лятно часово време"
       },
+      "drykeepsetting": {
+        "name": "Настройка за поддържане на сухо"
+      },
+      "gateway_isinerrorstate": {
+        "name": "Шлюзът е в състояние на грешка"
+      },
       "iscoolheatmaster": {
-        "name": "Главен ли е за охлаждане\/отопление"
+        "name": "Главен ли е за охлаждане/отопление"
       },
       "isfirmwareupdatesupported": {
         "name": "Поддържа ли се актуализация на фърмуера"
@@ -79,27 +108,45 @@
         "name": "Включен LED"
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Опресняване"
+      }
+    },
     "climate": {
-      "room_temperature": {
+      "leaving_water_offset": {
+        "name": "Изходяща вода",
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
+              "fixed": "Фиксиран",
               "quiet": "Тих"
             }
           },
           "swing_horizontal_mode": {
             "state": {
+              "1": "Позиция 1 (най-лява)",
+              "2": "Позиция 2",
+              "3": "Позиция 3",
+              "4": "Позиция 4",
+              "5": "Позиция 5",
+              "6": "Позиция 6",
+              "7": "Позиция 7 (най-дясна)",
+              "fixed": "Фиксиран",
+              "floorheatingairflow": "Въздушен поток за подово отопление",
               "off": "Стоп",
-              "on": "Осцилация"
+              "on": "Осцилация",
+              "windnice": "Комфортен въздушен поток"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "Позиция 1 (най-горна)",
+              "2": "Позиция 2",
+              "3": "Позиция 3",
+              "4": "Позиция 4",
+              "5": "Позиция 5 (най-долна)",
+              "fixed": "Фиксиран",
               "floorheatingairflow": "Въздушен поток за подово отопление",
               "off": "Стоп",
               "on": "Осцилация",
@@ -108,55 +155,161 @@
           }
         }
       },
-      "roomtemperature": {
+      "leaving_water_temperature": {
+        "name": "Температура на изходящата вода",
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
+              "fixed": "Фиксиран",
               "quiet": "Тих"
             }
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Стоп",
-              "swing": "Осцилация"
+              "1": "Позиция 1 (най-лява)",
+              "2": "Позиция 2",
+              "3": "Позиция 3",
+              "4": "Позиция 4",
+              "5": "Позиция 5",
+              "6": "Позиция 6",
+              "7": "Позиция 7 (най-дясна)",
+              "fixed": "Фиксиран",
+              "floorheatingairflow": "Въздушен поток за подово отопление",
+              "off": "Стоп",
+              "on": "Осцилация",
+              "windnice": "Комфортен въздушен поток"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "Позиция 1 (най-горна)",
+              "2": "Позиция 2",
+              "3": "Позиция 3",
+              "4": "Позиция 4",
+              "5": "Позиция 5 (най-долна)",
+              "fixed": "Фиксиран",
               "floorheatingairflow": "Въздушен поток за подово отопление",
-              "stop": "Стоп",
-              "swing": "Осцилация",
+              "off": "Стоп",
+              "on": "Осцилация",
+              "windnice": "Комфортен въздушен поток"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "name": "Стайна температура",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Фиксиран",
+              "quiet": "Тих"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Позиция 1 (най-лява)",
+              "2": "Позиция 2",
+              "3": "Позиция 3",
+              "4": "Позиция 4",
+              "5": "Позиция 5",
+              "6": "Позиция 6",
+              "7": "Позиция 7 (най-дясна)",
+              "fixed": "Фиксиран",
+              "floorheatingairflow": "Въздушен поток за подово отопление",
+              "off": "Стоп",
+              "on": "Осцилация",
+              "windnice": "Комфортен въздушен поток"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Позиция 1 (най-горна)",
+              "2": "Позиция 2",
+              "3": "Позиция 3",
+              "4": "Позиция 4",
+              "5": "Позиция 5 (най-долна)",
+              "fixed": "Фиксиран",
+              "floorheatingairflow": "Въздушен поток за подово отопление",
+              "off": "Стоп",
+              "on": "Осцилация",
               "windnice": "Комфортен въздушен поток"
             }
           }
         }
       }
     },
+    "fan": {
+      "air_purifier": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_pollen": "Против полени",
+              "auto": "Автоматичен",
+              "auto_fan": "Автоматичен вентилатор",
+              "circulator": "Циркулация",
+              "econo": "Econo",
+              "moist": "Овлажняване",
+              "off": "Изключено"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "leaving_water_offset": {
+        "name": "Отклонение на изходящата вода"
+      }
+    },
     "select": {
       "schedule": {
-        "name": "График"
+        "name": "График",
+        "state": {
+          "off": "Изключено"
+        }
       }
     },
     "sensor": {
       "airpurificationmode": {
-        "name": "Режим на пречистване на въздуха"
+        "name": "Режим на пречистване на въздуха",
+        "state": {
+          "anti_pollen": "Против полени",
+          "auto": "Автоматичен",
+          "auto_fan": "Автоматичен вентилатор",
+          "circulator": "Циркулация",
+          "econo": "Econo",
+          "manual_fan": "Ръчен вентилатор",
+          "moist": "Овлажняване",
+          "off": "Изключено"
+        }
       },
       "calculatedleavingwatertemperature": {
         "name": "Изчислена температура на изходящата вода"
       },
+      "calculatedleavingwatertemperature_setpoint": {
+        "name": "Изчислена температура на изходящата вода"
+      },
       "controlmode": {
-        "name": "Режим на управление"
+        "name": "Режим на управление",
+        "state": {
+          "external_room_temperature": "Външна стайна температура",
+          "leaving_water_temperature": "Температура на изходящата вода",
+          "room_temperature": "Стайна температура"
+        }
       },
       "coolingdailyelectricalconsumption": {
         "name": "Дневно потребление на ел. енергия за охлаждане"
       },
       "coolingdailygasconsumption": {
         "name": "Дневно потребление на газ за охлаждане"
+      },
+      "coolingmonthlyelectricalconsumption": {
+        "name": "Месечно потребление на ел. енергия за охлаждане"
+      },
+      "coolingmonthlygasconsumption": {
+        "name": "Месечно потребление на газ за охлаждане"
+      },
+      "coolingmonthlythermaloutput": {
+        "name": "Месечна топлинна енергия при охлаждане"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Седмично потребление на ел. енергия за охлаждане"
@@ -170,20 +323,29 @@
       "coolingyearlygasconsumption": {
         "name": "Годишно потребление на газ за охлаждане"
       },
+      "coolingyearlythermaloutput": {
+        "name": "Годишна топлинна енергия при охлаждане"
+      },
+      "currentpowerconsumption": {
+        "name": "Текуща консумирана мощност"
+      },
+      "currentthermaloutput": {
+        "name": "Текуща топлинна мощност"
+      },
       "datetime": {
-        "name": "Дата\/час"
+        "name": "Дата/час"
       },
       "deltad": {
         "name": "DeltaD"
-      },
-      "drykeepsetting": {
-        "name": "Настройка за поддържане на сухота"
       },
       "errorcode": {
         "name": "Код за грешка"
       },
       "fanmotorrotationspeed": {
         "name": "Скорост на въртене на мотора на вентилатора"
+      },
+      "gateway_errorcode": {
+        "name": "Код за грешка на шлюза"
       },
       "heatexchangertemperature": {
         "name": "Температура на топлообменника"
@@ -193,6 +355,15 @@
       },
       "heatingdailygasconsumption": {
         "name": "Дневно потребление на газ за отопление"
+      },
+      "heatingmonthlyelectricalconsumption": {
+        "name": "Месечно потребление на ел. енергия за отопление"
+      },
+      "heatingmonthlygasconsumption": {
+        "name": "Месечно потребление на газ за отопление"
+      },
+      "heatingmonthlythermaloutput": {
+        "name": "Месечна топлинна енергия при отопление"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Седмично потребление на ел. енергия за отопление"
@@ -206,8 +377,23 @@
       "heatingyearlygasconsumption": {
         "name": "Годишно потребление на газ за отопление"
       },
+      "heatingyearlythermaloutput": {
+        "name": "Годишна топлинна енергия при отопление"
+      },
       "heatupmode": {
-        "name": "Режим на загряване"
+        "name": "Режим на загряване",
+        "state": {
+          "reheat_only": "Само дозагряване",
+          "reheat_schedule": "Дозагряване и график",
+          "schedule_only": "Само по график",
+          "scheduled_reheat": "Дозагряване по график"
+        }
+      },
+      "holiday_end_date": {
+        "name": "Крайна дата на ваканцията"
+      },
+      "holiday_start_date": {
+        "name": "Начална дата на ваканцията"
       },
       "ipaddress": {
         "name": "IP адрес"
@@ -218,11 +404,19 @@
       "leavingwatertemperature": {
         "name": "Температура на изходящата вода"
       },
-      "onoffmode": {
-        "name": "Режим Вкл.\/Изкл."
-      },
       "operationmode": {
-        "name": "Работен режим"
+        "name": "Работен режим",
+        "state": {
+          "auto": "Автоматичен",
+          "cooling": "Охлаждане",
+          "dry": "Изсушаване",
+          "fan_only": "Вентилация",
+          "heating": "Отопление",
+          "heating_day": "Дневно отопление",
+          "heating_night": "Нощно отопление",
+          "humidification": "Овлажняване",
+          "off": "Изключено"
+        }
       },
       "outdoortemperature": {
         "name": "Външна температура"
@@ -236,11 +430,11 @@
       "pm25concentration": {
         "name": "Концентрация на PM2.5"
       },
-      "powerfulmode": {
-        "name": "Мощен режим (Powerful)"
-      },
       "ratelimitremainingday": {
         "name": "Оставащ дневен лимит на заявките"
+      },
+      "ratelimitretryafter": {
+        "name": "Повторен опит след лимита на заявките"
       },
       "regioncode": {
         "name": "Код на региона"
@@ -252,7 +446,13 @@
         "name": "Стайна температура"
       },
       "setpointmode": {
-        "name": "Режим на зададена стойност"
+        "name": "Режим на зададена стойност",
+        "state": {
+          "fixed": "Фиксиран",
+          "weather_dependent": "Според времето",
+          "weather_dependent_cooling_fixed_heating": "Охлаждане според времето, фиксирано отопление",
+          "weather_dependent_heating_fixed_cooling": "Отопление според времето, фиксирано охлаждане"
+        }
       },
       "sgtin": {
         "name": "SGTIN"
@@ -280,24 +480,178 @@
       "economode": {
         "name": "Икономичен режим (Econo)"
       },
+      "onoffmode": {
+        "name": "Захранване"
+      },
+      "powerfulmode": {
+        "name": "Мощен режим"
+      },
       "streamermode": {
         "name": "Режим Streamer"
+      }
+    },
+    "update": {
+      "firmwareupdate": {
+        "name": "Актуализация на фърмуера"
       }
     }
   },
   "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Достигнахте дневния си лимит за връзка с Daikin Cloud, проверете честотата на опресняване в конфигурацията на Daikin Onecta.",
-      "title": "Дневният лимит за заявки е достигнат"
+    "air_purifier_mode_unavailable": {
+      "message": "Управлението на режима на пречиствателя на въздух не е налично за {device}"
     },
-    "minute_rate_limit": {
-      "description": "Достигнахте лимита за минута за връзка с Daikin Cloud, не правете толкова много заявки към вашите Daikin устройства в рамките на една минута.",
-      "title": "Минутният лимит за заявки е достигнат"
+    "air_purifier_power_unavailable": {
+      "message": "Включването/изключването на пречиствателя на въздух не е налично за {device}"
+    },
+    "air_purifier_preset_and_percentage": {
+      "message": "Изберете или предварителна настройка, или скорост на вентилатора за {device}"
+    },
+    "air_purifier_set_mode_failed": {
+      "message": "Неуспешно задаване на режима на пречистване на въздуха за {device}"
+    },
+    "air_purifier_set_percentage_failed": {
+      "message": "Неуспешно задаване на скоростта на вентилатора за {device}"
+    },
+    "air_purifier_speed_unavailable": {
+      "message": "Управлението на скоростта на пречиствателя на въздух не е налично за {device}"
+    },
+    "air_purifier_turn_off_failed": {
+      "message": "Неуспешно изключване на {device}"
+    },
+    "air_purifier_turn_on_failed": {
+      "message": "Неуспешно включване на {device}"
+    },
+    "api_error": {
+      "message": "Daikin API върна HTTP {status}"
+    },
+    "authentication_failed": {
+      "message": "Неуспешна автентикация в Daikin API"
+    },
+    "climate_hvac_mode_unavailable": {
+      "message": "Заявеният HVAC режим не е наличен за {device}"
+    },
+    "climate_operation_mode_unavailable": {
+      "message": "Не може да се зададе температурата за {device}, защото работният режим не е наличен"
+    },
+    "climate_power_unavailable": {
+      "message": "Включването/изключването не е налично за {device}"
+    },
+    "climate_temperature_unavailable": {
+      "message": "Управлението на температурата не е налично за {device}"
+    },
+    "connection_failed": {
+      "message": "Не може да се осъществи връзка с Daikin API"
+    },
+    "fan_control_unavailable": {
+      "message": "Не може да се зададе режимът на вентилатора за {device}, защото данните за управление на вентилатора не са налични"
+    },
+    "fan_mode_unavailable": {
+      "message": "Заявеният режим на вентилатора не е наличен за {device}"
+    },
+    "firmware_install_failed": {
+      "message": "Неуспешно инсталиране на фърмуер на {device}"
+    },
+    "firmware_install_unavailable": {
+      "message": "Инсталирането на фърмуер не е налично за {device}"
+    },
+    "holiday_mode_unavailable": {
+      "message": "Ваканционният режим не е наличен за {device}"
+    },
+    "holiday_period_invalid": {
+      "message": "Крайната дата на ваканцията трябва да е същата или след началната дата за {device}"
+    },
+    "invalid_response": {
+      "message": "Daikin API върна невалиден отговор"
+    },
+    "manual_refresh_deferred": {
+      "message": "Опресняването е отложено; опитайте отново след {seconds} секунди"
+    },
+    "preset_mode_unavailable": {
+      "message": "Заявената предварителна настройка не е налична за {device}"
+    },
+    "rate_limit_exceeded": {
+      "message": "Превишен лимит на заявките към Daikin API"
+    },
+    "refresh_deferred": {
+      "message": "Опресняването е забавено в очакване на повторен опит към Daikin API"
+    },
+    "refresh_failed": {
+      "message": "Неуспешно опресняване на устройствата Daikin"
+    },
+    "schedule_data_invalid": {
+      "message": "Данните за графика са невалидни за {device}"
+    },
+    "schedule_data_unavailable": {
+      "message": "Редактирането на графика не е налично за {device}"
+    },
+    "schedule_data_update_failed": {
+      "message": "Неуспешно актуализиране на данните за графика за {device}"
+    },
+    "schedule_select_failed": {
+      "message": "Неуспешен избор на график за {device}"
+    },
+    "schedule_selection_unavailable": {
+      "message": "Не може да се избере график за {device}, защото данните за графика не са налични"
+    },
+    "set_fan_mode_failed": {
+      "message": "Неуспешно задаване на режима на вентилатора за {device}"
+    },
+    "set_holiday_period_failed": {
+      "message": "Неуспешно задаване на ваканционния период за {device}"
+    },
+    "set_hvac_mode_failed": {
+      "message": "Неуспешно задаване на HVAC режима за {device}"
+    },
+    "set_preset_mode_failed": {
+      "message": "Неуспешно задаване на предварителната настройка за {device}"
+    },
+    "set_swing_mode_failed": {
+      "message": "Неуспешно задаване на режима на осцилация за {device}"
+    },
+    "set_temperature_failed": {
+      "message": "Неуспешно задаване на температурата за {device}"
+    },
+    "swing_control_unavailable": {
+      "message": "Управлението на осцилацията не е налично за {device}"
+    },
+    "switch_state_unavailable": {
+      "message": "Не може да се промени {device}, защото текущото състояние на превключвателя не е налично"
+    },
+    "switch_turn_off_failed": {
+      "message": "Неуспешно изключване на {device}"
+    },
+    "switch_turn_on_failed": {
+      "message": "Неуспешно включване на {device}"
+    },
+    "turn_off_failed": {
+      "message": "Неуспешно изключване на {device}"
+    },
+    "turn_on_failed": {
+      "message": "Неуспешно включване на {device}"
+    },
+    "water_heater_off": {
+      "message": "Не може да се зададе температурата за {device}, докато е изключено"
+    },
+    "water_heater_on_off_unavailable": {
+      "message": "Включването/изключването на бойлера не е налично за {device}"
+    },
+    "water_heater_operation_mode_unavailable": {
+      "message": "Заявеният работен режим на бойлера не е наличен за {device}"
+    },
+    "water_heater_set_operation_mode_failed": {
+      "message": "Неуспешно задаване на работния режим за {device}"
+    },
+    "water_heater_set_temperature_failed": {
+      "message": "Неуспешно задаване на температурата за {device}"
+    },
+    "water_heater_temperature_not_settable": {
+      "message": "Не може да се зададе температурата за {device}, защото не може да се променя"
+    },
+    "water_heater_turn_off_failed": {
+      "message": "Неуспешно изключване на {device}"
+    },
+    "water_heater_turn_on_failed": {
+      "message": "Неуспешно включване на {device}"
     }
   },
   "options": {
@@ -306,6 +660,7 @@
         "data": {
           "high_scan_interval": "Интервал на актуализация за период с висока честота (минути)",
           "high_scan_start": "Начално време на период с висока честота",
+          "homekit_fan_mode_aliases": "Показване на съвместими с HomeKit псевдоними за скоростта на вентилатора",
           "low_scan_interval": "Интервал на актуализация за период с ниска честота (минути)",
           "low_scan_start": "Начално време на период с ниска честота",
           "scan_ignore": "Брой секунди, през които опресняването на данните се игнорира след команда"
@@ -313,6 +668,36 @@
         "description": "Конфигуриране на опресняването на Daikin Onecta Cloud",
         "title": "Daikin Onecta"
       }
+    }
+  },
+  "services": {
+    "get_schedule_data": {
+      "description": "Връща необработените дефиниции на графиците на Daikin, групирани по климатичен обект и работен режим.",
+      "name": "Получаване на данни за графика"
+    },
+    "set_holiday_period": {
+      "description": "Включва ваканционен режим за климатична зона с потребителски период от дати.",
+      "fields": {
+        "end_date": {
+          "description": "Последен ден от ваканционния период.",
+          "name": "Крайна дата"
+        },
+        "start_date": {
+          "description": "Първи ден от ваканционния период.",
+          "name": "Начална дата"
+        }
+      },
+      "name": "Задаване на ваканционен период"
+    },
+    "set_schedule_data": {
+      "description": "Заменя графиците с редактирани необработени дефиниции, върнати от Получаване на данни за графика.",
+      "fields": {
+        "schedules": {
+          "description": "Съответствие между работен режим и идентификатори на графици с пълните им дефиниции.",
+          "name": "Графици"
+        }
+      },
+      "name": "Задаване на данни за графика"
     }
   },
   "system_health": {

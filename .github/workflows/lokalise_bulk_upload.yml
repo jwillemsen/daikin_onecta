@@ -21,21 +21,29 @@ jobs:
         with:
           add-to-path: true
 
+      # en.json gaat alleen via de Lokalise Translation Push workflow
       - name: Push alle bestaande .json bestanden naar Lokalise
+        env:
+          LOKALISE_API_TOKEN: ${{ secrets.LOKALISE_API_TOKEN }}
+          LOKALISE_PROJECT_ID: ${{ secrets.LOKALISE_PROJECT_ID }}
         run: |
           cd custom_components/daikin_onecta/translations/
 
           for file in *.json; do
             # Haal de taalcode uit de bestandsnaam (bijv. nl uit nl.json)
             lang="${file%.json}"
+            if [ "$lang" = "en" ]; then
+              continue
+            fi
 
             echo "Uploading $file als taalcode: $lang ..."
 
             lokalise2 file upload \
-              --token "${{ secrets.LOKALISE_API_TOKEN }}" \
-              --project-id "${{ secrets.LOKALISE_PROJECT_ID }}" \
+              --token "$LOKALISE_API_TOKEN" \
+              --project-id "$LOKALISE_PROJECT_ID" \
               --file "$file" \
               --lang-iso "$lang" \
               --convert-placeholders=1 \
-              --replace-modified=1
+              --replace-modified=1 \
+              --poll
           done

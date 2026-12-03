@@ -1,44 +1,519 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]"
+      "already_configured": "La cuenta ya está configurada",
+      "cannot_connect": "No se puede conectar con la API de Daikin.",
+      "invalid_auth": "La API de Daikin ha rechazado el token de autenticación.",
+      "invalid_token": "Token no válido o caducado; reinicia la configuración de OAuth.",
+      "missing_configuration": "El componente no está configurado. Por favor, sigue la documentación.",
+      "rate_limited": "La API de Daikin ha alcanzado temporalmente el límite de solicitudes. Inténtalo de nuevo más tarde.",
+      "wrong_account": "Asegúrate de volver a configurar la misma cuenta."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Autenticado correctamente"
     },
     "step": {
+      "oauth_discovery": {
+        "description": "Home Assistant ha encontrado un dispositivo Daikin en tu red. Pulsa **Enviar** para continuar con la configuración de Daikin Onecta."
+      },
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Credenciales de la aplicación"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "Las credenciales que quieres utilizar para autenticarte."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Selecciona el método de autenticación"
       },
       "reauth_confirm": {
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "description": "La integración Daikin Onecta necesita volver a autenticar tu cuenta",
+        "title": "Autenticación caducada para {name}"
+      }
+    }
+  },
+  "device": {
+    "account": {
+      "name": "Cuenta de Daikin Onecta"
+    },
+    "climate_zone": {
+      "name": "{gateway}: Zona de climatización"
+    },
+    "domestic_hot_water_flow_through": {
+      "name": "{gateway}: Unidad de agua caliente sanitaria instantánea"
+    },
+    "domestic_hot_water_tank": {
+      "name": "{gateway}: Depósito de agua caliente sanitaria"
+    },
+    "indoor_hydro_unit": {
+      "name": "{gateway}: Unidad hidráulica interior"
+    },
+    "indoor_unit": {
+      "name": "{gateway}: Unidad interior"
+    },
+    "management_point": {
+      "name": "{gateway}: Unidad Daikin"
+    },
+    "outdoor_unit": {
+      "name": "{gateway}: Unidad exterior"
+    },
+    "user_interface": {
+      "name": "{gateway}: Interfaz de usuario"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "daylightsavingtimeenabled": {
+        "name": "Horario de verano activado"
+      },
+      "drykeepsetting": {
+        "name": "Ajuste Dry Keep"
+      },
+      "gateway_isinerrorstate": {
+        "name": "Puerta de enlace en estado de error"
+      },
+      "iscoolheatmaster": {
+        "name": "Maestro de frío/calor"
+      },
+      "isfirmwareupdatesupported": {
+        "name": "Actualización de firmware compatible"
+      },
+      "isholidaymodeactive": {
+        "name": "Modo vacaciones activo"
+      },
+      "isincautionstate": {
+        "name": "Estado de precaución"
+      },
+      "isinemergencystate": {
+        "name": "Estado de emergencia"
+      },
+      "isinerrorstate": {
+        "name": "Estado de error"
+      },
+      "isininstallerstate": {
+        "name": "Estado de instalador"
+      },
+      "isinmodeconflict": {
+        "name": "Conflicto de modo"
+      },
+      "isinwarningstate": {
+        "name": "Estado de advertencia"
+      },
+      "islockfunctionenabled": {
+        "name": "Función de bloqueo activada"
+      },
+      "ispowerfulmodeactive": {
+        "name": "Modo Powerful activo"
+      },
+      "ledenabled": {
+        "name": "LED activado"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Actualizar"
+      }
+    },
+    "climate": {
+      "leaving_water_offset": {
+        "name": "Agua de salida",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Fijo",
+              "quiet": "Silencioso"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Posición 1 (extremo izquierdo)",
+              "2": "Posición 2",
+              "3": "Posición 3",
+              "4": "Posición 4",
+              "5": "Posición 5",
+              "6": "Posición 6",
+              "7": "Posición 7 (extremo derecho)",
+              "fixed": "Fijo",
+              "floorheatingairflow": "Flujo de aire para calefacción por suelo",
+              "off": "Apagado",
+              "on": "Encendido",
+              "windnice": "Flujo de aire confort"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Posición 1 (más alta)",
+              "2": "Posición 2",
+              "3": "Posición 3",
+              "4": "Posición 4",
+              "5": "Posición 5 (más baja)",
+              "fixed": "Fijo",
+              "floorheatingairflow": "Flujo de aire para calefacción por suelo",
+              "off": "Apagado",
+              "on": "Encendido",
+              "windnice": "Flujo de aire confort"
+            }
+          }
+        }
+      },
+      "leaving_water_temperature": {
+        "name": "Temperatura del agua de salida",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Fijo",
+              "quiet": "Silencioso"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Posición 1 (extremo izquierdo)",
+              "2": "Posición 2",
+              "3": "Posición 3",
+              "4": "Posición 4",
+              "5": "Posición 5",
+              "6": "Posición 6",
+              "7": "Posición 7 (extremo derecho)",
+              "fixed": "Fijo",
+              "floorheatingairflow": "Flujo de aire para calefacción por suelo",
+              "off": "Apagado",
+              "on": "Encendido",
+              "windnice": "Flujo de aire confort"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Posición 1 (más alta)",
+              "2": "Posición 2",
+              "3": "Posición 3",
+              "4": "Posición 4",
+              "5": "Posición 5 (más baja)",
+              "fixed": "Fijo",
+              "floorheatingairflow": "Flujo de aire para calefacción por suelo",
+              "off": "Apagado",
+              "on": "Encendido",
+              "windnice": "Flujo de aire confort"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "name": "Temperatura ambiente",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Fijo",
+              "quiet": "Silencioso"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Posición 1 (extremo izquierdo)",
+              "2": "Posición 2",
+              "3": "Posición 3",
+              "4": "Posición 4",
+              "5": "Posición 5",
+              "6": "Posición 6",
+              "7": "Posición 7 (extremo derecho)",
+              "fixed": "Fijo",
+              "floorheatingairflow": "Flujo de aire para calefacción por suelo",
+              "off": "Apagado",
+              "on": "Encendido",
+              "windnice": "Flujo de aire confort"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Posición 1 (más alta)",
+              "2": "Posición 2",
+              "3": "Posición 3",
+              "4": "Posición 4",
+              "5": "Posición 5 (más baja)",
+              "fixed": "Fijo",
+              "floorheatingairflow": "Flujo de aire para calefacción por suelo",
+              "off": "Apagado",
+              "on": "Encendido",
+              "windnice": "Flujo de aire confort"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "air_purifier": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_pollen": "Antipolen",
+              "auto": "Auto",
+              "auto_fan": "Ventilador automático",
+              "circulator": "Circulación",
+              "econo": "Econo",
+              "moist": "Humidificación",
+              "off": "Apagado"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "leaving_water_offset": {
+        "name": "Compensación del agua de salida"
+      }
+    },
+    "select": {
+      "schedule": {
+        "name": "Programación",
+        "state": {
+          "off": "Desactivada"
+        }
+      }
+    },
+    "sensor": {
+      "airpurificationmode": {
+        "name": "Modo de purificación del aire",
+        "state": {
+          "anti_pollen": "Antipolen",
+          "auto": "Auto",
+          "auto_fan": "Ventilador automático",
+          "circulator": "Circulación",
+          "econo": "Econo",
+          "manual_fan": "Ventilador manual",
+          "moist": "Humidificación",
+          "off": "Apagado"
+        }
+      },
+      "calculatedleavingwatertemperature": {
+        "name": "Temperatura calculada del agua de salida"
+      },
+      "calculatedleavingwatertemperature_setpoint": {
+        "name": "Temperatura calculada del agua de salida"
+      },
+      "controlmode": {
+        "name": "Modo de control",
+        "state": {
+          "external_room_temperature": "Temperatura ambiente externa",
+          "leaving_water_temperature": "Temperatura del agua de salida",
+          "room_temperature": "Temperatura ambiente"
+        }
+      },
+      "coolingdailyelectricalconsumption": {
+        "name": "Consumo eléctrico diario en refrigeración"
+      },
+      "coolingdailygasconsumption": {
+        "name": "Consumo de gas diario en refrigeración"
+      },
+      "coolingmonthlyelectricalconsumption": {
+        "name": "Consumo eléctrico mensual en refrigeración"
+      },
+      "coolingmonthlygasconsumption": {
+        "name": "Consumo de gas mensual en refrigeración"
+      },
+      "coolingmonthlythermaloutput": {
+        "name": "Energía térmica mensual en refrigeración"
+      },
+      "coolingweeklyelectricalconsumption": {
+        "name": "Consumo eléctrico semanal en refrigeración"
+      },
+      "coolingweeklygasconsumption": {
+        "name": "Consumo de gas semanal en refrigeración"
+      },
+      "coolingyearlyelectricalconsumption": {
+        "name": "Consumo eléctrico anual en refrigeración"
+      },
+      "coolingyearlygasconsumption": {
+        "name": "Consumo de gas anual en refrigeración"
+      },
+      "coolingyearlythermaloutput": {
+        "name": "Energía térmica anual en refrigeración"
+      },
+      "currentpowerconsumption": {
+        "name": "Consumo eléctrico actual"
+      },
+      "currentthermaloutput": {
+        "name": "Potencia térmica actual"
+      },
+      "datetime": {
+        "name": "Fecha/hora"
+      },
+      "deltad": {
+        "name": "DeltaD"
+      },
+      "errorcode": {
+        "name": "Código de error"
+      },
+      "fanmotorrotationspeed": {
+        "name": "Velocidad de rotación del motor del ventilador"
+      },
+      "gateway_errorcode": {
+        "name": "Código de error de la puerta de enlace"
+      },
+      "heatexchangertemperature": {
+        "name": "Temperatura del intercambiador de calor"
+      },
+      "heatingdailyelectricalconsumption": {
+        "name": "Consumo eléctrico diario en calefacción"
+      },
+      "heatingdailygasconsumption": {
+        "name": "Consumo de gas diario en calefacción"
+      },
+      "heatingmonthlyelectricalconsumption": {
+        "name": "Consumo eléctrico mensual en calefacción"
+      },
+      "heatingmonthlygasconsumption": {
+        "name": "Consumo de gas mensual en calefacción"
+      },
+      "heatingmonthlythermaloutput": {
+        "name": "Energía térmica mensual en calefacción"
+      },
+      "heatingweeklyelectricalconsumption": {
+        "name": "Consumo eléctrico semanal en calefacción"
+      },
+      "heatingweeklygasconsumption": {
+        "name": "Consumo de gas semanal en calefacción"
+      },
+      "heatingyearlyelectricalconsumption": {
+        "name": "Consumo eléctrico anual en calefacción"
+      },
+      "heatingyearlygasconsumption": {
+        "name": "Consumo de gas anual en calefacción"
+      },
+      "heatingyearlythermaloutput": {
+        "name": "Energía térmica anual en calefacción"
+      },
+      "heatupmode": {
+        "name": "Modo de calentamiento",
+        "state": {
+          "reheat_only": "Solo recalentamiento",
+          "reheat_schedule": "Recalentamiento + programación",
+          "schedule_only": "Solo programación",
+          "scheduled_reheat": "Recalentamiento programado"
+        }
+      },
+      "holiday_end_date": {
+        "name": "Fecha de fin de vacaciones"
+      },
+      "holiday_start_date": {
+        "name": "Fecha de inicio de vacaciones"
+      },
+      "ipaddress": {
+        "name": "Dirección IP"
+      },
+      "leavingwateroffset": {
+        "name": "Compensación del agua de salida"
+      },
+      "leavingwatertemperature": {
+        "name": "Temperatura del agua de salida"
+      },
+      "operationmode": {
+        "name": "Modo de funcionamiento",
+        "state": {
+          "auto": "Auto",
+          "cooling": "Refrigeración",
+          "dry": "Deshumidificación",
+          "fan_only": "Solo ventilador",
+          "heating": "Calefacción",
+          "heating_day": "Calefacción diurna",
+          "heating_night": "Calefacción nocturna",
+          "humidification": "Humidificación",
+          "off": "Apagado"
+        }
+      },
+      "outdoortemperature": {
+        "name": "Temperatura exterior"
+      },
+      "pm10concentration": {
+        "name": "Concentración de PM10"
+      },
+      "pm1concentration": {
+        "name": "Concentración de PM1"
+      },
+      "pm25concentration": {
+        "name": "Concentración de PM2.5"
+      },
+      "ratelimitremainingday": {
+        "name": "Solicitudes diarias restantes"
+      },
+      "ratelimitretryafter": {
+        "name": "Reintentar tras el límite de solicitudes"
+      },
+      "regioncode": {
+        "name": "Código de región"
+      },
+      "roomhumidity": {
+        "name": "Humedad ambiente"
+      },
+      "roomtemperature": {
+        "name": "Temperatura ambiente"
+      },
+      "setpointmode": {
+        "name": "Modo de consigna",
+        "state": {
+          "fixed": "Fijo",
+          "weather_dependent": "Según condiciones climáticas",
+          "weather_dependent_cooling_fixed_heating": "Refrigeración según condiciones climáticas, calefacción fija",
+          "weather_dependent_heating_fixed_cooling": "Calefacción según condiciones climáticas, refrigeración fija"
+        }
+      },
+      "sgtin": {
+        "name": "SGTIN"
+      },
+      "ssid": {
+        "name": "Nombre de red (SSID)"
+      },
+      "suctiontemperature": {
+        "name": "Temperatura de aspiración"
+      },
+      "tanktemperature": {
+        "name": "Temperatura del depósito"
+      },
+      "timezone": {
+        "name": "Zona horaria"
+      },
+      "wificonnectionssid": {
+        "name": "SSID de la conexión Wi-Fi"
+      },
+      "wificonnectionstrength": {
+        "name": "Intensidad de la señal Wi-Fi"
+      }
+    },
+    "switch": {
+      "economode": {
+        "name": "Modo Econo"
+      },
+      "onoffmode": {
+        "name": "Encendido"
+      },
+      "powerfulmode": {
+        "name": "Modo Powerful"
+      },
+      "streamermode": {
+        "name": "Modo Streamer"
+      }
+    },
+    "update": {
+      "firmwareupdate": {
+        "name": "Actualización de firmware"
       }
     }
   },
   "exceptions": {
+    "air_purifier_mode_unavailable": {
+      "message": "El control del modo del purificador de aire no está disponible para {device}"
+    },
+    "air_purifier_power_unavailable": {
+      "message": "El control de encendido del purificador de aire no está disponible para {device}"
+    },
+    "air_purifier_preset_and_percentage": {
+      "message": "Elige un modo preestablecido o una velocidad del ventilador para {device}"
+    },
     "air_purifier_set_mode_failed": {
       "message": "No se ha podido cambiar el modo de purificación del aire para {device}"
     },
     "air_purifier_set_percentage_failed": {
       "message": "No se ha podido ajustar la velocidad del ventilador para {device}"
+    },
+    "air_purifier_speed_unavailable": {
+      "message": "El control de velocidad del purificador de aire no está disponible para {device}"
     },
     "air_purifier_turn_off_failed": {
       "message": "No se ha podido apagar {device}"
@@ -46,35 +521,101 @@
     "air_purifier_turn_on_failed": {
       "message": "No se ha podido encender {device}"
     },
-    "climate_set_fan_mode_failed": {
-      "message": "No se ha podido cambiar el modo del ventilador de {device}"
+    "api_error": {
+      "message": "La API de Daikin ha devuelto HTTP {status}"
     },
-    "climate_set_hvac_mode_failed": {
-      "message": "No se ha podido cambiar el modo de climatización de {device}"
+    "authentication_failed": {
+      "message": "Error de autenticación con la API de Daikin"
     },
-    "climate_set_preset_mode_failed": {
-      "message": "No se ha podido seleccionar el modo predefinido de {device}"
+    "climate_hvac_mode_unavailable": {
+      "message": "El modo HVAC solicitado no está disponible para {device}"
     },
-    "climate_set_swing_mode_failed": {
-      "message": "No se ha podido ajustar el modo de oscilación de {device}"
+    "climate_operation_mode_unavailable": {
+      "message": "No se puede ajustar la temperatura de {device} porque su modo de funcionamiento no está disponible"
     },
-    "climate_set_temperature_failed": {
-      "message": "No se ha podido seleccionar la termeratura para {device}"
+    "climate_power_unavailable": {
+      "message": "El control de encendido no está disponible para {device}"
     },
-    "climate_turn_off_failed": {
-      "message": "No se ha podido apagar {device}"
+    "climate_temperature_unavailable": {
+      "message": "El control de temperatura no está disponible para {device}"
     },
-    "climate_turn_on_failed": {
-      "message": "No se ha podido encender {device}"
+    "connection_failed": {
+      "message": "No se puede conectar con la API de Daikin"
+    },
+    "fan_control_unavailable": {
+      "message": "No se puede ajustar el modo del ventilador de {device} porque los datos de control del ventilador no están disponibles"
+    },
+    "fan_mode_unavailable": {
+      "message": "El modo de ventilador solicitado no está disponible para {device}"
     },
     "firmware_install_failed": {
       "message": "No se ha podido instalar el firmware de {device}"
     },
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
+    "firmware_install_unavailable": {
+      "message": "La instalación de firmware no está disponible para {device}"
+    },
+    "holiday_mode_unavailable": {
+      "message": "El modo vacaciones no está disponible para {device}"
+    },
+    "holiday_period_invalid": {
+      "message": "La fecha de fin de vacaciones debe ser igual o posterior a la fecha de inicio para {device}"
+    },
+    "invalid_response": {
+      "message": "La API de Daikin ha devuelto una respuesta no válida"
+    },
+    "manual_refresh_deferred": {
+      "message": "La actualización se ha aplazado; vuelve a intentarlo en {seconds} segundos"
+    },
+    "preset_mode_unavailable": {
+      "message": "El modo preestablecido solicitado no está disponible para {device}"
+    },
+    "rate_limit_exceeded": {
+      "message": "Se ha superado el límite de solicitudes de la API de Daikin"
+    },
+    "refresh_deferred": {
+      "message": "Actualización retrasada a la espera de reintentar la API de Daikin"
+    },
+    "refresh_failed": {
+      "message": "No se han podido actualizar los dispositivos Daikin"
+    },
+    "schedule_data_invalid": {
+      "message": "Los datos de programación no son válidos para {device}"
+    },
+    "schedule_data_unavailable": {
+      "message": "La edición de la programación no está disponible para {device}"
+    },
+    "schedule_data_update_failed": {
+      "message": "No se han podido actualizar los datos de programación de {device}"
     },
     "schedule_select_failed": {
       "message": "No se ha podido seleccionar la programación de {device}"
+    },
+    "schedule_selection_unavailable": {
+      "message": "No se puede seleccionar una programación para {device} porque los datos de programación no están disponibles"
+    },
+    "set_fan_mode_failed": {
+      "message": "No se ha podido ajustar el modo del ventilador de {device}"
+    },
+    "set_holiday_period_failed": {
+      "message": "No se ha podido establecer el periodo de vacaciones de {device}"
+    },
+    "set_hvac_mode_failed": {
+      "message": "No se ha podido establecer el modo HVAC de {device}"
+    },
+    "set_preset_mode_failed": {
+      "message": "No se ha podido establecer el modo preestablecido de {device}"
+    },
+    "set_swing_mode_failed": {
+      "message": "No se ha podido establecer el modo de oscilación de {device}"
+    },
+    "set_temperature_failed": {
+      "message": "No se ha podido ajustar la temperatura de {device}"
+    },
+    "swing_control_unavailable": {
+      "message": "El control de oscilación no está disponible para {device}"
+    },
+    "switch_state_unavailable": {
+      "message": "No se puede cambiar {device} porque su estado actual no está disponible"
     },
     "switch_turn_off_failed": {
       "message": "No se ha podido apagar {device}"
@@ -82,11 +623,29 @@
     "switch_turn_on_failed": {
       "message": "No se ha podido encender {device}"
     },
+    "turn_off_failed": {
+      "message": "No se ha podido apagar {device}"
+    },
+    "turn_on_failed": {
+      "message": "No se ha podido encender {device}"
+    },
+    "water_heater_off": {
+      "message": "No se puede ajustar la temperatura de {device} mientras está apagado"
+    },
+    "water_heater_on_off_unavailable": {
+      "message": "El control de encendido/apagado del calentador de agua no está disponible para {device}"
+    },
+    "water_heater_operation_mode_unavailable": {
+      "message": "El modo de funcionamiento del calentador de agua solicitado no está disponible para {device}"
+    },
     "water_heater_set_operation_mode_failed": {
       "message": "No se ha podido cambiar el modo de funcionamiento de {device}"
     },
     "water_heater_set_temperature_failed": {
       "message": "no se ha podido ajustar la temperatura de {device}"
+    },
+    "water_heater_temperature_not_settable": {
+      "message": "No se puede ajustar la temperatura de {device} porque no es modificable"
     },
     "water_heater_turn_off_failed": {
       "message": "No se ha podido apgar {device}"
@@ -95,10 +654,50 @@
       "message": "No se ha podido encender {device}"
     }
   },
-  "issues": {
-    "minute_rate_limit": {
-      "description": "Has alcanzado el límite de solicitudes por minuto a la nube de Daikin. Reduce la frecuencia de las solicitudes a tus dispositivos Daikin",
-      "title": "Se ha alcanzado el límite de solicitudes por minuto"
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "high_scan_interval": "Intervalo de actualización en el periodo de alta frecuencia (minutos)",
+          "high_scan_start": "Hora de inicio del periodo de alta frecuencia",
+          "homekit_fan_mode_aliases": "Exponer alias de velocidad del ventilador compatibles con HomeKit",
+          "low_scan_interval": "Intervalo de actualización en el periodo de baja frecuencia (minutos)",
+          "low_scan_start": "Hora de inicio del periodo de baja frecuencia",
+          "scan_ignore": "Segundos durante los que se ignora una actualización de datos tras un comando"
+        },
+        "description": "Configura el sondeo de Daikin Onecta Cloud",
+        "title": "Daikin Onecta"
+      }
+    }
+  },
+  "services": {
+    "get_schedule_data": {
+      "description": "Devuelve las definiciones de programación sin procesar de Daikin agrupadas por entidad de climatización y modo de funcionamiento.",
+      "name": "Obtener datos de programación"
+    },
+    "set_holiday_period": {
+      "description": "Activa el modo vacaciones para una zona de climatización con un intervalo de fechas personalizado.",
+      "fields": {
+        "end_date": {
+          "description": "Último día del periodo de vacaciones.",
+          "name": "Fecha de fin"
+        },
+        "start_date": {
+          "description": "Primer día del periodo de vacaciones.",
+          "name": "Fecha de inicio"
+        }
+      },
+      "name": "Establecer periodo de vacaciones"
+    },
+    "set_schedule_data": {
+      "description": "Sustituye las programaciones por las definiciones sin procesar editadas devueltas por Obtener datos de programación.",
+      "fields": {
+        "schedules": {
+          "description": "Asignación del modo de funcionamiento a los ID de programación y a las definiciones completas de programación.",
+          "name": "Programaciones"
+        }
+      },
+      "name": "Establecer datos de programación"
     }
   },
   "system_health": {

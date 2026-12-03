@@ -1,40 +1,63 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Hesap zaten yapılandırılmış",
+      "cannot_connect": "Daikin API'sine bağlanılamıyor.",
+      "invalid_auth": "Daikin API'si kimlik doğrulama erişim anahtarını reddetti.",
       "invalid_token": "Geçersiz veya süresi dolmuş erişim anahtarı; lütfen entegrasyonu yeniden yapılandırın.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Beklenmeyen bir hata nedeniyle başarısız oldu.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Bileşen yapılandırılmamış. Lütfen belgeleri takip edin.",
+      "rate_limited": "Daikin API'si geçici olarak istek sınırına ulaştı. Daha sonra tekrar deneyin.",
       "wrong_account": "Lütfen aynı hesap üzerinden yeniden yapılandırdığınızdan emin olun."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Başarıyla doğrulandı"
     },
     "step": {
+      "oauth_discovery": {
+        "description": "Home Assistant ağınızda bir Daikin cihazı buldu. Daikin Onecta kurulumuna devam etmek için **Gönder**'e basın."
+      },
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Başvuru kimlik bilgileri"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "Kimlik doğrulaması için kullanmak istediğiniz kimlik bilgileri."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Kimlik doğrulama yöntemini seç"
       },
       "reauth_confirm": {
         "description": "Daikin Onecta entegrasyonunun hesabınızın kimliğini yeniden doğrulaması gerekiyor",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "{name} için kimlik doğrulamanın süresi doldu"
       }
+    }
+  },
+  "device": {
+    "account": {
+      "name": "Daikin Onecta hesabı"
+    },
+    "climate_zone": {
+      "name": "{gateway}: İklimlendirme bölgesi"
+    },
+    "domestic_hot_water_flow_through": {
+      "name": "{gateway}: Kullanım sıcak suyu ani ısıtma ünitesi"
+    },
+    "domestic_hot_water_tank": {
+      "name": "{gateway}: Kullanım sıcak suyu deposu"
+    },
+    "indoor_hydro_unit": {
+      "name": "{gateway}: İç hidro ünite"
+    },
+    "indoor_unit": {
+      "name": "{gateway}: İç ünite"
+    },
+    "management_point": {
+      "name": "{gateway}: Daikin ünitesi"
+    },
+    "outdoor_unit": {
+      "name": "{gateway}: Dış ünite"
+    },
+    "user_interface": {
+      "name": "{gateway}: Kullanıcı arayüzü"
     }
   },
   "entity": {
@@ -42,8 +65,14 @@
       "daylightsavingtimeenabled": {
         "name": "Yaz saati uygulaması etkin"
       },
+      "drykeepsetting": {
+        "name": "Kuru tutma ayarı"
+      },
+      "gateway_isinerrorstate": {
+        "name": "Ağ geçidi hata durumunda mı"
+      },
       "iscoolheatmaster": {
-        "name": "Soğutma\/ısıtma ana ünitesi mi"
+        "name": "Soğutma/ısıtma ana ünitesi mi"
       },
       "isfirmwareupdatesupported": {
         "name": "Ürün yazılımı güncellemesi destekleniyor mu"
@@ -79,27 +108,45 @@
         "name": "LED etkin"
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Yenile"
+      }
+    },
     "climate": {
-      "room_temperature": {
+      "leaving_water_offset": {
+        "name": "Çıkış suyu",
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
+              "fixed": "Sabit",
               "quiet": "Sessiz"
             }
           },
           "swing_horizontal_mode": {
             "state": {
+              "1": "Konum 1 (en sol)",
+              "2": "Konum 2",
+              "3": "Konum 3",
+              "4": "Konum 4",
+              "5": "Konum 5",
+              "6": "Konum 6",
+              "7": "Konum 7 (en sağ)",
+              "fixed": "Sabit konum",
+              "floorheatingairflow": "Yerden ısıtma hava akışı",
               "off": "Salınım kapalı",
-              "on": "Salınım"
+              "on": "Salınım",
+              "windnice": "Konfor hava akışı"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "Konum 1 (en yüksek)",
+              "2": "Konum 2",
+              "3": "Konum 3",
+              "4": "Konum 4",
+              "5": "Konum 5",
+              "fixed": "Sabit konum",
               "floorheatingairflow": "Yerden ısıtma hava akışı",
               "off": "Salınım kapalı",
               "on": "Salınım",
@@ -108,49 +155,146 @@
           }
         }
       },
-      "roomtemperature": {
+      "leaving_water_temperature": {
+        "name": "Çıkış suyu sıcaklığı",
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
+              "fixed": "Sabit",
               "quiet": "Sessiz"
             }
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Salınım kapalı",
-              "swing": "Salınım"
+              "1": "Konum 1 (en sol)",
+              "2": "Konum 2",
+              "3": "Konum 3",
+              "4": "Konum 4",
+              "5": "Konum 5",
+              "6": "Konum 6",
+              "7": "Konum 7 (en sağ)",
+              "fixed": "Sabit konum",
+              "floorheatingairflow": "Yerden ısıtma hava akışı",
+              "off": "Salınım kapalı",
+              "on": "Salınım",
+              "windnice": "Konfor hava akışı"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "Konum 1 (en yüksek)",
+              "2": "Konum 2",
+              "3": "Konum 3",
+              "4": "Konum 4",
+              "5": "Konum 5",
+              "fixed": "Sabit konum",
               "floorheatingairflow": "Yerden ısıtma hava akışı",
-              "stop": "Salınım kapalı",
-              "swing": "Salınım",
+              "off": "Salınım kapalı",
+              "on": "Salınım",
+              "windnice": "Konfor hava akışı"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "name": "Oda sıcaklığı",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Sabit",
+              "quiet": "Sessiz"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Konum 1 (en sol)",
+              "2": "Konum 2",
+              "3": "Konum 3",
+              "4": "Konum 4",
+              "5": "Konum 5",
+              "6": "Konum 6",
+              "7": "Konum 7 (en sağ)",
+              "fixed": "Sabit konum",
+              "floorheatingairflow": "Yerden ısıtma hava akışı",
+              "off": "Salınım kapalı",
+              "on": "Salınım",
+              "windnice": "Konfor hava akışı"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Konum 1 (en yüksek)",
+              "2": "Konum 2",
+              "3": "Konum 3",
+              "4": "Konum 4",
+              "5": "Konum 5",
+              "fixed": "Sabit konum",
+              "floorheatingairflow": "Yerden ısıtma hava akışı",
+              "off": "Salınım kapalı",
+              "on": "Salınım",
               "windnice": "Konfor hava akışı"
             }
           }
         }
       }
     },
+    "fan": {
+      "air_purifier": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_pollen": "Polen önleyici",
+              "auto": "Otomatik",
+              "auto_fan": "Otomatik fan",
+              "circulator": "Sirkülatör",
+              "econo": "Econo",
+              "moist": "Nemli",
+              "off": "Kapalı"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "leaving_water_offset": {
+        "name": "Çıkış suyu sıcaklık ofseti"
+      }
+    },
     "select": {
       "schedule": {
-        "name": "Program"
+        "name": "Program",
+        "state": {
+          "off": "Kapalı"
+        }
       }
     },
     "sensor": {
       "airpurificationmode": {
-        "name": "Hava temizleme modu"
+        "name": "Hava temizleme modu",
+        "state": {
+          "anti_pollen": "Polen önleyici",
+          "auto": "Otomatik",
+          "auto_fan": "Otomatik fan",
+          "circulator": "Sirkülatör",
+          "econo": "Econo",
+          "manual_fan": "Manuel fan",
+          "moist": "Nemli",
+          "off": "Kapalı"
+        }
       },
       "calculatedleavingwatertemperature": {
         "name": "Hesaplanan çıkış suyu sıcaklığı"
       },
+      "calculatedleavingwatertemperature_setpoint": {
+        "name": "Hesaplanan çıkış suyu sıcaklığı"
+      },
       "controlmode": {
-        "name": "Kontrol modu"
+        "name": "Kontrol modu",
+        "state": {
+          "external_room_temperature": "Harici oda sıcaklığı",
+          "leaving_water_temperature": "Çıkış suyu sıcaklığı",
+          "room_temperature": "Oda sıcaklığı"
+        }
       },
       "coolingdailyelectricalconsumption": {
         "name": "Soğutma günlük elektrik tüketimi"
@@ -164,6 +308,9 @@
       "coolingmonthlygasconsumption": {
         "name": "Soğutma aylık gaz tüketimi"
       },
+      "coolingmonthlythermaloutput": {
+        "name": "Soğutma aylık ısıl enerji"
+      },
       "coolingweeklyelectricalconsumption": {
         "name": "Soğutma haftalık elektrik tüketimi"
       },
@@ -176,20 +323,29 @@
       "coolingyearlygasconsumption": {
         "name": "Soğutma yıllık gaz tüketimi"
       },
+      "coolingyearlythermaloutput": {
+        "name": "Soğutma yıllık ısıl enerji"
+      },
+      "currentpowerconsumption": {
+        "name": "Anlık güç tüketimi"
+      },
+      "currentthermaloutput": {
+        "name": "Anlık ısıl güç"
+      },
       "datetime": {
-        "name": "Tarih\/saat"
+        "name": "Tarih/saat"
       },
       "deltad": {
         "name": "Delta D"
-      },
-      "drykeepsetting": {
-        "name": "Kuru tutma ayarı"
       },
       "errorcode": {
         "name": "Hata kodu"
       },
       "fanmotorrotationspeed": {
         "name": "Fan motoru dönüş hızı"
+      },
+      "gateway_errorcode": {
+        "name": "Ağ geçidi hata kodu"
       },
       "heatexchangertemperature": {
         "name": "Eşanjör sıcaklığı"
@@ -206,6 +362,9 @@
       "heatingmonthlygasconsumption": {
         "name": "Isıtma aylık gaz tüketimi"
       },
+      "heatingmonthlythermaloutput": {
+        "name": "Isıtma aylık ısıl enerji"
+      },
       "heatingweeklyelectricalconsumption": {
         "name": "Isıtma haftalık elektrik tüketimi"
       },
@@ -218,8 +377,23 @@
       "heatingyearlygasconsumption": {
         "name": "Isıtma yıllık gaz tüketimi"
       },
+      "heatingyearlythermaloutput": {
+        "name": "Isıtma yıllık ısıl enerji"
+      },
       "heatupmode": {
-        "name": "Su ısıtma modu"
+        "name": "Su ısıtma modu",
+        "state": {
+          "reheat_only": "Yalnızca yeniden ısıtma",
+          "reheat_schedule": "Yeniden ısıtma programı",
+          "schedule_only": "Yalnızca program",
+          "scheduled_reheat": "Programlı yeniden ısıtma"
+        }
+      },
+      "holiday_end_date": {
+        "name": "Tatil bitiş tarihi"
+      },
+      "holiday_start_date": {
+        "name": "Tatil başlangıç tarihi"
       },
       "ipaddress": {
         "name": "IP adresi"
@@ -230,11 +404,19 @@
       "leavingwatertemperature": {
         "name": "Çıkış suyu sıcaklığı"
       },
-      "onoffmode": {
-        "name": "Açık\/kapalı durumu"
-      },
       "operationmode": {
-        "name": "Çalışma modu"
+        "name": "Çalışma modu",
+        "state": {
+          "auto": "Otomatik",
+          "cooling": "Soğutma",
+          "dry": "Kuru",
+          "fan_only": "Sadece fan",
+          "heating": "Isıtma",
+          "heating_day": "Gündüz ısıtma",
+          "heating_night": "Gece ısıtma",
+          "humidification": "Nemlendirme",
+          "off": "Kapalı"
+        }
       },
       "outdoortemperature": {
         "name": "Dış sıcaklık"
@@ -248,11 +430,11 @@
       "pm25concentration": {
         "name": "PM2.5 konsantrasyonu"
       },
-      "powerfulmode": {
-        "name": "Güçlü mod"
-      },
       "ratelimitremainingday": {
         "name": "Günlük kalan istek hakkı"
+      },
+      "ratelimitretryafter": {
+        "name": "İstek sınırı sonrası yeniden deneme"
       },
       "regioncode": {
         "name": "Bölge kodu"
@@ -264,7 +446,13 @@
         "name": "Oda sıcaklığı"
       },
       "setpointmode": {
-        "name": "Ayar noktası modu"
+        "name": "Ayar noktası modu",
+        "state": {
+          "fixed": "Sabit",
+          "weather_dependent": "Hava durumuna bağlı",
+          "weather_dependent_cooling_fixed_heating": "Hava durumuna bağlı soğutma, sabit ısıtma",
+          "weather_dependent_heating_fixed_cooling": "Hava durumuna bağlı ısıtma, sabit soğutma"
+        }
       },
       "sgtin": {
         "name": "SGTIN"
@@ -292,6 +480,12 @@
       "economode": {
         "name": "Econo modu"
       },
+      "onoffmode": {
+        "name": "Güç"
+      },
+      "powerfulmode": {
+        "name": "Güçlü mod"
+      },
       "streamermode": {
         "name": "Streamer modu"
       }
@@ -303,18 +497,161 @@
     }
   },
   "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Daikin Cloud için günlük istek sınırınıza ulaştınız, Daikin Onecta yapılandırmasındaki yoklama sıklığınızı gözden geçirin.",
-      "title": "Günlük istek sınırına ulaşıldı"
+    "air_purifier_mode_unavailable": {
+      "message": "{device} için hava temizleyici mod kontrolü kullanılamıyor"
     },
-    "minute_rate_limit": {
-      "description": "Daikin Cloud için dakikalık istek sınırınıza ulaştınız, Daikin cihazlarınıza bir dakika içinde bu kadar çok çağrı yapmayın.",
-      "title": "Dakikalık istek sınırına ulaşıldı"
+    "air_purifier_power_unavailable": {
+      "message": "{device} için hava temizleyici güç kontrolü kullanılamıyor"
+    },
+    "air_purifier_preset_and_percentage": {
+      "message": "{device} için bir ön ayar ya da fan hızı seçin"
+    },
+    "air_purifier_set_mode_failed": {
+      "message": "{device} için hava temizleme modu ayarlanamadı"
+    },
+    "air_purifier_set_percentage_failed": {
+      "message": "{device} için fan hızı ayarlanamadı"
+    },
+    "air_purifier_speed_unavailable": {
+      "message": "{device} için hava temizleyici hız kontrolü kullanılamıyor"
+    },
+    "air_purifier_turn_off_failed": {
+      "message": "{device} kapatılamadı"
+    },
+    "air_purifier_turn_on_failed": {
+      "message": "{device} açılamadı"
+    },
+    "api_error": {
+      "message": "Daikin API'si HTTP {status} döndürdü"
+    },
+    "authentication_failed": {
+      "message": "Daikin API kimlik doğrulaması başarısız oldu"
+    },
+    "climate_hvac_mode_unavailable": {
+      "message": "İstenen HVAC modu {device} için kullanılamıyor"
+    },
+    "climate_operation_mode_unavailable": {
+      "message": "Çalışma modu kullanılamadığından {device} için sıcaklık ayarlanamıyor"
+    },
+    "climate_power_unavailable": {
+      "message": "{device} için güç kontrolü kullanılamıyor"
+    },
+    "climate_temperature_unavailable": {
+      "message": "{device} için sıcaklık kontrolü kullanılamıyor"
+    },
+    "connection_failed": {
+      "message": "Daikin API'sine bağlanılamıyor"
+    },
+    "fan_control_unavailable": {
+      "message": "Fan kontrol verileri kullanılamadığından {device} için fan modu ayarlanamıyor"
+    },
+    "fan_mode_unavailable": {
+      "message": "İstenen fan modu {device} için kullanılamıyor"
+    },
+    "firmware_install_failed": {
+      "message": "{device} üzerine ürün yazılımı yüklenemedi"
+    },
+    "firmware_install_unavailable": {
+      "message": "{device} için ürün yazılımı yükleme kullanılamıyor"
+    },
+    "holiday_mode_unavailable": {
+      "message": "{device} için tatil modu kullanılamıyor"
+    },
+    "holiday_period_invalid": {
+      "message": "{device} için tatil bitiş tarihi, başlangıç tarihiyle aynı veya ondan sonra olmalıdır"
+    },
+    "invalid_response": {
+      "message": "Daikin API'si geçersiz bir yanıt döndürdü"
+    },
+    "manual_refresh_deferred": {
+      "message": "Yenileme ertelendi; {seconds} saniye sonra yeniden deneyin"
+    },
+    "preset_mode_unavailable": {
+      "message": "İstenen ön ayar modu {device} için kullanılamıyor"
+    },
+    "rate_limit_exceeded": {
+      "message": "Daikin API istek sınırı aşıldı"
+    },
+    "refresh_deferred": {
+      "message": "Daikin API'sine yeniden deneme beklenirken yenileme ertelendi"
+    },
+    "refresh_failed": {
+      "message": "Daikin cihazları yenilenemedi"
+    },
+    "schedule_data_invalid": {
+      "message": "{device} için program verileri geçersiz"
+    },
+    "schedule_data_unavailable": {
+      "message": "{device} için program düzenleme kullanılamıyor"
+    },
+    "schedule_data_update_failed": {
+      "message": "{device} için program verileri güncellenemedi"
+    },
+    "schedule_select_failed": {
+      "message": "{device} için program seçilemedi"
+    },
+    "schedule_selection_unavailable": {
+      "message": "Program verileri kullanılamadığından {device} için program seçilemiyor"
+    },
+    "set_fan_mode_failed": {
+      "message": "{device} için fan modu ayarlanamadı"
+    },
+    "set_holiday_period_failed": {
+      "message": "{device} için tatil dönemi ayarlanamadı"
+    },
+    "set_hvac_mode_failed": {
+      "message": "{device} için HVAC modu ayarlanamadı"
+    },
+    "set_preset_mode_failed": {
+      "message": "{device} için ön ayar modu ayarlanamadı"
+    },
+    "set_swing_mode_failed": {
+      "message": "{device} için salınım modu ayarlanamadı"
+    },
+    "set_temperature_failed": {
+      "message": "{device} için sıcaklık ayarlanamadı"
+    },
+    "swing_control_unavailable": {
+      "message": "{device} için salınım kontrolü kullanılamıyor"
+    },
+    "switch_state_unavailable": {
+      "message": "Mevcut anahtar durumu kullanılamadığından {device} değiştirilemiyor"
+    },
+    "switch_turn_off_failed": {
+      "message": "{device} kapatılamadı"
+    },
+    "switch_turn_on_failed": {
+      "message": "{device} açılamadı"
+    },
+    "turn_off_failed": {
+      "message": "{device} kapatılamadı"
+    },
+    "turn_on_failed": {
+      "message": "{device} açılamadı"
+    },
+    "water_heater_off": {
+      "message": "{device} kapalıyken sıcaklık ayarlanamaz"
+    },
+    "water_heater_on_off_unavailable": {
+      "message": "{device} için su ısıtıcısı açma/kapama kontrolü kullanılamıyor"
+    },
+    "water_heater_operation_mode_unavailable": {
+      "message": "İstenen su ısıtıcısı çalışma modu {device} için kullanılamıyor"
+    },
+    "water_heater_set_operation_mode_failed": {
+      "message": "{device} için çalışma modu ayarlanamadı"
+    },
+    "water_heater_set_temperature_failed": {
+      "message": "{device} için sıcaklık ayarlanamadı"
+    },
+    "water_heater_temperature_not_settable": {
+      "message": "Sıcaklık yazılabilir olmadığından {device} için ayarlanamıyor"
+    },
+    "water_heater_turn_off_failed": {
+      "message": "{device} kapatılamadı"
+    },
+    "water_heater_turn_on_failed": {
+      "message": "{device} açılamadı"
     }
   },
   "options": {
@@ -331,6 +668,36 @@
         "description": "Daikin Onecta bulut güncelleme sıklığını yapılandırın",
         "title": "Daikin Onecta"
       }
+    }
+  },
+  "services": {
+    "get_schedule_data": {
+      "description": "Ham Daikin program tanımlarını iklimlendirme varlığına ve çalışma moduna göre gruplanmış olarak döndürür.",
+      "name": "Program verilerini al"
+    },
+    "set_holiday_period": {
+      "description": "Bir iklimlendirme bölgesi için özel bir tarih aralığıyla tatil modunu etkinleştirir.",
+      "fields": {
+        "end_date": {
+          "description": "Tatil döneminin son günü.",
+          "name": "Bitiş tarihi"
+        },
+        "start_date": {
+          "description": "Tatil döneminin ilk günü.",
+          "name": "Başlangıç tarihi"
+        }
+      },
+      "name": "Tatil dönemini ayarla"
+    },
+    "set_schedule_data": {
+      "description": "Programları, \"Program verilerini al\" tarafından döndürülen düzenlenmiş ham tanımlarla değiştirir.",
+      "fields": {
+        "schedules": {
+          "description": "Çalışma modundan program kimliklerine ve tam program tanımlarına eşleme.",
+          "name": "Programlar"
+        }
+      },
+      "name": "Program verilerini ayarla"
     }
   },
   "system_health": {

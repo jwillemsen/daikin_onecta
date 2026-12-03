@@ -1,40 +1,63 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "A fiók már konfigurálva van",
+      "cannot_connect": "Nem sikerült csatlakozni a Daikin API-hoz.",
+      "invalid_auth": "A Daikin API elutasította a hitelesítési tokent.",
       "invalid_token": "Érvénytelen vagy lejárt token; konfiguráld újra az integrációt.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Váratlan hiba miatt sikertelen.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "A komponens nincs konfigurálva. Kérjük, kövesse a dokumentációt.",
+      "rate_limited": "A Daikin API kéréskorlátja átmenetileg elérve. Próbálja újra később.",
       "wrong_account": "Győződj meg róla, hogy ugyanazzal a fiókkal konfigurálod újra."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Sikeres hitelesítés"
     },
     "step": {
+      "oauth_discovery": {
+        "description": "A Home Assistant Daikin eszközt talált a hálózaton. Kattintson a **Küldés** gombra a Daikin Onecta beállításának folytatásához."
+      },
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Alkalmazás hitelesítő adatai"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "A hitelesítéshez használandó hitelesítő adatok"
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Válasszon egy hitelesítési módszert"
       },
       "reauth_confirm": {
         "description": "A Daikin Onecta integrációnak újra hitelesítenie kell a fiókodat",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "A(z) {name} hitelesítése lejárt"
       }
+    }
+  },
+  "device": {
+    "account": {
+      "name": "Daikin Onecta fiók"
+    },
+    "climate_zone": {
+      "name": "{gateway}: Klímazóna"
+    },
+    "domestic_hot_water_flow_through": {
+      "name": "{gateway}: Átfolyós használati melegvíz egység"
+    },
+    "domestic_hot_water_tank": {
+      "name": "{gateway}: Használati melegvíz tartály"
+    },
+    "indoor_hydro_unit": {
+      "name": "{gateway}: Beltéri hidroegység"
+    },
+    "indoor_unit": {
+      "name": "{gateway}: Beltéri egység"
+    },
+    "management_point": {
+      "name": "{gateway}: Daikin egység"
+    },
+    "outdoor_unit": {
+      "name": "{gateway}: Kültéri egység"
+    },
+    "user_interface": {
+      "name": "{gateway}: Felhasználói felület"
     }
   },
   "entity": {
@@ -42,8 +65,14 @@
       "daylightsavingtimeenabled": {
         "name": "Nyári időszámítás engedélyezve"
       },
+      "drykeepsetting": {
+        "name": "Szárazon tartás beállítás"
+      },
+      "gateway_isinerrorstate": {
+        "name": "Átjáró hibaállapotban van"
+      },
       "iscoolheatmaster": {
-        "name": "Hűtés\/fűtés elsődleges"
+        "name": "Hűtés/fűtés elsődleges"
       },
       "isfirmwareupdatesupported": {
         "name": "Firmware frissítés támogatott"
@@ -79,27 +108,45 @@
         "name": "LED engedélyezve"
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Frissítés"
+      }
+    },
     "climate": {
-      "room_temperature": {
+      "leaving_water_offset": {
+        "name": "Előremenő víz",
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
+              "fixed": "Rögzített",
               "quiet": "Csendes"
             }
           },
           "swing_horizontal_mode": {
             "state": {
+              "1": "1. pozíció (bal szélső)",
+              "2": "2. pozíció",
+              "3": "3. pozíció",
+              "4": "4. pozíció",
+              "5": "5. pozíció",
+              "6": "6. pozíció",
+              "7": "7. pozíció (jobb szélső)",
+              "fixed": "Rögzített",
+              "floorheatingairflow": "Padlófűtés légáramlás",
               "off": "Álló",
-              "on": "Mozgó"
+              "on": "Mozgó",
+              "windnice": "Kényelmes légáramlás"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "1. pozíció (legfelső)",
+              "2": "2. pozíció",
+              "3": "3. pozíció",
+              "4": "4. pozíció",
+              "5": "5. pozíció (legalsó)",
+              "fixed": "Rögzített",
               "floorheatingairflow": "Padlófűtés légáramlás",
               "off": "Álló",
               "on": "Mozgó",
@@ -108,49 +155,146 @@
           }
         }
       },
-      "roomtemperature": {
+      "leaving_water_temperature": {
+        "name": "Előremenő víz hőmérséklete",
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
+              "fixed": "Rögzített",
               "quiet": "Csendes"
             }
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Álló",
-              "swing": "Mozgó"
+              "1": "1. pozíció (bal szélső)",
+              "2": "2. pozíció",
+              "3": "3. pozíció",
+              "4": "4. pozíció",
+              "5": "5. pozíció",
+              "6": "6. pozíció",
+              "7": "7. pozíció (jobb szélső)",
+              "fixed": "Rögzített",
+              "floorheatingairflow": "Padlófűtés légáramlás",
+              "off": "Álló",
+              "on": "Mozgó",
+              "windnice": "Kényelmes légáramlás"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "1. pozíció (legfelső)",
+              "2": "2. pozíció",
+              "3": "3. pozíció",
+              "4": "4. pozíció",
+              "5": "5. pozíció (legalsó)",
+              "fixed": "Rögzített",
               "floorheatingairflow": "Padlófűtés légáramlás",
-              "stop": "Álló",
-              "swing": "Mozgó",
+              "off": "Álló",
+              "on": "Mozgó",
+              "windnice": "Kényelmes légáramlás"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "name": "Szobahőmérséklet",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Rögzített",
+              "quiet": "Csendes"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "1. pozíció (bal szélső)",
+              "2": "2. pozíció",
+              "3": "3. pozíció",
+              "4": "4. pozíció",
+              "5": "5. pozíció",
+              "6": "6. pozíció",
+              "7": "7. pozíció (jobb szélső)",
+              "fixed": "Rögzített",
+              "floorheatingairflow": "Padlófűtés légáramlás",
+              "off": "Álló",
+              "on": "Mozgó",
+              "windnice": "Kényelmes légáramlás"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "1. pozíció (legfelső)",
+              "2": "2. pozíció",
+              "3": "3. pozíció",
+              "4": "4. pozíció",
+              "5": "5. pozíció (legalsó)",
+              "fixed": "Rögzített",
+              "floorheatingairflow": "Padlófűtés légáramlás",
+              "off": "Álló",
+              "on": "Mozgó",
               "windnice": "Kényelmes légáramlás"
             }
           }
         }
       }
     },
+    "fan": {
+      "air_purifier": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_pollen": "Pollenszűrés",
+              "auto": "Automatikus",
+              "auto_fan": "Automatikus ventilátor",
+              "circulator": "Keringetés",
+              "econo": "Econo",
+              "moist": "Párásítás",
+              "off": "Ki"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "leaving_water_offset": {
+        "name": "Előremenő víz eltolás"
+      }
+    },
     "select": {
       "schedule": {
-        "name": "Ütemezés"
+        "name": "Ütemezés",
+        "state": {
+          "off": "Ki"
+        }
       }
     },
     "sensor": {
       "airpurificationmode": {
-        "name": "Légtisztítási mód"
+        "name": "Légtisztítási mód",
+        "state": {
+          "anti_pollen": "Pollenszűrés",
+          "auto": "Automatikus",
+          "auto_fan": "Automatikus ventilátor",
+          "circulator": "Keringetés",
+          "econo": "Econo",
+          "manual_fan": "Kézi ventilátor",
+          "moist": "Párásítás",
+          "off": "Ki"
+        }
       },
       "calculatedleavingwatertemperature": {
         "name": "Számított előremenő víz hőmérséklet"
       },
+      "calculatedleavingwatertemperature_setpoint": {
+        "name": "Számított előremenő víz hőmérséklet"
+      },
       "controlmode": {
-        "name": "Vezérlési mód"
+        "name": "Vezérlési mód",
+        "state": {
+          "external_room_temperature": "Külső szobahőmérséklet",
+          "leaving_water_temperature": "Előremenő víz hőmérséklete",
+          "room_temperature": "Szobahőmérséklet"
+        }
       },
       "coolingdailyelectricalconsumption": {
         "name": "Hűtés napi villamosenergia-fogyasztás"
@@ -164,6 +308,9 @@
       "coolingmonthlygasconsumption": {
         "name": "Hűtés havi gázfogyasztás"
       },
+      "coolingmonthlythermaloutput": {
+        "name": "Hűtés havi hőenergia"
+      },
       "coolingweeklyelectricalconsumption": {
         "name": "Hűtés heti villamosenergia-fogyasztás"
       },
@@ -176,20 +323,29 @@
       "coolingyearlygasconsumption": {
         "name": "Hűtés éves gázfogyasztás"
       },
+      "coolingyearlythermaloutput": {
+        "name": "Hűtés éves hőenergia"
+      },
+      "currentpowerconsumption": {
+        "name": "Aktuális teljesítményfelvétel"
+      },
+      "currentthermaloutput": {
+        "name": "Aktuális hőteljesítmény"
+      },
       "datetime": {
-        "name": "Dátum\/idő"
+        "name": "Dátum/idő"
       },
       "deltad": {
         "name": "DeltaD"
-      },
-      "drykeepsetting": {
-        "name": "Szárítási beállítás"
       },
       "errorcode": {
         "name": "Hibakód"
       },
       "fanmotorrotationspeed": {
         "name": "Ventilátormotor fordulatszám"
+      },
+      "gateway_errorcode": {
+        "name": "Átjáró hibakód"
       },
       "heatexchangertemperature": {
         "name": "Hőcserélő hőmérséklet"
@@ -206,6 +362,9 @@
       "heatingmonthlygasconsumption": {
         "name": "Fűtés havi gázfogyasztás"
       },
+      "heatingmonthlythermaloutput": {
+        "name": "Fűtés havi hőenergia"
+      },
       "heatingweeklyelectricalconsumption": {
         "name": "Fűtés heti villamosenergia-fogyasztás"
       },
@@ -218,8 +377,23 @@
       "heatingyearlygasconsumption": {
         "name": "Fűtés éves gázfogyasztás"
       },
+      "heatingyearlythermaloutput": {
+        "name": "Fűtés éves hőenergia"
+      },
       "heatupmode": {
-        "name": "Felfűtési mód"
+        "name": "Felfűtési mód",
+        "state": {
+          "reheat_only": "Csak utánfűtés",
+          "reheat_schedule": "Utánfűtés és ütemezés",
+          "schedule_only": "Csak ütemezés",
+          "scheduled_reheat": "Ütemezett utánfűtés"
+        }
+      },
+      "holiday_end_date": {
+        "name": "Szabadság záró dátuma"
+      },
+      "holiday_start_date": {
+        "name": "Szabadság kezdő dátuma"
       },
       "ipaddress": {
         "name": "IP cím"
@@ -230,11 +404,19 @@
       "leavingwatertemperature": {
         "name": "Előremenő víz hőmérséklete"
       },
-      "onoffmode": {
-        "name": "Be\/Ki mód"
-      },
       "operationmode": {
-        "name": "Üzemmód"
+        "name": "Üzemmód",
+        "state": {
+          "auto": "Automatikus",
+          "cooling": "Hűtés",
+          "dry": "Párátlanítás",
+          "fan_only": "Csak ventilátor",
+          "heating": "Fűtés",
+          "heating_day": "Nappali fűtés",
+          "heating_night": "Éjszakai fűtés",
+          "humidification": "Párásítás",
+          "off": "Ki"
+        }
       },
       "outdoortemperature": {
         "name": "Kültéri hőmérséklet"
@@ -248,11 +430,11 @@
       "pm25concentration": {
         "name": "PM2.5 koncentráció"
       },
-      "powerfulmode": {
-        "name": "Erőteljes mód"
-      },
       "ratelimitremainingday": {
         "name": "Napi kéréskeretből rendelkezésre áll"
+      },
+      "ratelimitretryafter": {
+        "name": "Kéréskorlát utáni újrapróbálkozás"
       },
       "regioncode": {
         "name": "Régiókód"
@@ -264,7 +446,13 @@
         "name": "Szobahőmérséklet"
       },
       "setpointmode": {
-        "name": "Célérték mód"
+        "name": "Célérték mód",
+        "state": {
+          "fixed": "Rögzített",
+          "weather_dependent": "Időjárásfüggő",
+          "weather_dependent_cooling_fixed_heating": "Időjárásfüggő hűtés, rögzített fűtés",
+          "weather_dependent_heating_fixed_cooling": "Időjárásfüggő fűtés, rögzített hűtés"
+        }
       },
       "sgtin": {
         "name": "SGTIN"
@@ -292,24 +480,178 @@
       "economode": {
         "name": "Takarékos mód"
       },
+      "onoffmode": {
+        "name": "Bekapcsolás"
+      },
+      "powerfulmode": {
+        "name": "Erőteljes mód"
+      },
       "streamermode": {
         "name": "Streamer mód"
+      }
+    },
+    "update": {
+      "firmwareupdate": {
+        "name": "Firmware frissítés"
       }
     }
   },
   "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Elérte a napi lekérdezéskorlátot a Daikin Cloudhoz. Ellenőrizze a lekérdezési gyakoriságot a Daikin Onecta beállításaiban.",
-      "title": "A napi lekérdezéskorlátot elérve"
+    "air_purifier_mode_unavailable": {
+      "message": "A légtisztító mód vezérlése nem érhető el a következőnél: {device}"
     },
-    "minute_rate_limit": {
-      "description": "Elérte a percenkénti lekérdezéskorlátot a Daikin Cloudhoz. Ne végezzen ennyi hívást a Daikin eszközeihez egy percen belül.",
-      "title": "A percenkénti lekérdezéskorlátot elérve"
+    "air_purifier_power_unavailable": {
+      "message": "A légtisztító be-/kikapcsolása nem érhető el a következőnél: {device}"
+    },
+    "air_purifier_preset_and_percentage": {
+      "message": "Válasszon előbeállítást vagy ventilátorsebességet a következőhöz: {device}, de ne mindkettőt"
+    },
+    "air_purifier_set_mode_failed": {
+      "message": "Nem sikerült beállítani a légtisztítási módot a következőnél: {device}"
+    },
+    "air_purifier_set_percentage_failed": {
+      "message": "Nem sikerült beállítani a ventilátorsebességet a következőnél: {device}"
+    },
+    "air_purifier_speed_unavailable": {
+      "message": "A légtisztító sebességvezérlése nem érhető el a következőnél: {device}"
+    },
+    "air_purifier_turn_off_failed": {
+      "message": "Nem sikerült kikapcsolni: {device}"
+    },
+    "air_purifier_turn_on_failed": {
+      "message": "Nem sikerült bekapcsolni: {device}"
+    },
+    "api_error": {
+      "message": "A Daikin API HTTP {status} választ adott"
+    },
+    "authentication_failed": {
+      "message": "A Daikin API hitelesítés sikertelen"
+    },
+    "climate_hvac_mode_unavailable": {
+      "message": "A kért HVAC mód nem érhető el a következőnél: {device}"
+    },
+    "climate_operation_mode_unavailable": {
+      "message": "Nem állítható be a hőmérséklet a következőnél: {device}, mert az üzemmód nem érhető el"
+    },
+    "climate_power_unavailable": {
+      "message": "A be-/kikapcsolás nem érhető el a következőnél: {device}"
+    },
+    "climate_temperature_unavailable": {
+      "message": "A hőmérséklet-szabályozás nem érhető el a következőnél: {device}"
+    },
+    "connection_failed": {
+      "message": "Nem sikerült csatlakozni a Daikin API-hoz"
+    },
+    "fan_control_unavailable": {
+      "message": "Nem állítható be a ventilátor mód a következőnél: {device}, mert a ventilátorvezérlési adatok nem érhetők el"
+    },
+    "fan_mode_unavailable": {
+      "message": "A kért ventilátor mód nem érhető el a következőnél: {device}"
+    },
+    "firmware_install_failed": {
+      "message": "Nem sikerült telepíteni a firmware-t a következőre: {device}"
+    },
+    "firmware_install_unavailable": {
+      "message": "A firmware telepítése nem érhető el a következőnél: {device}"
+    },
+    "holiday_mode_unavailable": {
+      "message": "A szabadság mód nem érhető el a következőnél: {device}"
+    },
+    "holiday_period_invalid": {
+      "message": "A szabadság záró dátuma nem lehet korábbi a kezdő dátumnál a következőnél: {device}"
+    },
+    "invalid_response": {
+      "message": "A Daikin API érvénytelen választ adott"
+    },
+    "manual_refresh_deferred": {
+      "message": "A frissítés elhalasztva; próbálja újra {seconds} másodperc múlva"
+    },
+    "preset_mode_unavailable": {
+      "message": "A kért előbeállítás nem érhető el a következőnél: {device}"
+    },
+    "rate_limit_exceeded": {
+      "message": "A Daikin API kéréskorlátja túllépve"
+    },
+    "refresh_deferred": {
+      "message": "A frissítés késleltetve, amíg a Daikin API újrapróbálására vár"
+    },
+    "refresh_failed": {
+      "message": "Nem sikerült frissíteni a Daikin eszközöket"
+    },
+    "schedule_data_invalid": {
+      "message": "Az ütemezési adatok érvénytelenek a következőnél: {device}"
+    },
+    "schedule_data_unavailable": {
+      "message": "Az ütemezés szerkesztése nem érhető el a következőnél: {device}"
+    },
+    "schedule_data_update_failed": {
+      "message": "Nem sikerült frissíteni az ütemezési adatokat a következőnél: {device}"
+    },
+    "schedule_select_failed": {
+      "message": "Nem sikerült kiválasztani az ütemezést a következőnél: {device}"
+    },
+    "schedule_selection_unavailable": {
+      "message": "Nem választható ütemezés a következőnél: {device}, mert az ütemezési adatok nem érhetők el"
+    },
+    "set_fan_mode_failed": {
+      "message": "Nem sikerült beállítani a ventilátor módot a következőnél: {device}"
+    },
+    "set_holiday_period_failed": {
+      "message": "Nem sikerült beállítani a szabadság időszakát a következőnél: {device}"
+    },
+    "set_hvac_mode_failed": {
+      "message": "Nem sikerült beállítani a HVAC módot a következőnél: {device}"
+    },
+    "set_preset_mode_failed": {
+      "message": "Nem sikerült beállítani az előbeállítást a következőnél: {device}"
+    },
+    "set_swing_mode_failed": {
+      "message": "Nem sikerült beállítani a lengetési módot a következőnél: {device}"
+    },
+    "set_temperature_failed": {
+      "message": "Nem sikerült beállítani a hőmérsékletet a következőnél: {device}"
+    },
+    "swing_control_unavailable": {
+      "message": "A lengetés vezérlése nem érhető el a következőnél: {device}"
+    },
+    "switch_state_unavailable": {
+      "message": "Nem módosítható: {device}, mert a kapcsoló aktuális állapota nem érhető el"
+    },
+    "switch_turn_off_failed": {
+      "message": "Nem sikerült kikapcsolni: {device}"
+    },
+    "switch_turn_on_failed": {
+      "message": "Nem sikerült bekapcsolni: {device}"
+    },
+    "turn_off_failed": {
+      "message": "Nem sikerült kikapcsolni: {device}"
+    },
+    "turn_on_failed": {
+      "message": "Nem sikerült bekapcsolni: {device}"
+    },
+    "water_heater_off": {
+      "message": "Nem állítható be a hőmérséklet a következőnél: {device}, amíg ki van kapcsolva"
+    },
+    "water_heater_on_off_unavailable": {
+      "message": "A vízmelegítő be-/kikapcsolása nem érhető el a következőnél: {device}"
+    },
+    "water_heater_operation_mode_unavailable": {
+      "message": "A kért vízmelegítő üzemmód nem érhető el a következőnél: {device}"
+    },
+    "water_heater_set_operation_mode_failed": {
+      "message": "Nem sikerült beállítani az üzemmódot a következőnél: {device}"
+    },
+    "water_heater_set_temperature_failed": {
+      "message": "Nem sikerült beállítani a hőmérsékletet a következőnél: {device}"
+    },
+    "water_heater_temperature_not_settable": {
+      "message": "Nem állítható be a hőmérséklet a következőnél: {device}, mert nem írható"
+    },
+    "water_heater_turn_off_failed": {
+      "message": "Nem sikerült kikapcsolni: {device}"
+    },
+    "water_heater_turn_on_failed": {
+      "message": "Nem sikerült bekapcsolni: {device}"
     }
   },
   "options": {
@@ -318,6 +660,7 @@
         "data": {
           "high_scan_interval": "Gyakoribb frissítések közötti időtartam (perc)",
           "high_scan_start": "Gyakoribb frissítések kezdete",
+          "homekit_fan_mode_aliases": "HomeKit-kompatibilis ventilátorsebesség-aliasok megjelenítése",
           "low_scan_interval": "Ritkább frissítések közötti időtartam (perc)",
           "low_scan_start": "Ritkább frissítések kezdete",
           "scan_ignore": "Frissítés késleltetése parancs kiadása után (másodperc)"
@@ -325,6 +668,36 @@
         "description": "Daikin Onecta Cloud lekérdezés beállításai",
         "title": "Daikin Onecta"
       }
+    }
+  },
+  "services": {
+    "get_schedule_data": {
+      "description": "Visszaadja a nyers Daikin ütemezési definíciókat klíma entitás és üzemmód szerint csoportosítva.",
+      "name": "Ütemezési adatok lekérése"
+    },
+    "set_holiday_period": {
+      "description": "Szabadság mód bekapcsolása egy klímazónához egyéni dátumtartománnyal.",
+      "fields": {
+        "end_date": {
+          "description": "A szabadság időszakának utolsó napja.",
+          "name": "Záró dátum"
+        },
+        "start_date": {
+          "description": "A szabadság időszakának első napja.",
+          "name": "Kezdő dátum"
+        }
+      },
+      "name": "Szabadság időszak beállítása"
+    },
+    "set_schedule_data": {
+      "description": "Az ütemezések lecserélése az Ütemezési adatok lekérése által visszaadott, szerkesztett nyers definíciókra.",
+      "fields": {
+        "schedules": {
+          "description": "Hozzárendelés az üzemmódtól az ütemezés-azonosítókhoz és a teljes ütemezési definíciókhoz.",
+          "name": "Ütemezések"
+        }
+      },
+      "name": "Ütemezési adatok beállítása"
     }
   },
   "system_health": {

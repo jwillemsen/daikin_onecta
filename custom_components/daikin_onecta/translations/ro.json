@@ -1,40 +1,63 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Contul a fost configurat deja",
+      "cannot_connect": "Nu se poate realiza conexiunea la API-ul Daikin.",
+      "invalid_auth": "API-ul Daikin a respins tokenul de autentificare.",
       "invalid_token": "Token invalid sau expirat; vă rugăm să reconfigurați integrarea.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Eroare neașteptată",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Componenta nu este configurată. Te rugăm să urmezi instrucțiunile din documentație.",
+      "rate_limited": "API-ul Daikin a atins temporar limita de solicitări. Încercați din nou mai târziu.",
       "wrong_account": "Asigurați-vă că reconfigurați pentru același cont."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Autentificare realizată cu succes"
     },
     "step": {
+      "oauth_discovery": {
+        "description": "Home Assistant a găsit un dispozitiv Daikin în rețeaua dvs. Apăsați **Trimite** pentru a continua configurarea Daikin Onecta."
+      },
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Credențialele aplicației"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "Credențialele pe care doriți să le utilizați pentru autentificare."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Alegeți metoda de autentificare"
       },
       "reauth_confirm": {
         "description": "Integrarea Daikin Onecta trebuie să vă reautentifice contul.",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Autentificarea a expirat pentru {name}"
       }
+    }
+  },
+  "device": {
+    "account": {
+      "name": "Cont Daikin Onecta"
+    },
+    "climate_zone": {
+      "name": "{gateway}: Zonă de climatizare"
+    },
+    "domestic_hot_water_flow_through": {
+      "name": "{gateway}: Unitate instantanee de apă caldă menajeră"
+    },
+    "domestic_hot_water_tank": {
+      "name": "{gateway}: Rezervor de apă caldă menajeră"
+    },
+    "indoor_hydro_unit": {
+      "name": "{gateway}: Unitate hidro interioară"
+    },
+    "indoor_unit": {
+      "name": "{gateway}: Unitate interioară"
+    },
+    "management_point": {
+      "name": "{gateway}: Unitate Daikin"
+    },
+    "outdoor_unit": {
+      "name": "{gateway}: Unitate exterioară"
+    },
+    "user_interface": {
+      "name": "{gateway}: Interfață utilizator"
     }
   },
   "entity": {
@@ -42,8 +65,14 @@
       "daylightsavingtimeenabled": {
         "name": "Ora de vară a fost activată"
       },
+      "drykeepsetting": {
+        "name": "Setare menținere uscată"
+      },
+      "gateway_isinerrorstate": {
+        "name": "Gateway-ul este în stare de eroare"
+      },
       "iscoolheatmaster": {
-        "name": "Este master pentru cool\/heat"
+        "name": "Este master pentru cool/heat"
       },
       "isfirmwareupdatesupported": {
         "name": "Update de firmware suportat"
@@ -79,27 +108,45 @@
         "name": "LED activat"
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Reîmprospătare"
+      }
+    },
     "climate": {
-      "room_temperature": {
+      "leaving_water_offset": {
+        "name": "Apă de ieșire",
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
+              "fixed": "Fix",
               "quiet": "Silențios"
             }
           },
           "swing_horizontal_mode": {
             "state": {
+              "1": "Poziția 1 (extremă stânga)",
+              "2": "Poziția 2",
+              "3": "Poziția 3",
+              "4": "Poziția 4",
+              "5": "Poziția 5",
+              "6": "Poziția 6",
+              "7": "Poziția 7 (extremă dreapta)",
+              "fixed": "Fix",
+              "floorheatingairflow": "Flux de aer prin pardoseală",
               "off": "Oprire oscilare",
-              "on": "Oscilare orizontală"
+              "on": "Oscilare orizontală",
+              "windnice": "Airflow confort"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "Poziția 1 (cea mai sus)",
+              "2": "Poziția 2",
+              "3": "Poziția 3",
+              "4": "Poziția 4",
+              "5": "Poziția 5 (cea mai jos)",
+              "fixed": "Fix",
               "floorheatingairflow": "Flux de aer prin pardoseală",
               "off": "Oprire oscilare",
               "on": "Oscilare",
@@ -108,49 +155,146 @@
           }
         }
       },
-      "roomtemperature": {
+      "leaving_water_temperature": {
+        "name": "Temperatura apei de ieșire",
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
+              "fixed": "Fix",
               "quiet": "Silențios"
             }
           },
           "swing_horizontal_mode": {
             "state": {
-              "stop": "Oprire oscilare",
-              "swing": "Oscilare orizontală"
+              "1": "Poziția 1 (extremă stânga)",
+              "2": "Poziția 2",
+              "3": "Poziția 3",
+              "4": "Poziția 4",
+              "5": "Poziția 5",
+              "6": "Poziția 6",
+              "7": "Poziția 7 (extremă dreapta)",
+              "fixed": "Fix",
+              "floorheatingairflow": "Flux de aer prin pardoseală",
+              "off": "Oprire oscilare",
+              "on": "Oscilare orizontală",
+              "windnice": "Airflow confort"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "Poziția 1 (cea mai sus)",
+              "2": "Poziția 2",
+              "3": "Poziția 3",
+              "4": "Poziția 4",
+              "5": "Poziția 5 (cea mai jos)",
+              "fixed": "Fix",
               "floorheatingairflow": "Flux de aer prin pardoseală",
-              "stop": "Oprire oscilare",
-              "swing": "Oscilare",
+              "off": "Oprire oscilare",
+              "on": "Oscilare",
+              "windnice": "Airflow confort"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "name": "Temperatura camerei",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Fix",
+              "quiet": "Silențios"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Poziția 1 (extremă stânga)",
+              "2": "Poziția 2",
+              "3": "Poziția 3",
+              "4": "Poziția 4",
+              "5": "Poziția 5",
+              "6": "Poziția 6",
+              "7": "Poziția 7 (extremă dreapta)",
+              "fixed": "Fix",
+              "floorheatingairflow": "Flux de aer prin pardoseală",
+              "off": "Oprire oscilare",
+              "on": "Oscilare orizontală",
+              "windnice": "Airflow confort"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Poziția 1 (cea mai sus)",
+              "2": "Poziția 2",
+              "3": "Poziția 3",
+              "4": "Poziția 4",
+              "5": "Poziția 5 (cea mai jos)",
+              "fixed": "Fix",
+              "floorheatingairflow": "Flux de aer prin pardoseală",
+              "off": "Oprire oscilare",
+              "on": "Oscilare",
               "windnice": "Airflow confort"
             }
           }
         }
       }
     },
+    "fan": {
+      "air_purifier": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_pollen": "Anti-polen",
+              "auto": "Automat",
+              "auto_fan": "Ventilator automat",
+              "circulator": "Circulație",
+              "econo": "Econo",
+              "moist": "Umidificare",
+              "off": "Oprit"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "leaving_water_offset": {
+        "name": "Offset-ul apei de ieșire"
+      }
+    },
     "select": {
       "schedule": {
-        "name": "Planificator"
+        "name": "Planificator",
+        "state": {
+          "off": "Oprit"
+        }
       }
     },
     "sensor": {
       "airpurificationmode": {
-        "name": "Modul de purificare al aerului"
+        "name": "Modul de purificare al aerului",
+        "state": {
+          "anti_pollen": "Anti-polen",
+          "auto": "Automat",
+          "auto_fan": "Ventilator automat",
+          "circulator": "Circulație",
+          "econo": "Econo",
+          "manual_fan": "Ventilator manual",
+          "moist": "Umidificare",
+          "off": "Oprit"
+        }
       },
       "calculatedleavingwatertemperature": {
         "name": "Temperatura calculată a apei la ieșire"
       },
+      "calculatedleavingwatertemperature_setpoint": {
+        "name": "Temperatura calculată a apei la ieșire"
+      },
       "controlmode": {
-        "name": "Modul de control"
+        "name": "Modul de control",
+        "state": {
+          "external_room_temperature": "Temperatura externă a camerei",
+          "leaving_water_temperature": "Temperatura apei de ieșire",
+          "room_temperature": "Temperatura camerei"
+        }
       },
       "coolingdailyelectricalconsumption": {
         "name": "Consumul zilnic de energie electrică pentru răcire"
@@ -165,7 +309,7 @@
         "name": "Consumul lunar de gaz pentru răcire"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Puterea termică lunară de răcire"
+        "name": "Energia termică lunară de răcire"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Consumul săptămânal de energie electrică pentru răcire"
@@ -180,7 +324,7 @@
         "name": "Consumul anual de gaz pentru răcire"
       },
       "coolingyearlythermaloutput": {
-        "name": "Puterea termică anuală de răcire"
+        "name": "Energia termică anuală de răcire"
       },
       "currentpowerconsumption": {
         "name": "Consumul actual de energie"
@@ -189,19 +333,19 @@
         "name": "Puterea termică actuală"
       },
       "datetime": {
-        "name": "Data\/Ora"
+        "name": "Data/Ora"
       },
       "deltad": {
         "name": "DeltaD"
-      },
-      "drykeepsetting": {
-        "name": "Setare menținere uscat"
       },
       "errorcode": {
         "name": "Codul de eroare"
       },
       "fanmotorrotationspeed": {
         "name": "Viteza de rotație a ventilatorului"
+      },
+      "gateway_errorcode": {
+        "name": "Codul de eroare al gateway-ului"
       },
       "heatexchangertemperature": {
         "name": "Temperatura schimbătorului de căldură"
@@ -219,7 +363,7 @@
         "name": "Consumul lunar de gaz pentru încălzire"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Puterea termică lunară de încălzire"
+        "name": "Energia termică lunară de încălzire"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Consumul săptămânal de energie electrică pentru încălzire"
@@ -234,10 +378,22 @@
         "name": "Consumul anual de gaze pentru încălzire"
       },
       "heatingyearlythermaloutput": {
-        "name": "Puterea termică anuală de încălzire"
+        "name": "Energia termică anuală de încălzire"
       },
       "heatupmode": {
-        "name": "Mod de încălzire"
+        "name": "Mod de încălzire",
+        "state": {
+          "reheat_only": "Doar reîncălzire",
+          "reheat_schedule": "Reîncălzire și program",
+          "schedule_only": "Doar program",
+          "scheduled_reheat": "Reîncălzire programată"
+        }
+      },
+      "holiday_end_date": {
+        "name": "Data de sfârșit a vacanței"
+      },
+      "holiday_start_date": {
+        "name": "Data de început a vacanței"
       },
       "ipaddress": {
         "name": "Adresa IP"
@@ -248,11 +404,19 @@
       "leavingwatertemperature": {
         "name": "Temperatura apei de ieșire"
       },
-      "onoffmode": {
-        "name": "Modul On\/Off"
-      },
       "operationmode": {
-        "name": "Modul de operare"
+        "name": "Modul de operare",
+        "state": {
+          "auto": "Automat",
+          "cooling": "Răcire",
+          "dry": "Dezumidificare",
+          "fan_only": "Ventilare",
+          "heating": "Încălzire",
+          "heating_day": "Încălzire zi",
+          "heating_night": "Încălzire noapte",
+          "humidification": "Umidificare",
+          "off": "Oprit"
+        }
       },
       "outdoortemperature": {
         "name": "Temperatura exterioară"
@@ -266,11 +430,11 @@
       "pm25concentration": {
         "name": "Concentrația PM2.5"
       },
-      "powerfulmode": {
-        "name": "Modul puternic"
-      },
       "ratelimitremainingday": {
         "name": "Rate limit zilnic rămas"
+      },
+      "ratelimitretryafter": {
+        "name": "Reîncercare după rate limit"
       },
       "regioncode": {
         "name": "Codul de regiune"
@@ -282,7 +446,13 @@
         "name": "Temperatura camerei"
       },
       "setpointmode": {
-        "name": "Modul setpoint"
+        "name": "Modul setpoint",
+        "state": {
+          "fixed": "Fix",
+          "weather_dependent": "Dependent de vreme",
+          "weather_dependent_cooling_fixed_heating": "Răcire dependentă de vreme, încălzire fixă",
+          "weather_dependent_heating_fixed_cooling": "Încălzire dependentă de vreme, răcire fixă"
+        }
       },
       "sgtin": {
         "name": "SGTIN"
@@ -310,6 +480,12 @@
       "economode": {
         "name": "Modul econo"
       },
+      "onoffmode": {
+        "name": "Alimentare"
+      },
+      "powerfulmode": {
+        "name": "Modul puternic"
+      },
       "streamermode": {
         "name": "Modul streamer"
       }
@@ -321,18 +497,161 @@
     }
   },
   "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Ai atins limita zilnică de request-uri către Daikin Cloud, verifică frecvența de apelări în configurațiile Daikin Onecta.",
-      "title": "Limita de request-uri per zi a fost atinsă"
+    "air_purifier_mode_unavailable": {
+      "message": "Controlul modului purificatorului de aer nu este disponibil pentru {device}"
     },
-    "minute_rate_limit": {
-      "description": "Ai atins limita per minut către Daikin Cloud, rărește numărul de request-uri către dispozitivele tale Daikin într-un singur minut.",
-      "title": "Limita de request-uri per minut a fost atinsă"
+    "air_purifier_power_unavailable": {
+      "message": "Pornirea/oprirea purificatorului de aer nu este disponibilă pentru {device}"
+    },
+    "air_purifier_preset_and_percentage": {
+      "message": "Alegeți fie un mod presetat, fie o viteză a ventilatorului pentru {device}"
+    },
+    "air_purifier_set_mode_failed": {
+      "message": "Setarea modului de purificare a aerului pentru {device} a eșuat"
+    },
+    "air_purifier_set_percentage_failed": {
+      "message": "Setarea vitezei ventilatorului pentru {device} a eșuat"
+    },
+    "air_purifier_speed_unavailable": {
+      "message": "Controlul vitezei purificatorului de aer nu este disponibil pentru {device}"
+    },
+    "air_purifier_turn_off_failed": {
+      "message": "Oprirea {device} a eșuat"
+    },
+    "air_purifier_turn_on_failed": {
+      "message": "Pornirea {device} a eșuat"
+    },
+    "api_error": {
+      "message": "API-ul Daikin a returnat HTTP {status}"
+    },
+    "authentication_failed": {
+      "message": "Autentificarea la API-ul Daikin a eșuat"
+    },
+    "climate_hvac_mode_unavailable": {
+      "message": "Modul HVAC solicitat nu este disponibil pentru {device}"
+    },
+    "climate_operation_mode_unavailable": {
+      "message": "Nu se poate seta temperatura pentru {device} deoarece modul de operare nu este disponibil"
+    },
+    "climate_power_unavailable": {
+      "message": "Pornirea/oprirea nu este disponibilă pentru {device}"
+    },
+    "climate_temperature_unavailable": {
+      "message": "Controlul temperaturii nu este disponibil pentru {device}"
+    },
+    "connection_failed": {
+      "message": "Nu se poate realiza conexiunea la API-ul Daikin"
+    },
+    "fan_control_unavailable": {
+      "message": "Nu se poate seta modul ventilatorului pentru {device} deoarece datele de control ale ventilatorului nu sunt disponibile"
+    },
+    "fan_mode_unavailable": {
+      "message": "Modul ventilatorului solicitat nu este disponibil pentru {device}"
+    },
+    "firmware_install_failed": {
+      "message": "Instalarea firmware-ului pe {device} a eșuat"
+    },
+    "firmware_install_unavailable": {
+      "message": "Instalarea firmware-ului nu este disponibilă pentru {device}"
+    },
+    "holiday_mode_unavailable": {
+      "message": "Modul de vacanță nu este disponibil pentru {device}"
+    },
+    "holiday_period_invalid": {
+      "message": "Data de sfârșit a vacanței trebuie să fie egală sau ulterioară datei de început pentru {device}"
+    },
+    "invalid_response": {
+      "message": "API-ul Daikin a returnat un răspuns invalid"
+    },
+    "manual_refresh_deferred": {
+      "message": "Reîmprospătarea este amânată; reîncercați în {seconds} secunde"
+    },
+    "preset_mode_unavailable": {
+      "message": "Modul presetat solicitat nu este disponibil pentru {device}"
+    },
+    "rate_limit_exceeded": {
+      "message": "Limita de solicitări a API-ului Daikin a fost depășită"
+    },
+    "refresh_deferred": {
+      "message": "Reîmprospătare întârziată în așteptarea reîncercării API-ului Daikin"
+    },
+    "refresh_failed": {
+      "message": "Reîmprospătarea dispozitivelor Daikin a eșuat"
+    },
+    "schedule_data_invalid": {
+      "message": "Datele programului sunt invalide pentru {device}"
+    },
+    "schedule_data_unavailable": {
+      "message": "Editarea programului nu este disponibilă pentru {device}"
+    },
+    "schedule_data_update_failed": {
+      "message": "Actualizarea datelor programului pentru {device} a eșuat"
+    },
+    "schedule_select_failed": {
+      "message": "Selectarea programului pentru {device} a eșuat"
+    },
+    "schedule_selection_unavailable": {
+      "message": "Nu se poate selecta un program pentru {device} deoarece datele programului nu sunt disponibile"
+    },
+    "set_fan_mode_failed": {
+      "message": "Setarea modului ventilatorului pentru {device} a eșuat"
+    },
+    "set_holiday_period_failed": {
+      "message": "Setarea perioadei de vacanță pentru {device} a eșuat"
+    },
+    "set_hvac_mode_failed": {
+      "message": "Setarea modului HVAC pentru {device} a eșuat"
+    },
+    "set_preset_mode_failed": {
+      "message": "Setarea modului presetat pentru {device} a eșuat"
+    },
+    "set_swing_mode_failed": {
+      "message": "Setarea modului de oscilare pentru {device} a eșuat"
+    },
+    "set_temperature_failed": {
+      "message": "Setarea temperaturii pentru {device} a eșuat"
+    },
+    "swing_control_unavailable": {
+      "message": "Controlul oscilării nu este disponibil pentru {device}"
+    },
+    "switch_state_unavailable": {
+      "message": "Nu se poate modifica {device} deoarece starea actuală a comutatorului nu este disponibilă"
+    },
+    "switch_turn_off_failed": {
+      "message": "Oprirea {device} a eșuat"
+    },
+    "switch_turn_on_failed": {
+      "message": "Pornirea {device} a eșuat"
+    },
+    "turn_off_failed": {
+      "message": "Oprirea {device} a eșuat"
+    },
+    "turn_on_failed": {
+      "message": "Pornirea {device} a eșuat"
+    },
+    "water_heater_off": {
+      "message": "Nu se poate seta temperatura pentru {device} cât timp este oprit"
+    },
+    "water_heater_on_off_unavailable": {
+      "message": "Pornirea/oprirea încălzitorului de apă nu este disponibilă pentru {device}"
+    },
+    "water_heater_operation_mode_unavailable": {
+      "message": "Modul de operare solicitat al încălzitorului de apă nu este disponibil pentru {device}"
+    },
+    "water_heater_set_operation_mode_failed": {
+      "message": "Setarea modului de operare pentru {device} a eșuat"
+    },
+    "water_heater_set_temperature_failed": {
+      "message": "Setarea temperaturii pentru {device} a eșuat"
+    },
+    "water_heater_temperature_not_settable": {
+      "message": "Nu se poate seta temperatura pentru {device} deoarece nu poate fi modificată"
+    },
+    "water_heater_turn_off_failed": {
+      "message": "Oprirea {device} a eșuat"
+    },
+    "water_heater_turn_on_failed": {
+      "message": "Pornirea {device} a eșuat"
     }
   },
   "options": {
@@ -349,6 +668,36 @@
         "description": "Configurați Daikin Onecta Cloud polling",
         "title": "Daikin Onecta"
       }
+    }
+  },
+  "services": {
+    "get_schedule_data": {
+      "description": "Returnează definițiile brute ale programelor Daikin, grupate după entitatea de climatizare și modul de operare.",
+      "name": "Obține datele programului"
+    },
+    "set_holiday_period": {
+      "description": "Activează modul de vacanță pentru o zonă de climatizare cu un interval de date personalizat.",
+      "fields": {
+        "end_date": {
+          "description": "Ultima zi a perioadei de vacanță.",
+          "name": "Data de sfârșit"
+        },
+        "start_date": {
+          "description": "Prima zi a perioadei de vacanță.",
+          "name": "Data de început"
+        }
+      },
+      "name": "Setează perioada de vacanță"
+    },
+    "set_schedule_data": {
+      "description": "Înlocuiește programele cu definițiile brute editate returnate de Obține datele programului.",
+      "fields": {
+        "schedules": {
+          "description": "Asociere între modul de operare și ID-urile programelor și definițiile complete ale programelor.",
+          "name": "Programe"
+        }
+      },
+      "name": "Setează datele programului"
     }
   },
   "system_health": {
