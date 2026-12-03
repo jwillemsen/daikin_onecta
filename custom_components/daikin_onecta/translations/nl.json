@@ -2,14 +2,20 @@
   "config": {
     "abort": {
       "already_configured": "Account is al geconfigureerd",
+      "cannot_connect": "Kan geen verbinding maken met de Daikin API.",
+      "invalid_auth": "De Daikin API heeft de authenticatietoken geweigerd.",
       "invalid_token": "Ongeldige of verlopen token; configureer de integratie opnieuw.",
       "missing_configuration": "Integratie niet geconfigureerd. Raadpleeg de documentatie.",
+      "rate_limited": "De snelheidslimiet van de Daikin API is tijdelijk bereikt. Probeer het later opnieuw.",
       "wrong_account": "Zorg dat je opnieuw configureert met hetzelfde account."
     },
     "create_entry": {
       "default": "Authenticatie geslaagd"
     },
     "step": {
+      "oauth_discovery": {
+        "description": "Home Assistant heeft een Daikin-apparaat op je netwerk gevonden. Druk op **Verzenden** om verder te gaan met het instellen van Daikin Onecta."
+      },
       "pick_implementation": {
         "data": {
           "implementation": "Inloggegevens van applicatie"
@@ -25,10 +31,45 @@
       }
     }
   },
+  "device": {
+    "account": {
+      "name": "Daikin Onecta-account"
+    },
+    "climate_zone": {
+      "name": "{gateway}: Klimaatzone"
+    },
+    "domestic_hot_water_flow_through": {
+      "name": "{gateway}: Doorstroomunit warm tapwater"
+    },
+    "domestic_hot_water_tank": {
+      "name": "{gateway}: Boiler warm tapwater"
+    },
+    "indoor_hydro_unit": {
+      "name": "{gateway}: Hydro-binnenunit"
+    },
+    "indoor_unit": {
+      "name": "{gateway}: Binnenunit"
+    },
+    "management_point": {
+      "name": "{gateway}: Daikin-unit"
+    },
+    "outdoor_unit": {
+      "name": "{gateway}: Buitenunit"
+    },
+    "user_interface": {
+      "name": "{gateway}: Gebruikersinterface"
+    }
+  },
   "entity": {
     "binary_sensor": {
       "daylightsavingtimeenabled": {
         "name": "Zomertijd ingeschakeld"
+      },
+      "drykeepsetting": {
+        "name": "Dry Keep-instelling"
+      },
+      "gateway_isinerrorstate": {
+        "name": "Gateway is in foutstatus"
       },
       "iscoolheatmaster": {
         "name": "Is koelen/verwarmen‑master"
@@ -67,22 +108,127 @@
         "name": "LED ingeschakeld"
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Vernieuwen"
+      }
+    },
     "climate": {
-      "room_temperature": {
+      "leaving_water_offset": {
+        "name": "Vertrekkend water",
         "state_attributes": {
           "fan_mode": {
             "state": {
+              "fixed": "Vast",
               "quiet": "Stil"
             }
           },
           "swing_horizontal_mode": {
             "state": {
-              "off": "Stop",
-              "on": "Zwenken"
+              "1": "Positie 1 (meest links)",
+              "2": "Positie 2",
+              "3": "Positie 3",
+              "4": "Positie 4",
+              "5": "Positie 5",
+              "6": "Positie 6",
+              "7": "Positie 7 (meest rechts)",
+              "fixed": "Vast",
+              "floorheatingairflow": "Luchtstroom vloerverwarming",
+              "off": "Uit",
+              "on": "Aan",
+              "windnice": "Comfortluchtstroom"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "Positie 1 (hoogste)",
+              "2": "Positie 2",
+              "3": "Positie 3",
+              "4": "Positie 4",
+              "5": "Positie 5 (laagste)",
+              "fixed": "Vast",
+              "floorheatingairflow": "Luchtstroom vloerverwarming",
+              "off": "Uit",
+              "on": "Aan",
+              "windnice": "Comfortluchtstroom"
+            }
+          }
+        }
+      },
+      "leaving_water_temperature": {
+        "name": "Vertrekkende watertemperatuur",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Vast",
+              "quiet": "Stil"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Positie 1 (meest links)",
+              "2": "Positie 2",
+              "3": "Positie 3",
+              "4": "Positie 4",
+              "5": "Positie 5",
+              "6": "Positie 6",
+              "7": "Positie 7 (meest rechts)",
+              "fixed": "Vast",
+              "floorheatingairflow": "Luchtstroom vloerverwarming",
+              "off": "Uit",
+              "on": "Aan",
+              "windnice": "Comfortluchtstroom"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Positie 1 (hoogste)",
+              "2": "Positie 2",
+              "3": "Positie 3",
+              "4": "Positie 4",
+              "5": "Positie 5 (laagste)",
+              "fixed": "Vast",
+              "floorheatingairflow": "Luchtstroom vloerverwarming",
+              "off": "Uit",
+              "on": "Aan",
+              "windnice": "Comfortluchtstroom"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "name": "Ruimtetemperatuur",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Vast",
+              "quiet": "Stil"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Positie 1 (meest links)",
+              "2": "Positie 2",
+              "3": "Positie 3",
+              "4": "Positie 4",
+              "5": "Positie 5",
+              "6": "Positie 6",
+              "7": "Positie 7 (meest rechts)",
+              "fixed": "Vast",
+              "floorheatingairflow": "Luchtstroom vloerverwarming",
+              "off": "Stop",
+              "on": "Zwenken",
+              "windnice": "Comfortluchtstroom"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Positie 1 (hoogste)",
+              "2": "Positie 2",
+              "3": "Positie 3",
+              "4": "Positie 4",
+              "5": "Positie 5 (laagste)",
+              "fixed": "Vast",
               "floorheatingairflow": "Vloerverwarming‑luchtstroom",
               "off": "Stop",
               "on": "Zwenken",
@@ -92,20 +238,63 @@
         }
       }
     },
+    "fan": {
+      "air_purifier": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_pollen": "Anti-pollen",
+              "auto": "Automatisch",
+              "auto_fan": "Automatische ventilator",
+              "circulator": "Circulatie",
+              "econo": "Econo",
+              "moist": "Bevochtigen",
+              "off": "Uit"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "leaving_water_offset": {
+        "name": "Vertrekkende water-offset"
+      }
+    },
     "select": {
       "schedule": {
-        "name": "Schema"
+        "name": "Schema",
+        "state": {
+          "off": "Uit"
+        }
       }
     },
     "sensor": {
       "airpurificationmode": {
-        "name": "Luchtreinigingsmodus"
+        "name": "Luchtreinigingsmodus",
+        "state": {
+          "anti_pollen": "Anti-pollen",
+          "auto": "Automatisch",
+          "auto_fan": "Automatische ventilator",
+          "circulator": "Circulatie",
+          "econo": "Econo",
+          "manual_fan": "Handmatige ventilator",
+          "moist": "Bevochtigen",
+          "off": "Uit"
+        }
       },
       "calculatedleavingwatertemperature": {
         "name": "Berekende vertrekkende water temperatuur"
       },
+      "calculatedleavingwatertemperature_setpoint": {
+        "name": "Berekende vertrekkende watertemperatuur"
+      },
       "controlmode": {
-        "name": "Regelmodus"
+        "name": "Regelmodus",
+        "state": {
+          "external_room_temperature": "Externe ruimtetemperatuur",
+          "leaving_water_temperature": "Vertrekkende watertemperatuur",
+          "room_temperature": "Ruimtetemperatuur"
+        }
       },
       "coolingdailyelectricalconsumption": {
         "name": "Dagelijks elektriciteitsverbruik koelen"
@@ -120,7 +309,7 @@
         "name": "Maandelijks gasverbruik koelen"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Maandelijks elektriciteitsverbruik koelen"
+        "name": "Maandelijkse thermische opbrengst koelen"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Wekelijks elektriciteitsverbruik koelen"
@@ -135,13 +324,13 @@
         "name": "Jaarlijks gasverbruik koelen"
       },
       "coolingyearlythermaloutput": {
-        "name": "Jaarlijks elektriciteitsverbruik koelen"
+        "name": "Jaarlijkse thermische opbrengst koelen"
       },
       "currentpowerconsumption": {
-        "name": "Huidig ​​stroomverbruik"
+        "name": "Huidig stroomverbruik"
       },
       "currentthermaloutput": {
-        "name": "Huidig verbruik"
+        "name": "Huidig thermisch vermogen"
       },
       "datetime": {
         "name": "Datum/tijd"
@@ -154,6 +343,9 @@
       },
       "fanmotorrotationspeed": {
         "name": "Rotatiesnelheid ventilator motor"
+      },
+      "gateway_errorcode": {
+        "name": "Gateway-foutcode"
       },
       "heatexchangertemperature": {
         "name": "Warmtewisselaar temperatuur"
@@ -171,7 +363,7 @@
         "name": "Maandelijks gasverbruik verwarmen"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Maandelijks elektriciteitsverbruik verwarmen"
+        "name": "Maandelijkse thermische opbrengst verwarmen"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Wekelijks elektriciteitsverbruik verwarmen"
@@ -186,10 +378,22 @@
         "name": "Jaarlijks gasverbruik verwarmen"
       },
       "heatingyearlythermaloutput": {
-        "name": "Jaarlijks elektriciteitsverbruik verwarmen"
+        "name": "Jaarlijkse thermische opbrengst verwarmen"
       },
       "heatupmode": {
-        "name": "Opwarmmodus"
+        "name": "Opwarmmodus",
+        "state": {
+          "reheat_only": "Alleen herverwarmen",
+          "reheat_schedule": "Herverwarmen en schema",
+          "schedule_only": "Alleen schema",
+          "scheduled_reheat": "Gepland herverwarmen"
+        }
+      },
+      "holiday_end_date": {
+        "name": "Einddatum vakantie"
+      },
+      "holiday_start_date": {
+        "name": "Startdatum vakantie"
       },
       "ipaddress": {
         "name": "IP‑adres"
@@ -201,7 +405,18 @@
         "name": "Vertrekkende water temperatuur"
       },
       "operationmode": {
-        "name": "Bedrijfsmodus"
+        "name": "Bedrijfsmodus",
+        "state": {
+          "auto": "Automatisch",
+          "cooling": "Koelen",
+          "dry": "Drogen",
+          "fan_only": "Alleen ventilator",
+          "heating": "Verwarmen",
+          "heating_day": "Verwarmen dag",
+          "heating_night": "Verwarmen nacht",
+          "humidification": "Bevochtigen",
+          "off": "Uit"
+        }
       },
       "outdoortemperature": {
         "name": "Buiten temperatuur"
@@ -218,6 +433,9 @@
       "ratelimitremainingday": {
         "name": "Resterend per dag"
       },
+      "ratelimitretryafter": {
+        "name": "Snelheidslimiet: opnieuw proberen na"
+      },
       "regioncode": {
         "name": "Regiocode"
       },
@@ -228,7 +446,13 @@
         "name": "Ruimte temperatuur"
       },
       "setpointmode": {
-        "name": "Setpoint‑modus"
+        "name": "Setpoint‑modus",
+        "state": {
+          "fixed": "Vast",
+          "weather_dependent": "Weersafhankelijk",
+          "weather_dependent_cooling_fixed_heating": "Weersafhankelijk koelen, vast verwarmen",
+          "weather_dependent_heating_fixed_cooling": "Weersafhankelijk verwarmen, vast koelen"
+        }
       },
       "sgtin": {
         "name": "SGTIN"
@@ -256,6 +480,12 @@
       "economode": {
         "name": "Econo‑modus"
       },
+      "onoffmode": {
+        "name": "Aan/uit"
+      },
+      "powerfulmode": {
+        "name": "Powerful-modus"
+      },
       "streamermode": {
         "name": "Streamer‑modus"
       }
@@ -267,11 +497,23 @@
     }
   },
   "exceptions": {
+    "air_purifier_mode_unavailable": {
+      "message": "Bediening van de luchtreinigermodus is niet beschikbaar voor {device}"
+    },
+    "air_purifier_power_unavailable": {
+      "message": "Aan/uit-bediening van de luchtreiniger is niet beschikbaar voor {device}"
+    },
+    "air_purifier_preset_and_percentage": {
+      "message": "Kies voor {device} een preset of een ventilatorsnelheid"
+    },
     "air_purifier_set_mode_failed": {
       "message": "Mislukt om de luchtzuiveringsmodus in te stellen voor {device}"
     },
     "air_purifier_set_percentage_failed": {
       "message": "Mislukt om de ventilatorsnelheid voor {device} in te stellen."
+    },
+    "air_purifier_speed_unavailable": {
+      "message": "Snelheidsregeling van de luchtreiniger is niet beschikbaar voor {device}"
     },
     "air_purifier_turn_off_failed": {
       "message": "Mislukt om {device} uit te schakelen."
@@ -279,11 +521,101 @@
     "air_purifier_turn_on_failed": {
       "message": "Mislukt om {device} in te schakelen."
     },
+    "api_error": {
+      "message": "Daikin API gaf HTTP {status} terug"
+    },
+    "authentication_failed": {
+      "message": "Authenticatie bij de Daikin API mislukt"
+    },
+    "climate_hvac_mode_unavailable": {
+      "message": "De gevraagde HVAC-modus is niet beschikbaar voor {device}"
+    },
+    "climate_operation_mode_unavailable": {
+      "message": "Kan de temperatuur voor {device} niet instellen omdat de bedrijfsmodus niet beschikbaar is"
+    },
+    "climate_power_unavailable": {
+      "message": "Aan/uit-bediening is niet beschikbaar voor {device}"
+    },
+    "climate_temperature_unavailable": {
+      "message": "Temperatuurregeling is niet beschikbaar voor {device}"
+    },
+    "connection_failed": {
+      "message": "Kan geen verbinding maken met de Daikin API"
+    },
+    "fan_control_unavailable": {
+      "message": "Kan de ventilatormodus voor {device} niet instellen omdat ventilatorgegevens niet beschikbaar zijn"
+    },
+    "fan_mode_unavailable": {
+      "message": "De gevraagde ventilatormodus is niet beschikbaar voor {device}"
+    },
     "firmware_install_failed": {
       "message": "Mislukt om firmware te installeren op {device}"
     },
+    "firmware_install_unavailable": {
+      "message": "Firmware-installatie is niet beschikbaar voor {device}"
+    },
+    "holiday_mode_unavailable": {
+      "message": "Vakantiemodus is niet beschikbaar voor {device}"
+    },
+    "holiday_period_invalid": {
+      "message": "De einddatum van de vakantie moet op of na de startdatum liggen voor {device}"
+    },
+    "invalid_response": {
+      "message": "Daikin API gaf een ongeldig antwoord terug"
+    },
+    "manual_refresh_deferred": {
+      "message": "Vernieuwen is uitgesteld; probeer het over {seconds} seconden opnieuw"
+    },
+    "preset_mode_unavailable": {
+      "message": "De gevraagde preset-modus is niet beschikbaar voor {device}"
+    },
+    "rate_limit_exceeded": {
+      "message": "Snelheidslimiet van de Daikin API overschreden"
+    },
+    "refresh_deferred": {
+      "message": "Vernieuwen uitgesteld in afwachting van een nieuwe poging bij de Daikin API"
+    },
+    "refresh_failed": {
+      "message": "Vernieuwen van Daikin-apparaten mislukt"
+    },
+    "schedule_data_invalid": {
+      "message": "De schemagegevens voor {device} zijn ongeldig"
+    },
+    "schedule_data_unavailable": {
+      "message": "Schema's bewerken is niet beschikbaar voor {device}"
+    },
+    "schedule_data_update_failed": {
+      "message": "Bijwerken van de schemagegevens voor {device} mislukt"
+    },
     "schedule_select_failed": {
       "message": "Mislukt om schema te selecteren voor {device}"
+    },
+    "schedule_selection_unavailable": {
+      "message": "Kan geen schema selecteren voor {device} omdat schemagegevens niet beschikbaar zijn"
+    },
+    "set_fan_mode_failed": {
+      "message": "Instellen van de ventilatormodus voor {device} mislukt"
+    },
+    "set_holiday_period_failed": {
+      "message": "Instellen van de vakantieperiode voor {device} mislukt"
+    },
+    "set_hvac_mode_failed": {
+      "message": "Instellen van de HVAC-modus voor {device} mislukt"
+    },
+    "set_preset_mode_failed": {
+      "message": "Instellen van de preset-modus voor {device} mislukt"
+    },
+    "set_swing_mode_failed": {
+      "message": "Instellen van de zwenkmodus voor {device} mislukt"
+    },
+    "set_temperature_failed": {
+      "message": "Instellen van de temperatuur voor {device} mislukt"
+    },
+    "swing_control_unavailable": {
+      "message": "Zwenkbediening is niet beschikbaar voor {device}"
+    },
+    "switch_state_unavailable": {
+      "message": "Kan {device} niet wijzigen omdat de huidige schakelstatus niet beschikbaar is"
     },
     "switch_turn_off_failed": {
       "message": "Uitschakelen is mislukt voor {device}"
@@ -291,11 +623,29 @@
     "switch_turn_on_failed": {
       "message": "Inschakelen is mislukt voor {device}"
     },
+    "turn_off_failed": {
+      "message": "Uitschakelen van {device} mislukt"
+    },
+    "turn_on_failed": {
+      "message": "Inschakelen van {device} mislukt"
+    },
+    "water_heater_off": {
+      "message": "Kan de temperatuur voor {device} niet instellen terwijl het uit staat"
+    },
+    "water_heater_on_off_unavailable": {
+      "message": "Aan/uit-bediening van de warmwaterbereider is niet beschikbaar voor {device}"
+    },
+    "water_heater_operation_mode_unavailable": {
+      "message": "De gevraagde bedrijfsmodus van de warmwaterbereider is niet beschikbaar voor {device}"
+    },
     "water_heater_set_operation_mode_failed": {
       "message": "Instellen van de bedrijfsmodus is mislukt voor {device}"
     },
     "water_heater_set_temperature_failed": {
       "message": "Temperatuur instellen mislukt voor {device}"
+    },
+    "water_heater_temperature_not_settable": {
+      "message": "Kan de temperatuur voor {device} niet instellen omdat deze niet schrijfbaar is"
     },
     "water_heater_turn_off_failed": {
       "message": "Uitschakelen is mislukt voor {device}"
@@ -318,6 +668,36 @@
         "description": "Polling van Daikin Onecta Cloud configureren",
         "title": "Daikin Onecta"
       }
+    }
+  },
+  "services": {
+    "get_schedule_data": {
+      "description": "Geeft de ruwe Daikin-schemadefinities terug, gegroepeerd per klimaatentiteit en bedrijfsmodus.",
+      "name": "Schemagegevens ophalen"
+    },
+    "set_holiday_period": {
+      "description": "Schakelt de vakantiemodus in voor een klimaatzone met een aangepaste periode.",
+      "fields": {
+        "end_date": {
+          "description": "Laatste dag van de vakantieperiode.",
+          "name": "Einddatum"
+        },
+        "start_date": {
+          "description": "Eerste dag van de vakantieperiode.",
+          "name": "Startdatum"
+        }
+      },
+      "name": "Vakantieperiode instellen"
+    },
+    "set_schedule_data": {
+      "description": "Vervangt schema's door bewerkte ruwe definities die door 'Schemagegevens ophalen' zijn teruggegeven.",
+      "fields": {
+        "schedules": {
+          "description": "Koppeling van bedrijfsmodus naar schema-ID's en volledige schemadefinities.",
+          "name": "Schema's"
+        }
+      },
+      "name": "Schemagegevens instellen"
     }
   },
   "system_health": {

@@ -2,15 +2,27 @@
   "config": {
     "abort": {
       "already_configured": "Račun že nastavljen",
+      "cannot_connect": "Povezava z Daikin API ni mogoča.",
+      "invalid_auth": "Daikin API je zavrnil žeton za preverjanje pristnosti.",
       "invalid_token": "Neveljaven ali potekel žeton; prosimo, ponovno konfigurirajte integracijo.",
       "missing_configuration": "Komponenta ni konfigurirana. Prosimo, upoštevajte dokumentacijo.",
+      "rate_limited": "Daikin API začasno omejuje število zahtev. Poskusite znova pozneje.",
       "wrong_account": "Prepričajte se, da znova konfigurirate isti račun."
     },
     "create_entry": {
       "default": "Uspešno preverjen"
     },
     "step": {
+      "oauth_discovery": {
+        "description": "Home Assistant je v vašem omrežju našel napravo Daikin. Pritisnite **Pošlji** za nadaljevanje nastavitve Daikin Onecta."
+      },
       "pick_implementation": {
+        "data": {
+          "implementation": "Poverilnice aplikacije"
+        },
+        "data_description": {
+          "implementation": "Poverilnice, ki jih želite uporabiti za preverjanje pristnosti."
+        },
         "title": "Izberite način preverjanja pristnosti"
       },
       "reauth_confirm": {
@@ -19,33 +31,627 @@
       }
     }
   },
+  "device": {
+    "account": {
+      "name": "Račun Daikin Onecta"
+    },
+    "climate_zone": {
+      "name": "{gateway}: Klimatska cona"
+    },
+    "domestic_hot_water_flow_through": {
+      "name": "{gateway}: Pretočni grelnik sanitarne vode"
+    },
+    "domestic_hot_water_tank": {
+      "name": "{gateway}: Hranilnik sanitarne vode"
+    },
+    "indoor_hydro_unit": {
+      "name": "{gateway}: Notranja hidravlična enota"
+    },
+    "indoor_unit": {
+      "name": "{gateway}: Notranja enota"
+    },
+    "management_point": {
+      "name": "{gateway}: Enota Daikin"
+    },
+    "outdoor_unit": {
+      "name": "{gateway}: Zunanja enota"
+    },
+    "user_interface": {
+      "name": "{gateway}: Uporabniški vmesnik"
+    }
+  },
   "entity": {
     "binary_sensor": {
+      "daylightsavingtimeenabled": {
+        "name": "Poletni čas omogočen"
+      },
+      "drykeepsetting": {
+        "name": "Ohranjanje suhosti"
+      },
+      "gateway_isinerrorstate": {
+        "name": "Napaka prehoda"
+      },
+      "iscoolheatmaster": {
+        "name": "Glavna enota za hlajenje/ogrevanje"
+      },
+      "isfirmwareupdatesupported": {
+        "name": "Posodobitev vdelane programske opreme podprta"
+      },
+      "isholidaymodeactive": {
+        "name": "Počitniški način aktiven"
+      },
+      "isincautionstate": {
+        "name": "Stanje previdnosti"
+      },
+      "isinemergencystate": {
+        "name": "Stanje v sili"
+      },
+      "isinerrorstate": {
+        "name": "Stanje napake"
+      },
+      "isininstallerstate": {
+        "name": "Inštalaterski način"
+      },
+      "isinmodeconflict": {
+        "name": "Konflikt načinov"
+      },
       "isinwarningstate": {
         "name": "Stanje opozorila klimatskega nadzora"
+      },
+      "islockfunctionenabled": {
+        "name": "Zaklepanje omogočeno"
+      },
+      "ispowerfulmodeactive": {
+        "name": "Močni način aktiven"
+      },
+      "ledenabled": {
+        "name": "LED omogočen"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Osveži"
       }
     },
     "climate": {
-      "room_temperature": {
+      "leaving_water_offset": {
+        "name": "Izstopna voda",
         "state_attributes": {
           "fan_mode": {
             "state": {
+              "fixed": "Fiksno",
               "quiet": "Tiho"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Položaj 1 (skrajno levo)",
+              "2": "Položaj 2",
+              "3": "Položaj 3",
+              "4": "Položaj 4",
+              "5": "Položaj 5",
+              "6": "Položaj 6",
+              "7": "Položaj 7 (skrajno desno)",
+              "fixed": "Fiksen položaj",
+              "floorheatingairflow": "Pretok zraka za talno ogrevanje",
+              "off": "Izklopljeno",
+              "on": "Vklopljeno",
+              "windnice": "Udoben pretok zraka"
             }
           },
           "swing_mode": {
             "state": {
-              "floorheatingairflow": "Tlačni tok ogrevanja",
-              "windnice": "Tok udobja"
+              "1": "Položaj 1 (najvišji)",
+              "2": "Položaj 2",
+              "3": "Položaj 3",
+              "4": "Položaj 4",
+              "5": "Položaj 5 (najnižji)",
+              "fixed": "Fiksen položaj",
+              "floorheatingairflow": "Pretok zraka za talno ogrevanje",
+              "off": "Izklopljeno",
+              "on": "Vklopljeno",
+              "windnice": "Udoben pretok zraka"
+            }
+          }
+        }
+      },
+      "leaving_water_temperature": {
+        "name": "Temperatura izstopne vode",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Fiksno",
+              "quiet": "Tiho"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Položaj 1 (skrajno levo)",
+              "2": "Položaj 2",
+              "3": "Položaj 3",
+              "4": "Položaj 4",
+              "5": "Položaj 5",
+              "6": "Položaj 6",
+              "7": "Položaj 7 (skrajno desno)",
+              "fixed": "Fiksen položaj",
+              "floorheatingairflow": "Pretok zraka za talno ogrevanje",
+              "off": "Izklopljeno",
+              "on": "Vklopljeno",
+              "windnice": "Udoben pretok zraka"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Položaj 1 (najvišji)",
+              "2": "Položaj 2",
+              "3": "Položaj 3",
+              "4": "Položaj 4",
+              "5": "Položaj 5 (najnižji)",
+              "fixed": "Fiksen položaj",
+              "floorheatingairflow": "Pretok zraka za talno ogrevanje",
+              "off": "Izklopljeno",
+              "on": "Vklopljeno",
+              "windnice": "Udoben pretok zraka"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "name": "Temperatura v prostoru",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Fiksno",
+              "quiet": "Tiho"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Položaj 1 (skrajno levo)",
+              "2": "Položaj 2",
+              "3": "Položaj 3",
+              "4": "Položaj 4",
+              "5": "Položaj 5",
+              "6": "Položaj 6",
+              "7": "Položaj 7 (skrajno desno)",
+              "fixed": "Fiksen položaj",
+              "floorheatingairflow": "Pretok zraka za talno ogrevanje",
+              "off": "Izklopljeno",
+              "on": "Vklopljeno",
+              "windnice": "Udoben pretok zraka"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Položaj 1 (najvišji)",
+              "2": "Položaj 2",
+              "3": "Položaj 3",
+              "4": "Položaj 4",
+              "5": "Položaj 5 (najnižji)",
+              "fixed": "Fiksen položaj",
+              "floorheatingairflow": "Pretok zraka za talno ogrevanje",
+              "off": "Izklopljeno",
+              "on": "Vklopljeno",
+              "windnice": "Udoben pretok zraka"
             }
           }
         }
       }
     },
+    "fan": {
+      "air_purifier": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_pollen": "Zaščita pred cvetnim prahom",
+              "auto": "Samodejno",
+              "auto_fan": "Samodejni ventilator",
+              "circulator": "Kroženje",
+              "econo": "Varčno",
+              "moist": "Vlaženje",
+              "off": "Izklopljeno"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "leaving_water_offset": {
+        "name": "Zamik temperature izstopne vode"
+      }
+    },
+    "select": {
+      "schedule": {
+        "name": "Urnik",
+        "state": {
+          "off": "Izklopljeno"
+        }
+      }
+    },
     "sensor": {
+      "airpurificationmode": {
+        "name": "Način čiščenja zraka",
+        "state": {
+          "anti_pollen": "Zaščita pred cvetnim prahom",
+          "auto": "Samodejno",
+          "auto_fan": "Samodejni ventilator",
+          "circulator": "Kroženje",
+          "econo": "Varčno",
+          "manual_fan": "Ročni ventilator",
+          "moist": "Vlaženje",
+          "off": "Izklopljeno"
+        }
+      },
+      "calculatedleavingwatertemperature": {
+        "name": "Izračunana temperatura izstopne vode"
+      },
+      "calculatedleavingwatertemperature_setpoint": {
+        "name": "Izračunana temperatura izstopne vode"
+      },
+      "controlmode": {
+        "name": "Način krmiljenja",
+        "state": {
+          "external_room_temperature": "Zunanja sobna temperatura",
+          "leaving_water_temperature": "Temperatura izstopne vode",
+          "room_temperature": "Temperatura v prostoru"
+        }
+      },
+      "coolingdailyelectricalconsumption": {
+        "name": "Dnevna poraba elektrike za hlajenje"
+      },
+      "coolingdailygasconsumption": {
+        "name": "Dnevna poraba plina za hlajenje"
+      },
+      "coolingmonthlyelectricalconsumption": {
+        "name": "Mesečna poraba elektrike za hlajenje"
+      },
+      "coolingmonthlygasconsumption": {
+        "name": "Mesečna poraba plina za hlajenje"
+      },
+      "coolingmonthlythermaloutput": {
+        "name": "Mesečna hladilna moč"
+      },
+      "coolingweeklyelectricalconsumption": {
+        "name": "Tedenska poraba elektrike za hlajenje"
+      },
+      "coolingweeklygasconsumption": {
+        "name": "Tedenska poraba plina za hlajenje"
+      },
+      "coolingyearlyelectricalconsumption": {
+        "name": "Letna poraba elektrike za hlajenje"
+      },
+      "coolingyearlygasconsumption": {
+        "name": "Letna poraba plina za hlajenje"
+      },
+      "coolingyearlythermaloutput": {
+        "name": "Letna hladilna moč"
+      },
+      "currentpowerconsumption": {
+        "name": "Trenutna poraba energije"
+      },
+      "currentthermaloutput": {
+        "name": "Trenutna toplotna moč"
+      },
+      "datetime": {
+        "name": "Datum/čas"
+      },
+      "deltad": {
+        "name": "DeltaD"
+      },
+      "errorcode": {
+        "name": "Koda napake"
+      },
+      "fanmotorrotationspeed": {
+        "name": "Hitrost vrtenja motorja ventilatorja"
+      },
+      "gateway_errorcode": {
+        "name": "Koda napake prehoda"
+      },
+      "heatexchangertemperature": {
+        "name": "Temperatura toplotnega izmenjevalnika"
+      },
+      "heatingdailyelectricalconsumption": {
+        "name": "Dnevna poraba elektrike za ogrevanje"
+      },
+      "heatingdailygasconsumption": {
+        "name": "Dnevna poraba plina za ogrevanje"
+      },
+      "heatingmonthlyelectricalconsumption": {
+        "name": "Mesečna poraba elektrike za ogrevanje"
+      },
+      "heatingmonthlygasconsumption": {
+        "name": "Mesečna poraba plina za ogrevanje"
+      },
+      "heatingmonthlythermaloutput": {
+        "name": "Mesečna ogrevalna moč"
+      },
+      "heatingweeklyelectricalconsumption": {
+        "name": "Tedenska poraba elektrike za ogrevanje"
+      },
+      "heatingweeklygasconsumption": {
+        "name": "Tedenska poraba plina za ogrevanje"
+      },
+      "heatingyearlyelectricalconsumption": {
+        "name": "Letna poraba elektrike za ogrevanje"
+      },
+      "heatingyearlygasconsumption": {
+        "name": "Letna poraba plina za ogrevanje"
+      },
+      "heatingyearlythermaloutput": {
+        "name": "Letna ogrevalna moč"
+      },
+      "heatupmode": {
+        "name": "Način segrevanja",
+        "state": {
+          "reheat_only": "Samo dogrevanje",
+          "reheat_schedule": "Dogrevanje in urnik",
+          "schedule_only": "Samo urnik",
+          "scheduled_reheat": "Načrtovano dogrevanje"
+        }
+      },
+      "holiday_end_date": {
+        "name": "Datum konca dopusta"
+      },
+      "holiday_start_date": {
+        "name": "Datum začetka dopusta"
+      },
+      "ipaddress": {
+        "name": "IP-naslov"
+      },
+      "leavingwateroffset": {
+        "name": "Zamik temperature izstopne vode"
+      },
+      "leavingwatertemperature": {
+        "name": "Temperatura izstopne vode"
+      },
+      "operationmode": {
+        "name": "Način delovanja",
+        "state": {
+          "auto": "Samodejno",
+          "cooling": "Hlajenje",
+          "dry": "Sušenje",
+          "fan_only": "Samo ventilacija",
+          "heating": "Ogrevanje",
+          "heating_day": "Dnevno ogrevanje",
+          "heating_night": "Nočno ogrevanje",
+          "humidification": "Vlaženje",
+          "off": "Izklopljeno"
+        }
+      },
+      "outdoortemperature": {
+        "name": "Zunanja temperatura"
+      },
+      "pm10concentration": {
+        "name": "Koncentracija PM10"
+      },
+      "pm1concentration": {
+        "name": "Koncentracija PM1"
+      },
+      "pm25concentration": {
+        "name": "Koncentracija PM2.5"
+      },
+      "ratelimitremainingday": {
+        "name": "Preostale dnevne zahteve"
+      },
+      "ratelimitretryafter": {
+        "name": "Omejitev zahtev: ponovi po"
+      },
+      "regioncode": {
+        "name": "Koda regije"
+      },
+      "roomhumidity": {
+        "name": "Vlažnost v prostoru"
+      },
+      "roomtemperature": {
+        "name": "Temperatura v prostoru"
+      },
+      "setpointmode": {
+        "name": "Način nastavljene vrednosti",
+        "state": {
+          "fixed": "Fiksno",
+          "weather_dependent": "Glede na vreme",
+          "weather_dependent_cooling_fixed_heating": "Hlajenje glede na vreme, fiksno ogrevanje",
+          "weather_dependent_heating_fixed_cooling": "Ogrevanje glede na vreme, fiksno hlajenje"
+        }
+      },
       "sgtin": {
         "name": "SGTIN"
+      },
+      "ssid": {
+        "name": "SSID"
+      },
+      "suctiontemperature": {
+        "name": "Temperatura sesanja"
+      },
+      "tanktemperature": {
+        "name": "Temperatura hranilnika"
+      },
+      "timezone": {
+        "name": "Časovni pas"
+      },
+      "wificonnectionssid": {
+        "name": "SSID povezave Wi-Fi"
+      },
+      "wificonnectionstrength": {
+        "name": "Moč signala Wi-Fi"
       }
+    },
+    "switch": {
+      "economode": {
+        "name": "Varčni način"
+      },
+      "onoffmode": {
+        "name": "Napajanje"
+      },
+      "powerfulmode": {
+        "name": "Močni način"
+      },
+      "streamermode": {
+        "name": "Način Streamer"
+      }
+    },
+    "update": {
+      "firmwareupdate": {
+        "name": "Posodobitev vdelane programske opreme"
+      }
+    }
+  },
+  "exceptions": {
+    "air_purifier_mode_unavailable": {
+      "message": "Upravljanje načina čistilnika zraka za {device} ni na voljo"
+    },
+    "air_purifier_power_unavailable": {
+      "message": "Vklop in izklop čistilnika zraka za {device} ni na voljo"
+    },
+    "air_purifier_preset_and_percentage": {
+      "message": "Za {device} izberite prednastavitev ali hitrost ventilatorja, ne obojega"
+    },
+    "air_purifier_set_mode_failed": {
+      "message": "Nastavitev načina čiščenja zraka za {device} ni uspela"
+    },
+    "air_purifier_set_percentage_failed": {
+      "message": "Nastavitev hitrosti ventilatorja za {device} ni uspela"
+    },
+    "air_purifier_speed_unavailable": {
+      "message": "Upravljanje hitrosti čistilnika zraka za {device} ni na voljo"
+    },
+    "air_purifier_turn_off_failed": {
+      "message": "Izklop naprave {device} ni uspel"
+    },
+    "air_purifier_turn_on_failed": {
+      "message": "Vklop naprave {device} ni uspel"
+    },
+    "api_error": {
+      "message": "Daikin API je vrnil HTTP {status}"
+    },
+    "authentication_failed": {
+      "message": "Preverjanje pristnosti v Daikin API ni uspelo"
+    },
+    "climate_hvac_mode_unavailable": {
+      "message": "Zahtevani način HVAC za {device} ni na voljo"
+    },
+    "climate_operation_mode_unavailable": {
+      "message": "Temperature za {device} ni mogoče nastaviti, ker način delovanja ni na voljo"
+    },
+    "climate_power_unavailable": {
+      "message": "Vklop in izklop za {device} ni na voljo"
+    },
+    "climate_temperature_unavailable": {
+      "message": "Upravljanje temperature za {device} ni na voljo"
+    },
+    "connection_failed": {
+      "message": "Povezava z Daikin API ni mogoča"
+    },
+    "fan_control_unavailable": {
+      "message": "Načina ventilatorja za {device} ni mogoče nastaviti, ker podatki o upravljanju ventilatorja niso na voljo"
+    },
+    "fan_mode_unavailable": {
+      "message": "Zahtevani način ventilatorja za {device} ni na voljo"
+    },
+    "firmware_install_failed": {
+      "message": "Namestitev vdelane programske opreme na {device} ni uspela"
+    },
+    "firmware_install_unavailable": {
+      "message": "Namestitev vdelane programske opreme za {device} ni na voljo"
+    },
+    "holiday_mode_unavailable": {
+      "message": "Počitniški način za {device} ni na voljo"
+    },
+    "holiday_period_invalid": {
+      "message": "Datum konca dopusta za {device} mora biti enak ali poznejši od datuma začetka"
+    },
+    "invalid_response": {
+      "message": "Daikin API je vrnil neveljaven odgovor"
+    },
+    "manual_refresh_deferred": {
+      "message": "Osvežitev je odložena; poskusite znova čez {seconds} s"
+    },
+    "preset_mode_unavailable": {
+      "message": "Zahtevani prednastavljeni način za {device} ni na voljo"
+    },
+    "rate_limit_exceeded": {
+      "message": "Presežena omejitev zahtev Daikin API"
+    },
+    "refresh_deferred": {
+      "message": "Osvežitev je zadržana do ponovnega poskusa z Daikin API"
+    },
+    "refresh_failed": {
+      "message": "Osvežitev naprav Daikin ni uspela"
+    },
+    "schedule_data_invalid": {
+      "message": "Podatki urnika za {device} so neveljavni"
+    },
+    "schedule_data_unavailable": {
+      "message": "Urejanje urnika za {device} ni na voljo"
+    },
+    "schedule_data_update_failed": {
+      "message": "Posodobitev podatkov urnika za {device} ni uspela"
+    },
+    "schedule_select_failed": {
+      "message": "Izbira urnika za {device} ni uspela"
+    },
+    "schedule_selection_unavailable": {
+      "message": "Urnika za {device} ni mogoče izbrati, ker podatki urnika niso na voljo"
+    },
+    "set_fan_mode_failed": {
+      "message": "Nastavitev načina ventilatorja za {device} ni uspela"
+    },
+    "set_holiday_period_failed": {
+      "message": "Nastavitev obdobja dopusta za {device} ni uspela"
+    },
+    "set_hvac_mode_failed": {
+      "message": "Nastavitev načina HVAC za {device} ni uspela"
+    },
+    "set_preset_mode_failed": {
+      "message": "Nastavitev prednastavljenega načina za {device} ni uspela"
+    },
+    "set_swing_mode_failed": {
+      "message": "Nastavitev načina nihanja za {device} ni uspela"
+    },
+    "set_temperature_failed": {
+      "message": "Nastavitev temperature za {device} ni uspela"
+    },
+    "swing_control_unavailable": {
+      "message": "Upravljanje nihanja za {device} ni na voljo"
+    },
+    "switch_state_unavailable": {
+      "message": "Naprave {device} ni mogoče spremeniti, ker njeno trenutno stanje ni na voljo"
+    },
+    "switch_turn_off_failed": {
+      "message": "Izklop naprave {device} ni uspel"
+    },
+    "switch_turn_on_failed": {
+      "message": "Vklop naprave {device} ni uspel"
+    },
+    "turn_off_failed": {
+      "message": "Izklop naprave {device} ni uspel"
+    },
+    "turn_on_failed": {
+      "message": "Vklop naprave {device} ni uspel"
+    },
+    "water_heater_off": {
+      "message": "Temperature za {device} ni mogoče nastaviti, ko je izklopljen"
+    },
+    "water_heater_on_off_unavailable": {
+      "message": "Vklop in izklop grelnika vode za {device} ni na voljo"
+    },
+    "water_heater_operation_mode_unavailable": {
+      "message": "Zahtevani način delovanja grelnika vode za {device} ni na voljo"
+    },
+    "water_heater_set_operation_mode_failed": {
+      "message": "Nastavitev načina delovanja za {device} ni uspela"
+    },
+    "water_heater_set_temperature_failed": {
+      "message": "Nastavitev temperature za {device} ni uspela"
+    },
+    "water_heater_temperature_not_settable": {
+      "message": "Temperature za {device} ni mogoče nastaviti, ker ni zapisljiva"
+    },
+    "water_heater_turn_off_failed": {
+      "message": "Izklop naprave {device} ni uspel"
+    },
+    "water_heater_turn_on_failed": {
+      "message": "Vklop naprave {device} ni uspel"
     }
   },
   "options": {
@@ -54,6 +660,7 @@
         "data": {
           "high_scan_interval": "Interval posodobitve visoke frekvence (minute)",
           "high_scan_start": "Začetni čas visoke frekvence obdobja",
+          "homekit_fan_mode_aliases": "Izpostavi vzdevke hitrosti ventilatorja, združljive s HomeKit",
           "low_scan_interval": "Interval posodobitve nizke frekvence (minute)",
           "low_scan_start": "Začetni čas nizke frekvence obdobja",
           "scan_ignore": "Število sekund, ko osvežitev podatkov po ukazu ni upoštevana"
@@ -61,6 +668,49 @@
         "description": "Nastavitev ankete Daikin Onecta Cloud",
         "title": "Daikin Onecta"
       }
+    }
+  },
+  "services": {
+    "get_schedule_data": {
+      "description": "Vrne neobdelane definicije urnikov Daikin, združene po klimatski entiteti in načinu delovanja.",
+      "name": "Pridobi podatke urnika"
+    },
+    "set_holiday_period": {
+      "description": "Omogoči počitniški način za klimatsko cono v izbranem časovnem obdobju.",
+      "fields": {
+        "end_date": {
+          "description": "Zadnji dan obdobja dopusta.",
+          "name": "Datum konca"
+        },
+        "start_date": {
+          "description": "Prvi dan obdobja dopusta.",
+          "name": "Datum začetka"
+        }
+      },
+      "name": "Nastavi obdobje dopusta"
+    },
+    "set_schedule_data": {
+      "description": "Zamenja urnike z urejenimi neobdelanimi definicijami, ki jih vrne Pridobi podatke urnika.",
+      "fields": {
+        "schedules": {
+          "description": "Preslikava načina delovanja v ID-je urnikov in celotne definicije urnikov.",
+          "name": "Urniki"
+        }
+      },
+      "name": "Nastavi podatke urnika"
+    }
+  },
+  "system_health": {
+    "info": {
+      "api_status": "Stanje Daikin API",
+      "max_day": "Dnevna omejitev zahtev API",
+      "max_minute": "Omejitev zahtev API na minuto",
+      "oauth2_status": "Stanje storitve Daikin OAuth",
+      "oauth2_token_valid": "Žeton OAuth veljaven",
+      "ratelimit_reset": "Čas ponastavitve omejitve zahtev",
+      "remaining_day": "Preostale dnevne zahteve API",
+      "remaining_minute": "Preostale zahteve API na minuto",
+      "retry_after": "Ponovi po"
     }
   }
 }

@@ -2,14 +2,20 @@
   "config": {
     "abort": {
       "already_configured": "Kontoen er allerede konfigurert",
+      "cannot_connect": "Kan ikke koble til Daikin-API-et.",
+      "invalid_auth": "Daikin-API-et avviste autentiseringstokenet.",
       "invalid_token": "Ugyldig eller utløpt token; konfigurer integrasjonen på nytt.",
       "missing_configuration": "Komponenten er ikke konfigurert, vennligst følg dokumentasjonen",
+      "rate_limited": "Daikin-API-et er midlertidig frekvensbegrenset. Prøv igjen senere.",
       "wrong_account": "Sørg for at du konfigurerer på nytt mot samme konto."
     },
     "create_entry": {
       "default": "Vellykket godkjenning"
     },
     "step": {
+      "oauth_discovery": {
+        "description": "Home Assistant har funnet en Daikin-enhet på nettverket ditt. Trykk **Send inn** for å fortsette konfigureringen av Daikin Onecta."
+      },
       "pick_implementation": {
         "data": {
           "implementation": "Applikasjonslegitimasjon"
@@ -25,10 +31,45 @@
       }
     }
   },
+  "device": {
+    "account": {
+      "name": "Daikin Onecta-konto"
+    },
+    "climate_zone": {
+      "name": "{gateway}: Klimasone"
+    },
+    "domestic_hot_water_flow_through": {
+      "name": "{gateway}: Gjennomstrømningsenhet for varmtvann"
+    },
+    "domestic_hot_water_tank": {
+      "name": "{gateway}: Varmtvannstank"
+    },
+    "indoor_hydro_unit": {
+      "name": "{gateway}: Innendørs hydroenhet"
+    },
+    "indoor_unit": {
+      "name": "{gateway}: Innendørsenhet"
+    },
+    "management_point": {
+      "name": "{gateway}: Daikin-enhet"
+    },
+    "outdoor_unit": {
+      "name": "{gateway}: Utendørsenhet"
+    },
+    "user_interface": {
+      "name": "{gateway}: Brukergrensesnitt"
+    }
+  },
   "entity": {
     "binary_sensor": {
       "daylightsavingtimeenabled": {
         "name": "Sommertid aktivert"
+      },
+      "drykeepsetting": {
+        "name": "Innstilling for tørrholding"
+      },
+      "gateway_isinerrorstate": {
+        "name": "Gateway er i feiltilstand"
       },
       "iscoolheatmaster": {
         "name": "Er kjøl-/varmemaster"
@@ -67,22 +108,127 @@
         "name": "LED aktivert"
       }
     },
+    "button": {
+      "refresh": {
+        "name": "Oppdater"
+      }
+    },
     "climate": {
-      "room_temperature": {
+      "leaving_water_offset": {
+        "name": "Utgående vann",
         "state_attributes": {
           "fan_mode": {
             "state": {
+              "fixed": "Fast",
               "quiet": "Stille"
             }
           },
           "swing_horizontal_mode": {
             "state": {
+              "1": "Posisjon 1 (lengst til venstre)",
+              "2": "Posisjon 2",
+              "3": "Posisjon 3",
+              "4": "Posisjon 4",
+              "5": "Posisjon 5",
+              "6": "Posisjon 6",
+              "7": "Posisjon 7 (lengst til høyre)",
+              "fixed": "Fast",
+              "floorheatingairflow": "Gulvvarme-luftstrøm",
               "off": "Stopp",
-              "on": "Sving"
+              "on": "Sving",
+              "windnice": "Komfortabel luftstrøm"
             }
           },
           "swing_mode": {
             "state": {
+              "1": "Posisjon 1 (høyest)",
+              "2": "Posisjon 2",
+              "3": "Posisjon 3",
+              "4": "Posisjon 4",
+              "5": "Posisjon 5 (lavest)",
+              "fixed": "Fast",
+              "floorheatingairflow": "Gulvvarme-luftstrøm",
+              "off": "Stopp",
+              "on": "Sving",
+              "windnice": "Komfortabel luftstrøm"
+            }
+          }
+        }
+      },
+      "leaving_water_temperature": {
+        "name": "Utgående vanntemperatur",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Fast",
+              "quiet": "Stille"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Posisjon 1 (lengst til venstre)",
+              "2": "Posisjon 2",
+              "3": "Posisjon 3",
+              "4": "Posisjon 4",
+              "5": "Posisjon 5",
+              "6": "Posisjon 6",
+              "7": "Posisjon 7 (lengst til høyre)",
+              "fixed": "Fast",
+              "floorheatingairflow": "Gulvvarme-luftstrøm",
+              "off": "Stopp",
+              "on": "Sving",
+              "windnice": "Komfortabel luftstrøm"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Posisjon 1 (høyest)",
+              "2": "Posisjon 2",
+              "3": "Posisjon 3",
+              "4": "Posisjon 4",
+              "5": "Posisjon 5 (lavest)",
+              "fixed": "Fast",
+              "floorheatingairflow": "Gulvvarme-luftstrøm",
+              "off": "Stopp",
+              "on": "Sving",
+              "windnice": "Komfortabel luftstrøm"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "name": "Romtemperatur",
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "fixed": "Fast",
+              "quiet": "Stille"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "Posisjon 1 (lengst til venstre)",
+              "2": "Posisjon 2",
+              "3": "Posisjon 3",
+              "4": "Posisjon 4",
+              "5": "Posisjon 5",
+              "6": "Posisjon 6",
+              "7": "Posisjon 7 (lengst til høyre)",
+              "fixed": "Fast",
+              "floorheatingairflow": "Gulvvarme-luftstrøm",
+              "off": "Stopp",
+              "on": "Sving",
+              "windnice": "Komfortabel luftstrøm"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "1": "Posisjon 1 (høyest)",
+              "2": "Posisjon 2",
+              "3": "Posisjon 3",
+              "4": "Posisjon 4",
+              "5": "Posisjon 5 (lavest)",
+              "fixed": "Fast",
               "floorheatingairflow": "Gulvvarme-luftstrøm",
               "off": "Stopp",
               "on": "Sving",
@@ -92,20 +238,63 @@
         }
       }
     },
+    "fan": {
+      "air_purifier": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_pollen": "Anti-pollen",
+              "auto": "Auto",
+              "auto_fan": "Automatisk vifte",
+              "circulator": "Sirkulator",
+              "econo": "Økonomi",
+              "moist": "Fukting",
+              "off": "Av"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "leaving_water_offset": {
+        "name": "Offset for utgående vann"
+      }
+    },
     "select": {
       "schedule": {
-        "name": "Tidsplan"
+        "name": "Tidsplan",
+        "state": {
+          "off": "Av"
+        }
       }
     },
     "sensor": {
       "airpurificationmode": {
-        "name": "Luftrensingmodus"
+        "name": "Luftrensingmodus",
+        "state": {
+          "anti_pollen": "Anti-pollen",
+          "auto": "Auto",
+          "auto_fan": "Automatisk vifte",
+          "circulator": "Sirkulator",
+          "econo": "Økonomi",
+          "manual_fan": "Manuell vifte",
+          "moist": "Fukting",
+          "off": "Av"
+        }
       },
       "calculatedleavingwatertemperature": {
         "name": "Beregnet utgående vanntemperatur"
       },
+      "calculatedleavingwatertemperature_setpoint": {
+        "name": "Beregnet utgående vanntemperatur"
+      },
       "controlmode": {
-        "name": "Kontrollmodus"
+        "name": "Kontrollmodus",
+        "state": {
+          "external_room_temperature": "Ekstern romtemperatur",
+          "leaving_water_temperature": "Utgående vanntemperatur",
+          "room_temperature": "Romtemperatur"
+        }
       },
       "coolingdailyelectricalconsumption": {
         "name": "Daglig strømforbruk kjøling"
@@ -119,6 +308,9 @@
       "coolingmonthlygasconsumption": {
         "name": "Månedlig gassforbruk kjøling"
       },
+      "coolingmonthlythermaloutput": {
+        "name": "Månedlig termisk ytelse kjøling"
+      },
       "coolingweeklyelectricalconsumption": {
         "name": "Ukentlig strømforbruk kjøling"
       },
@@ -131,6 +323,15 @@
       "coolingyearlygasconsumption": {
         "name": "Årlig gassforbruk kjøling"
       },
+      "coolingyearlythermaloutput": {
+        "name": "Årlig termisk ytelse kjøling"
+      },
+      "currentpowerconsumption": {
+        "name": "Nåværende effektforbruk"
+      },
+      "currentthermaloutput": {
+        "name": "Nåværende termisk effekt"
+      },
       "datetime": {
         "name": "Dato/tid"
       },
@@ -142,6 +343,9 @@
       },
       "fanmotorrotationspeed": {
         "name": "Rotasjonshastighet for ventilatormotor"
+      },
+      "gateway_errorcode": {
+        "name": "Gateway-feilkode"
       },
       "heatexchangertemperature": {
         "name": "Varmevekslertemperatur"
@@ -158,6 +362,9 @@
       "heatingmonthlygasconsumption": {
         "name": "Månedlig gassforbruk oppvarming"
       },
+      "heatingmonthlythermaloutput": {
+        "name": "Månedlig termisk ytelse oppvarming"
+      },
       "heatingweeklyelectricalconsumption": {
         "name": "Ukentlig strømforbruk oppvarming"
       },
@@ -170,8 +377,23 @@
       "heatingyearlygasconsumption": {
         "name": "Årlig gassforbruk oppvarming"
       },
+      "heatingyearlythermaloutput": {
+        "name": "Årlig termisk ytelse oppvarming"
+      },
       "heatupmode": {
-        "name": "Oppvarmingsmodus"
+        "name": "Oppvarmingsmodus",
+        "state": {
+          "reheat_only": "Kun gjenoppvarming",
+          "reheat_schedule": "Gjenoppvarming og tidsplan",
+          "schedule_only": "Kun tidsplan",
+          "scheduled_reheat": "Planlagt gjenoppvarming"
+        }
+      },
+      "holiday_end_date": {
+        "name": "Sluttdato for ferie"
+      },
+      "holiday_start_date": {
+        "name": "Startdato for ferie"
       },
       "ipaddress": {
         "name": "IP-adresse"
@@ -183,7 +405,18 @@
         "name": "Utgående vanntemperatur"
       },
       "operationmode": {
-        "name": "Driftsmodus"
+        "name": "Driftsmodus",
+        "state": {
+          "auto": "Auto",
+          "cooling": "Kjøling",
+          "dry": "Tørr",
+          "fan_only": "Kun vifte",
+          "heating": "Oppvarming",
+          "heating_day": "Oppvarming dag",
+          "heating_night": "Oppvarming natt",
+          "humidification": "Luftfukting",
+          "off": "Av"
+        }
       },
       "outdoortemperature": {
         "name": "Utetemperatur"
@@ -200,6 +433,9 @@
       "ratelimitremainingday": {
         "name": "Gjenstår i dag"
       },
+      "ratelimitretryafter": {
+        "name": "Prøv på nytt etter"
+      },
       "regioncode": {
         "name": "Regionkode"
       },
@@ -210,7 +446,13 @@
         "name": "Romtemperatur"
       },
       "setpointmode": {
-        "name": "Setpunkt-modus"
+        "name": "Setpunkt-modus",
+        "state": {
+          "fixed": "Fast",
+          "weather_dependent": "Væravhengig",
+          "weather_dependent_cooling_fixed_heating": "Væravhengig kjøling, fast oppvarming",
+          "weather_dependent_heating_fixed_cooling": "Væravhengig oppvarming, fast kjøling"
+        }
       },
       "sgtin": {
         "name": "SGTIN"
@@ -238,9 +480,178 @@
       "economode": {
         "name": "Økonomimodus"
       },
+      "onoffmode": {
+        "name": "Strøm"
+      },
+      "powerfulmode": {
+        "name": "Kraftig modus"
+      },
       "streamermode": {
         "name": "Streamer-modus"
       }
+    },
+    "update": {
+      "firmwareupdate": {
+        "name": "Firmware-oppdatering"
+      }
+    }
+  },
+  "exceptions": {
+    "air_purifier_mode_unavailable": {
+      "message": "Styring av luftrensermodus er ikke tilgjengelig for {device}"
+    },
+    "air_purifier_power_unavailable": {
+      "message": "Av/på-styring av luftrenseren er ikke tilgjengelig for {device}"
+    },
+    "air_purifier_preset_and_percentage": {
+      "message": "Velg enten en forhåndsinnstilling eller en viftehastighet for {device}"
+    },
+    "air_purifier_set_mode_failed": {
+      "message": "Kunne ikke angi luftrensingmodus for {device}"
+    },
+    "air_purifier_set_percentage_failed": {
+      "message": "Kunne ikke angi viftehastighet for {device}"
+    },
+    "air_purifier_speed_unavailable": {
+      "message": "Hastighetsstyring av luftrenseren er ikke tilgjengelig for {device}"
+    },
+    "air_purifier_turn_off_failed": {
+      "message": "Kunne ikke slå av {device}"
+    },
+    "air_purifier_turn_on_failed": {
+      "message": "Kunne ikke slå på {device}"
+    },
+    "api_error": {
+      "message": "Daikin-API-et returnerte HTTP {status}"
+    },
+    "authentication_failed": {
+      "message": "Autentisering mot Daikin-API-et mislyktes"
+    },
+    "climate_hvac_mode_unavailable": {
+      "message": "Den forespurte HVAC-modusen er ikke tilgjengelig for {device}"
+    },
+    "climate_operation_mode_unavailable": {
+      "message": "Kan ikke angi temperaturen for {device} fordi driftsmodusen ikke er tilgjengelig"
+    },
+    "climate_power_unavailable": {
+      "message": "Av/på-styringen er ikke tilgjengelig for {device}"
+    },
+    "climate_temperature_unavailable": {
+      "message": "Temperaturstyringen er ikke tilgjengelig for {device}"
+    },
+    "connection_failed": {
+      "message": "Kan ikke koble til Daikin-API-et"
+    },
+    "fan_control_unavailable": {
+      "message": "Kan ikke angi viftemodus for {device} fordi viftestyringsdata ikke er tilgjengelig"
+    },
+    "fan_mode_unavailable": {
+      "message": "Den forespurte viftemodusen er ikke tilgjengelig for {device}"
+    },
+    "firmware_install_failed": {
+      "message": "Kunne ikke installere firmware på {device}"
+    },
+    "firmware_install_unavailable": {
+      "message": "Firmware-installasjon er ikke tilgjengelig for {device}"
+    },
+    "holiday_mode_unavailable": {
+      "message": "Feriemodus er ikke tilgjengelig for {device}"
+    },
+    "holiday_period_invalid": {
+      "message": "Sluttdatoen for ferien må være på eller etter startdatoen for {device}"
+    },
+    "invalid_response": {
+      "message": "Daikin-API-et returnerte et ugyldig svar"
+    },
+    "manual_refresh_deferred": {
+      "message": "Oppdateringen er utsatt; prøv igjen om {seconds} sekunder"
+    },
+    "preset_mode_unavailable": {
+      "message": "Den forespurte forhåndsinnstilte modusen er ikke tilgjengelig for {device}"
+    },
+    "rate_limit_exceeded": {
+      "message": "Frekvensgrensen for Daikin-API-et er overskredet"
+    },
+    "refresh_deferred": {
+      "message": "Oppdateringen er utsatt mens det ventes på nytt forsøk mot Daikin-API-et"
+    },
+    "refresh_failed": {
+      "message": "Kunne ikke oppdatere Daikin-enheter"
+    },
+    "schedule_data_invalid": {
+      "message": "Tidsplandataene er ugyldige for {device}"
+    },
+    "schedule_data_unavailable": {
+      "message": "Redigering av tidsplan er ikke tilgjengelig for {device}"
+    },
+    "schedule_data_update_failed": {
+      "message": "Kunne ikke oppdatere tidsplandataene for {device}"
+    },
+    "schedule_select_failed": {
+      "message": "Kunne ikke velge tidsplan for {device}"
+    },
+    "schedule_selection_unavailable": {
+      "message": "Kan ikke velge en tidsplan for {device} fordi tidsplandata ikke er tilgjengelig"
+    },
+    "set_fan_mode_failed": {
+      "message": "Kunne ikke angi viftemodus for {device}"
+    },
+    "set_holiday_period_failed": {
+      "message": "Kunne ikke angi ferieperioden for {device}"
+    },
+    "set_hvac_mode_failed": {
+      "message": "Kunne ikke angi HVAC-modus for {device}"
+    },
+    "set_preset_mode_failed": {
+      "message": "Kunne ikke angi forhåndsinnstilt modus for {device}"
+    },
+    "set_swing_mode_failed": {
+      "message": "Kunne ikke angi svingemodus for {device}"
+    },
+    "set_temperature_failed": {
+      "message": "Kunne ikke angi temperaturen for {device}"
+    },
+    "swing_control_unavailable": {
+      "message": "Svingestyring er ikke tilgjengelig for {device}"
+    },
+    "switch_state_unavailable": {
+      "message": "Kan ikke endre {device} fordi gjeldende brytertilstand ikke er tilgjengelig"
+    },
+    "switch_turn_off_failed": {
+      "message": "Kunne ikke slå av {device}"
+    },
+    "switch_turn_on_failed": {
+      "message": "Kunne ikke slå på {device}"
+    },
+    "turn_off_failed": {
+      "message": "Kunne ikke slå av {device}"
+    },
+    "turn_on_failed": {
+      "message": "Kunne ikke slå på {device}"
+    },
+    "water_heater_off": {
+      "message": "Kan ikke angi temperaturen for {device} mens den er av"
+    },
+    "water_heater_on_off_unavailable": {
+      "message": "Av/på-styring av varmtvannsberederen er ikke tilgjengelig for {device}"
+    },
+    "water_heater_operation_mode_unavailable": {
+      "message": "Den forespurte driftsmodusen for varmtvannsberederen er ikke tilgjengelig for {device}"
+    },
+    "water_heater_set_operation_mode_failed": {
+      "message": "Kunne ikke angi driftsmodus for {device}"
+    },
+    "water_heater_set_temperature_failed": {
+      "message": "Kunne ikke angi temperatur for {device}"
+    },
+    "water_heater_temperature_not_settable": {
+      "message": "Kan ikke angi temperaturen for {device} fordi den ikke er skrivbar"
+    },
+    "water_heater_turn_off_failed": {
+      "message": "Kunne ikke slå av {device}"
+    },
+    "water_heater_turn_on_failed": {
+      "message": "Kunne ikke slå på {device}"
     }
   },
   "options": {
@@ -249,6 +660,7 @@
         "data": {
           "high_scan_interval": "Oppdateringsintervall for høy frekvens (minutter)",
           "high_scan_start": "Starttidspunkt for høy frekvensperiode",
+          "homekit_fan_mode_aliases": "Eksponer HomeKit-kompatible aliaser for viftehastighet",
           "low_scan_interval": "Oppdateringsintervall for lav frekvens (minutter)",
           "low_scan_start": "Starttidspunkt for lav frekvensperiode",
           "scan_ignore": "Antall sekunder som dataopdatering ignoreres etter en kommando"
@@ -256,6 +668,36 @@
         "description": "Konfigurer Daikin Onecta Cloud polling",
         "title": "Daikin Onecta"
       }
+    }
+  },
+  "services": {
+    "get_schedule_data": {
+      "description": "Returnerer de rå Daikin-tidsplandefinisjonene gruppert etter klimaentitet og driftsmodus.",
+      "name": "Hent tidsplandata"
+    },
+    "set_holiday_period": {
+      "description": "Aktiverer feriemodus for en klimasone med en egendefinert datoperiode.",
+      "fields": {
+        "end_date": {
+          "description": "Siste dag i ferieperioden.",
+          "name": "Sluttdato"
+        },
+        "start_date": {
+          "description": "Første dag i ferieperioden.",
+          "name": "Startdato"
+        }
+      },
+      "name": "Angi ferieperiode"
+    },
+    "set_schedule_data": {
+      "description": "Erstatter tidsplaner med redigerte rådefinisjoner returnert av Hent tidsplandata.",
+      "fields": {
+        "schedules": {
+          "description": "Tilordning fra driftsmodus til tidsplan-ID-er og fullstendige tidsplandefinisjoner.",
+          "name": "Tidsplaner"
+        }
+      },
+      "name": "Angi tidsplandata"
     }
   },
   "system_health": {
