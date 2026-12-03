@@ -745,6 +745,12 @@ async def test_remove_merged_gateway_rechecks_presence_after_lookups(
         return [Site(id="site", gateway_device_ids=["other-gateway"])]
 
     mock_onecta_client.get_sites.side_effect = get_sites
+    pending = {"pending_v5_cleanup_gateway_ids": [gateway.id]}
+    hass.config_entries.async_update_entry(
+        config_entry, data={**config_entry.data, **pending}
+    )
 
     assert not await async_remove_config_entry_device(hass, config_entry, merged)
     assert lookups == 2
+    # The returned gateway still needs its cleanup.
+    assert pending.items() <= config_entry.data.items()

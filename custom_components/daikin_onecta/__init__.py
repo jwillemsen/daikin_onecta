@@ -187,7 +187,11 @@ async def async_remove_config_entry_device(
         if not await _async_gateway_or_point_confirmed_absent(config_entry, gateway_id):
             return False
     # A poll during a later lookup may have restored an earlier gateway.
-    return not _any_gateway_present(coordinator, identifiers)
+    if _any_gateway_present(coordinator, identifiers):
+        return False
+    for gateway_id in identifiers:
+        _remove_pending_v5_cleanup_gateway_id(hass, config_entry, gateway_id)
+    return True
 
 
 def _any_gateway_present(
@@ -233,10 +237,6 @@ async def _async_gateway_or_point_confirmed_absent(
         result := _cached_device_removal_result(coordinator, gateway_id, embedded_id)
     ) is not None:
         return result
-    if embedded_id is None:
-        _remove_pending_v5_cleanup_gateway_id(
-            coordinator.hass, config_entry, gateway_id
-        )
     return True
 
 
