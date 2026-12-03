@@ -309,7 +309,7 @@
         "name": "Jäähdytyksen kuukausittainen kaasunkulutus"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Jäähdytyksen kuukausittainen lämpöteho"
+        "name": "Jäähdytyksen kuukausittainen lämpöenergia"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Jäähdytyksen viikoittainen sähkönkulutus"
@@ -324,7 +324,7 @@
         "name": "Jäähdytyksen vuosittainen kaasunkulutus"
       },
       "coolingyearlythermaloutput": {
-        "name": "Jäähdytyksen vuosittainen lämpöteho"
+        "name": "Jäähdytyksen vuosittainen lämpöenergia"
       },
       "currentpowerconsumption": {
         "name": "Nykyinen tehonkulutus"
@@ -363,7 +363,7 @@
         "name": "Lämmityksen kuukausittainen kaasunkulutus"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Lämmityksen kuukausittainen lämpöteho"
+        "name": "Lämmityksen kuukausittainen lämpöenergia"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Lämmityksen viikoittainen sähkönkulutus"
@@ -378,7 +378,7 @@
         "name": "Lämmityksen vuosittainen kaasunkulutus"
       },
       "heatingyearlythermaloutput": {
-        "name": "Lämmityksen vuosittainen lämpöteho"
+        "name": "Lämmityksen vuosittainen lämpöenergia"
       },
       "heatupmode": {
         "name": "Lämmitystila",

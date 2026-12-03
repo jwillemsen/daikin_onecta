@@ -67,11 +67,12 @@ def test_merge_is_a_no_op_for_repository_translations(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Merging the committed files back changes nothing."""
+    repository = lokalise_translations.TRANSLATIONS
     translations = tmp_path / "translations"
-    shutil.copytree(lokalise_translations.TRANSLATIONS, translations)
+    shutil.copytree(repository, translations)
     monkeypatch.setattr(lokalise_translations, "TRANSLATIONS", translations)
 
-    lokalise_translations.merge(lokalise_translations.TRANSLATIONS)
+    lokalise_translations.merge(repository)
 
-    for path in lokalise_translations.TRANSLATIONS.glob("*.json"):
+    for path in repository.glob("*.json"):
         assert (translations / path.name).read_text() == path.read_text()

@@ -309,7 +309,7 @@
         "name": "Monatlicher Gasverbrauch Kühlung"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Monatliche thermische Leistung Kühlung"
+        "name": "Monatliche thermische Energie Kühlung"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Wöchentlicher Stromverbrauch Kühlung"
@@ -324,7 +324,7 @@
         "name": "Jährlicher Gasverbrauch Kühlung"
       },
       "coolingyearlythermaloutput": {
-        "name": "Jährliche thermische Leistung Kühlung"
+        "name": "Jährliche thermische Energie Kühlung"
       },
       "currentpowerconsumption": {
         "name": "Aktueller Stromverbrauch"
@@ -363,7 +363,7 @@
         "name": "Monatlicher Gasverbrauch Heizung"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Monatliche thermische Leistung Heizung"
+        "name": "Monatliche thermische Energie Heizung"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Wöchentlicher Stromverbrauch Heizung"
@@ -378,7 +378,7 @@
         "name": "Jährlicher Gasverbrauch Heizung"
       },
       "heatingyearlythermaloutput": {
-        "name": "Jährliche thermische Leistung Heizung"
+        "name": "Jährliche thermische Energie Heizung"
       },
       "heatupmode": {
         "name": "Aufheizmodus",

@@ -309,7 +309,7 @@
         "name": "Månadleg gassforbruk kjøling"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Månadleg termisk yting kjøling"
+        "name": "Månadleg termisk energi kjøling"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Vekeleg straumforbruk kjøling"
@@ -324,7 +324,7 @@
         "name": "Årleg gassforbruk kjøling"
       },
       "coolingyearlythermaloutput": {
-        "name": "Årleg termisk yting kjøling"
+        "name": "Årleg termisk energi kjøling"
       },
       "currentpowerconsumption": {
         "name": "Noverande effektforbruk"
@@ -363,7 +363,7 @@
         "name": "Månadleg gassforbruk oppvarming"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Månadleg termisk yting oppvarming"
+        "name": "Månadleg termisk energi oppvarming"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Vekeleg straumforbruk oppvarming"
@@ -378,7 +378,7 @@
         "name": "Årleg gassforbruk oppvarming"
       },
       "heatingyearlythermaloutput": {
-        "name": "Årleg termisk yting oppvarming"
+        "name": "Årleg termisk energi oppvarming"
       },
       "heatupmode": {
         "name": "Oppvarmingsmodus",

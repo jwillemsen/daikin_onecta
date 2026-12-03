@@ -383,10 +383,10 @@
       "heatupmode": {
         "name": "Modalità riscaldamento",
         "state": {
-          "reheat_only": "Solo ripristino",
-          "reheat_schedule": "Ripristino + programmazione",
+          "reheat_only": "Solo riscaldamento",
+          "reheat_schedule": "Riscaldamento + programmazione",
           "schedule_only": "Solo programmazione",
-          "scheduled_reheat": "Ripristino programmato"
+          "scheduled_reheat": "Riscaldamento programmato"
         }
       },
       "holiday_end_date": {

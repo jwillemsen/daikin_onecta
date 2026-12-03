@@ -309,7 +309,7 @@
         "name": "Consumul lunar de gaz pentru răcire"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Puterea termică lunară de răcire"
+        "name": "Energia termică lunară de răcire"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Consumul săptămânal de energie electrică pentru răcire"
@@ -324,7 +324,7 @@
         "name": "Consumul anual de gaz pentru răcire"
       },
       "coolingyearlythermaloutput": {
-        "name": "Puterea termică anuală de răcire"
+        "name": "Energia termică anuală de răcire"
       },
       "currentpowerconsumption": {
         "name": "Consumul actual de energie"
@@ -363,7 +363,7 @@
         "name": "Consumul lunar de gaz pentru încălzire"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Puterea termică lunară de încălzire"
+        "name": "Energia termică lunară de încălzire"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Consumul săptămânal de energie electrică pentru încălzire"
@@ -378,7 +378,7 @@
         "name": "Consumul anual de gaze pentru încălzire"
       },
       "heatingyearlythermaloutput": {
-        "name": "Puterea termică anuală de încălzire"
+        "name": "Energia termică anuală de încălzire"
       },
       "heatupmode": {
         "name": "Mod de încălzire",

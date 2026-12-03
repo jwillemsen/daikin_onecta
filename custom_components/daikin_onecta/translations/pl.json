@@ -309,7 +309,7 @@
         "name": "Miesięczne zużycie gazu na chłodzenie"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Miesięczna wydajność chłodnicza"
+        "name": "Miesięczna energia chłodnicza"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Tygodniowe zużycie energii elektrycznej na chłodzenie"
@@ -324,7 +324,7 @@
         "name": "Roczne zużycie gazu na chłodzenie"
       },
       "coolingyearlythermaloutput": {
-        "name": "Roczna wydajność chłodnicza"
+        "name": "Roczna energia chłodnicza"
       },
       "currentpowerconsumption": {
         "name": "Aktualne zużycie energii"
@@ -363,7 +363,7 @@
         "name": "Miesięczne zużycie gazu na ogrzewanie"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Miesięczna wydajność grzewcza"
+        "name": "Miesięczna energia grzewcza"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Tygodniowe zużycie energii elektrycznej na ogrzewanie"
@@ -378,7 +378,7 @@
         "name": "Roczne zużycie gazu na ogrzewanie"
       },
       "heatingyearlythermaloutput": {
-        "name": "Roczna wydajność grzewcza"
+        "name": "Roczna energia grzewcza"
       },
       "heatupmode": {
         "name": "Tryb nagrzewania",

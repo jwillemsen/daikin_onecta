@@ -309,7 +309,7 @@
         "name": "Mesečna poraba plina za hlajenje"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Mesečna hladilna moč"
+        "name": "Mesečna energija hlajenja"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Tedenska poraba elektrike za hlajenje"
@@ -324,7 +324,7 @@
         "name": "Letna poraba plina za hlajenje"
       },
       "coolingyearlythermaloutput": {
-        "name": "Letna hladilna moč"
+        "name": "Letna energija hlajenja"
       },
       "currentpowerconsumption": {
         "name": "Trenutna poraba energije"
@@ -363,7 +363,7 @@
         "name": "Mesečna poraba plina za ogrevanje"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Mesečna ogrevalna moč"
+        "name": "Mesečna toplotna energija ogrevanja"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Tedenska poraba elektrike za ogrevanje"
@@ -378,7 +378,7 @@
         "name": "Letna poraba plina za ogrevanje"
       },
       "heatingyearlythermaloutput": {
-        "name": "Letna ogrevalna moč"
+        "name": "Letna toplotna energija ogrevanja"
       },
       "heatupmode": {
         "name": "Način segrevanja",

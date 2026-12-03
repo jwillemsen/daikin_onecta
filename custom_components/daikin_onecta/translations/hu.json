@@ -309,7 +309,7 @@
         "name": "Hűtés havi gázfogyasztás"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Hűtés havi hőteljesítmény"
+        "name": "Hűtés havi hőenergia"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Hűtés heti villamosenergia-fogyasztás"
@@ -324,7 +324,7 @@
         "name": "Hűtés éves gázfogyasztás"
       },
       "coolingyearlythermaloutput": {
-        "name": "Hűtés éves hőteljesítmény"
+        "name": "Hűtés éves hőenergia"
       },
       "currentpowerconsumption": {
         "name": "Aktuális teljesítményfelvétel"
@@ -363,7 +363,7 @@
         "name": "Fűtés havi gázfogyasztás"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Fűtés havi hőteljesítmény"
+        "name": "Fűtés havi hőenergia"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Fűtés heti villamosenergia-fogyasztás"
@@ -378,7 +378,7 @@
         "name": "Fűtés éves gázfogyasztás"
       },
       "heatingyearlythermaloutput": {
-        "name": "Fűtés éves hőteljesítmény"
+        "name": "Fűtés éves hőenergia"
       },
       "heatupmode": {
         "name": "Felfűtési mód",

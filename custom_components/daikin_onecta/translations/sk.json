@@ -309,7 +309,7 @@
         "name": "Mesačná spotreba plynu pri chladení"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Mesačný chladiaci výkon"
+        "name": "Mesačná energia na chladenie"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Týždenná spotreba elektriny pri chladení"
@@ -324,7 +324,7 @@
         "name": "Ročná spotreba plynu pri chladení"
       },
       "coolingyearlythermaloutput": {
-        "name": "Ročný chladiaci výkon"
+        "name": "Ročná energia na chladenie"
       },
       "currentpowerconsumption": {
         "name": "Aktuálna spotreba energie"
@@ -363,7 +363,7 @@
         "name": "Mesačná spotreba plynu pri vykurovaní"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Mesačný vykurovací výkon"
+        "name": "Mesačná tepelná energia na vykurovanie"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Týždenná spotreba elektriny pri vykurovaní"
@@ -378,7 +378,7 @@
         "name": "Ročná spotreba plynu pri vykurovaní"
       },
       "heatingyearlythermaloutput": {
-        "name": "Ročný vykurovací výkon"
+        "name": "Ročná tepelná energia na vykurovanie"
       },
       "heatupmode": {
         "name": "Režim ohrievania",

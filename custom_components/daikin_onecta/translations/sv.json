@@ -309,7 +309,7 @@
         "name": "Månadsvis gasförbrukning för kyla"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Månadsvis termisk effekt för kyla"
+        "name": "Månadsvis termisk energi för kyla"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Veckovis energiförbrukning för kyla"
@@ -324,7 +324,7 @@
         "name": "Årlig gasförbrukning för kyla"
       },
       "coolingyearlythermaloutput": {
-        "name": "Årlig termisk effekt för kyla"
+        "name": "Årlig termisk energi för kyla"
       },
       "currentpowerconsumption": {
         "name": "Aktuell effektförbrukning"
@@ -363,7 +363,7 @@
         "name": "Månadsvis gasförbrukning för värme"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Månadsvis termisk effekt för värme"
+        "name": "Månadsvis termisk energi för värme"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Veckovis energiförbrukning för värme"
@@ -378,7 +378,7 @@
         "name": "Årlig gasförbrukning för värme"
       },
       "heatingyearlythermaloutput": {
-        "name": "Årlig termisk effekt för värme"
+        "name": "Årlig termisk energi för värme"
       },
       "heatupmode": {
         "name": "Uppvärmningsläge",

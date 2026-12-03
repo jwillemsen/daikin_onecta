@@ -309,7 +309,7 @@
         "name": "Månedligt gasforbrug til køling"
       },
       "coolingmonthlythermaloutput": {
-        "name": "Månedlig termisk ydelse ved køling"
+        "name": "Månedlig termisk energi ved køling"
       },
       "coolingweeklyelectricalconsumption": {
         "name": "Ugentligt elforbrug til køling"
@@ -324,7 +324,7 @@
         "name": "Årligt gasforbrug til køling"
       },
       "coolingyearlythermaloutput": {
-        "name": "Årlig termisk ydelse ved køling"
+        "name": "Årlig termisk energi ved køling"
       },
       "currentpowerconsumption": {
         "name": "Aktuelt strømforbrug"
@@ -363,7 +363,7 @@
         "name": "Månedligt gasforbrug til opvarmning"
       },
       "heatingmonthlythermaloutput": {
-        "name": "Månedlig termisk ydelse ved opvarmning"
+        "name": "Månedlig termisk energi ved opvarmning"
       },
       "heatingweeklyelectricalconsumption": {
         "name": "Ugentligt elforbrug til opvarmning"
@@ -378,7 +378,7 @@
         "name": "Årligt gasforbrug til opvarmning"
       },
       "heatingyearlythermaloutput": {
-        "name": "Årlig termisk ydelse ved opvarmning"
+        "name": "Årlig termisk energi ved opvarmning"
       },
       "heatupmode": {
         "name": "Opvarmningstilstand",
