@@ -1,39 +1,27 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Kontoen er allerede konfigurert",
       "invalid_token": "Ugyldig eller utløpt token; konfigurer integrasjonen på nytt.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Mislyktes på grunn av en uventet feil.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Komponenten er ikke konfigurert, vennligst følg dokumentasjonen",
       "wrong_account": "Sørg for at du konfigurerer på nytt mot samme konto."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Vellykket godkjenning"
     },
     "step": {
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Applikasjonslegitimasjon"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "Legitimasjonen du vil bruke for å autentisere."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Velg godkjenningsmetode"
       },
       "reauth_confirm": {
         "description": "Daikin Onecta-integrasjonen må autentisere kontoen din på nytt",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Autentisering er utløpt for {name}"
       }
     }
   },
@@ -43,7 +31,7 @@
         "name": "Sommertid aktivert"
       },
       "iscoolheatmaster": {
-        "name": "Er kjøl-\/varmemaster"
+        "name": "Er kjøl-/varmemaster"
       },
       "isfirmwareupdatesupported": {
         "name": "Støttes firmware-oppdatering"
@@ -84,11 +72,6 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
               "quiet": "Stille"
             }
           },
@@ -103,34 +86,6 @@
               "floorheatingairflow": "Gulvvarme-luftstrøm",
               "off": "Stopp",
               "on": "Sving",
-              "windnice": "Komfortabel luftstrøm"
-            }
-          }
-        }
-      },
-      "roomtemperature": {
-        "state_attributes": {
-          "fan_mode": {
-            "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
-              "quiet": "Stille"
-            }
-          },
-          "swing_horizontal_mode": {
-            "state": {
-              "stop": "Stopp",
-              "swing": "Sving"
-            }
-          },
-          "swing_mode": {
-            "state": {
-              "floorheatingairflow": "Gulvvarme-luftstrøm",
-              "stop": "Stopp",
-              "swing": "Sving",
               "windnice": "Komfortabel luftstrøm"
             }
           }
@@ -177,13 +132,10 @@
         "name": "Årlig gassforbruk kjøling"
       },
       "datetime": {
-        "name": "Dato\/tid"
+        "name": "Dato/tid"
       },
       "deltad": {
         "name": "DeltaD"
-      },
-      "drykeepsetting": {
-        "name": "Innstilling for tørr oppbevaring"
       },
       "errorcode": {
         "name": "Feilkode"
@@ -230,9 +182,6 @@
       "leavingwatertemperature": {
         "name": "Utgående vanntemperatur"
       },
-      "onoffmode": {
-        "name": "Av\/På-modus"
-      },
       "operationmode": {
         "name": "Driftsmodus"
       },
@@ -247,9 +196,6 @@
       },
       "pm25concentration": {
         "name": "PM2,5-konsentrasjon"
-      },
-      "powerfulmode": {
-        "name": "Kraftig modus"
       },
       "ratelimitremainingday": {
         "name": "Gjenstår i dag"
@@ -295,21 +241,6 @@
       "streamermode": {
         "name": "Streamer-modus"
       }
-    }
-  },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Du har nådd din daglige grense for anrop til Daikin Cloud. Kontroller pollefrekvensen i Daikin Onecta-konfigurasjonen.",
-      "title": "Daglig begrenset frekvens nådd"
-    },
-    "minute_rate_limit": {
-      "description": "Du har nådd din minutt-baserte grense for anrop til Daikin Cloud. Ikke gjør så mange anrop til Daikin-enhetene på ett minutt.",
-      "title": "Minutt-basert begrenset frekvens nådd"
     }
   },
   "options": {

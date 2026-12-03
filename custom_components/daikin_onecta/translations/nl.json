@@ -1,39 +1,27 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Account is al geconfigureerd",
       "invalid_token": "Ongeldige of verlopen token; configureer de integratie opnieuw.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Mislukt door een onverwachte fout.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Integratie niet geconfigureerd. Raadpleeg de documentatie.",
       "wrong_account": "Zorg dat je opnieuw configureert met hetzelfde account."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Authenticatie geslaagd"
     },
     "step": {
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Inloggegevens van applicatie"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "De inloggegevens waarmee je wilt authenticeren."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Kies een authenticatiemethode"
       },
       "reauth_confirm": {
         "description": "De Daikin Onecta integratie moet je account opnieuw authenticeren",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Authenticatie is verlopen voor {name}"
       }
     }
   },
@@ -43,7 +31,7 @@
         "name": "Zomertijd ingeschakeld"
       },
       "iscoolheatmaster": {
-        "name": "Is koelen\/verwarmen‑master"
+        "name": "Is koelen/verwarmen‑master"
       },
       "isfirmwareupdatesupported": {
         "name": "Ondersteunt firmware‑update"
@@ -84,11 +72,6 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
               "quiet": "Stil"
             }
           },
@@ -103,34 +86,6 @@
               "floorheatingairflow": "Vloerverwarming‑luchtstroom",
               "off": "Stop",
               "on": "Zwenken",
-              "windnice": "Comfort‑luchtstroom"
-            }
-          }
-        }
-      },
-      "roomtemperature": {
-        "state_attributes": {
-          "fan_mode": {
-            "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
-              "quiet": "Stil"
-            }
-          },
-          "swing_horizontal_mode": {
-            "state": {
-              "stop": "Stop",
-              "swing": "Zwenken"
-            }
-          },
-          "swing_mode": {
-            "state": {
-              "floorheatingairflow": "Vloerverwarming‑luchtstroom",
-              "stop": "Stop",
-              "swing": "Zwenken",
               "windnice": "Comfort‑luchtstroom"
             }
           }
@@ -189,13 +144,10 @@
         "name": "Huidig verbruik"
       },
       "datetime": {
-        "name": "Datum\/tijd"
+        "name": "Datum/tijd"
       },
       "deltad": {
         "name": "DeltaD"
-      },
-      "drykeepsetting": {
-        "name": "Dry‑keep‑instelling"
       },
       "errorcode": {
         "name": "Foutcode"
@@ -248,9 +200,6 @@
       "leavingwatertemperature": {
         "name": "Vertrekkende water temperatuur"
       },
-      "onoffmode": {
-        "name": "Aan\/uit‑modus"
-      },
       "operationmode": {
         "name": "Bedrijfsmodus"
       },
@@ -265,9 +214,6 @@
       },
       "pm25concentration": {
         "name": "PM2,5‑concentratie"
-      },
-      "powerfulmode": {
-        "name": "Powerful‑modus"
       },
       "ratelimitremainingday": {
         "name": "Resterend per dag"
@@ -333,32 +279,8 @@
     "air_purifier_turn_on_failed": {
       "message": "Mislukt om {device} in te schakelen."
     },
-    "climate_set_fan_mode_failed": {
-      "message": "Mislukt om de ventilatormodus in te stellen voor {device}"
-    },
-    "climate_set_hvac_mode_failed": {
-      "message": "Mislukt om de HVAC-modus in te stellen voor {device}"
-    },
-    "climate_set_preset_mode_failed": {
-      "message": "Mislukt om de voorgeprogrammeerde modus voor {device} in te stellen."
-    },
-    "climate_set_swing_mode_failed": {
-      "message": "Mislukt om de swingmodus voor {device} in te stellen."
-    },
-    "climate_set_temperature_failed": {
-      "message": "Mislukt om de temperatuur voor {device} in te stellen."
-    },
-    "climate_turn_off_failed": {
-      "message": "Mislukt om {device} uit te zetten."
-    },
-    "climate_turn_on_failed": {
-      "message": "Mislukt om {device} aan te zetten."
-    },
     "firmware_install_failed": {
       "message": "Mislukt om firmware te installeren op {device}"
-    },
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
     },
     "schedule_select_failed": {
       "message": "Mislukt om schema te selecteren voor {device}"
@@ -380,16 +302,6 @@
     },
     "water_heater_turn_on_failed": {
       "message": "Inschakelen is mislukt voor {device}"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Je hebt je dagelijkse limiet voor verzoeken naar de Daikin Cloud bereikt, controleer de poll‑frequentie in de Daikin Onecta‑configuratie.",
-      "title": "De dagelijkse limiet is bereikt"
-    },
-    "minute_rate_limit": {
-      "description": "Je hebt je limiet per minuut voor verzoeken naar de Daikin Cloud bereikt, maak niet zoveel oproepen naar je Daikin‑apparaten binnen één minuut.",
-      "title": "De limiet per minuut is bereikt"
     }
   },
   "options": {

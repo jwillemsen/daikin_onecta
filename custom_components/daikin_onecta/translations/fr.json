@@ -1,39 +1,27 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Le compte est déjà configuré",
       "invalid_token": "Jeton invalide ou expiré ; veuillez reconfigurer l'intégration.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Échec en raison d'une erreur inattendue.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Le composant n'est pas configuré. Veuillez suivre la documentation.",
       "wrong_account": "Veuillez vous assurer de reconfigurer le même compte."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Authentification réussie"
     },
     "step": {
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Identifiants d'application"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "Les identifiants que vous souhaitez utiliser pour vous authentifier."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Choisir la méthode d'authentification"
       },
       "reauth_confirm": {
         "description": "L'intégration Daikin Onecta doit ré-authentifier votre compte",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "L'authentification a expiré pour {name}"
       }
     }
   },
@@ -43,7 +31,7 @@
         "name": "Heure d'été activée"
       },
       "iscoolheatmaster": {
-        "name": "est maître du chauffage\/refroidissement"
+        "name": "est maître du chauffage/refroidissement"
       },
       "isfirmwareupdatesupported": {
         "name": "La mise à jour du firmware est-elle prise en charge ?"
@@ -81,11 +69,6 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
               "quiet": "Silencieux"
             }
           },
@@ -100,34 +83,6 @@
               "floorheatingairflow": "Flux d'air chauffage au sol",
               "off": "Arrêt",
               "on": "Oscillation",
-              "windnice": "Flux d'air Confort"
-            }
-          }
-        }
-      },
-      "roomtemperature": {
-        "state_attributes": {
-          "fan_mode": {
-            "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
-              "quiet": "Silencieux"
-            }
-          },
-          "swing_horizontal_mode": {
-            "state": {
-              "stop": "Arrêt",
-              "swing": "Oscillation"
-            }
-          },
-          "swing_mode": {
-            "state": {
-              "floorheatingairflow": "Flux d'air chauffage au sol",
-              "stop": "Arrêt",
-              "swing": "Oscillation",
               "windnice": "Flux d'air Confort"
             }
           }
@@ -202,21 +157,6 @@
       "firmwareupdate": {
         "name": "mise a jour du firmware"
       }
-    }
-  },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Vous avez atteint votre limite quotidienne d'accès au Cloud Daikin. Vérifiez la fréquence d'interrogation dans la configuration de Daikin Onecta.",
-      "title": "La limite quotidienne a été atteinte"
-    },
-    "minute_rate_limit": {
-      "description": "Vous avez atteint votre limite de requêtes par minute vers le Cloud Daikin. Réduisez le nombre d'appels à vos appareils Daikin.",
-      "title": "La limite de requêtes par minute a été atteinte"
     }
   },
   "options": {

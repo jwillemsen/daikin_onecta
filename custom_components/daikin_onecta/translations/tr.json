@@ -1,39 +1,27 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Hesap zaten yapılandırılmış",
       "invalid_token": "Geçersiz veya süresi dolmuş erişim anahtarı; lütfen entegrasyonu yeniden yapılandırın.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Beklenmeyen bir hata nedeniyle başarısız oldu.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Bileşen yapılandırılmamış. Lütfen belgeleri takip edin.",
       "wrong_account": "Lütfen aynı hesap üzerinden yeniden yapılandırdığınızdan emin olun."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Başarıyla doğrulandı"
     },
     "step": {
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Başvuru kimlik bilgileri"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "Kimlik doğrulaması için kullanmak istediğiniz kimlik bilgileri."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Kimlik doğrulama yöntemini seç"
       },
       "reauth_confirm": {
         "description": "Daikin Onecta entegrasyonunun hesabınızın kimliğini yeniden doğrulaması gerekiyor",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "{name} için kimlik doğrulamanın süresi doldu"
       }
     }
   },
@@ -43,7 +31,7 @@
         "name": "Yaz saati uygulaması etkin"
       },
       "iscoolheatmaster": {
-        "name": "Soğutma\/ısıtma ana ünitesi mi"
+        "name": "Soğutma/ısıtma ana ünitesi mi"
       },
       "isfirmwareupdatesupported": {
         "name": "Ürün yazılımı güncellemesi destekleniyor mu"
@@ -84,11 +72,6 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
               "quiet": "Sessiz"
             }
           },
@@ -103,34 +86,6 @@
               "floorheatingairflow": "Yerden ısıtma hava akışı",
               "off": "Salınım kapalı",
               "on": "Salınım",
-              "windnice": "Konfor hava akışı"
-            }
-          }
-        }
-      },
-      "roomtemperature": {
-        "state_attributes": {
-          "fan_mode": {
-            "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
-              "quiet": "Sessiz"
-            }
-          },
-          "swing_horizontal_mode": {
-            "state": {
-              "stop": "Salınım kapalı",
-              "swing": "Salınım"
-            }
-          },
-          "swing_mode": {
-            "state": {
-              "floorheatingairflow": "Yerden ısıtma hava akışı",
-              "stop": "Salınım kapalı",
-              "swing": "Salınım",
               "windnice": "Konfor hava akışı"
             }
           }
@@ -177,13 +132,10 @@
         "name": "Soğutma yıllık gaz tüketimi"
       },
       "datetime": {
-        "name": "Tarih\/saat"
+        "name": "Tarih/saat"
       },
       "deltad": {
         "name": "Delta D"
-      },
-      "drykeepsetting": {
-        "name": "Kuru tutma ayarı"
       },
       "errorcode": {
         "name": "Hata kodu"
@@ -230,9 +182,6 @@
       "leavingwatertemperature": {
         "name": "Çıkış suyu sıcaklığı"
       },
-      "onoffmode": {
-        "name": "Açık\/kapalı durumu"
-      },
       "operationmode": {
         "name": "Çalışma modu"
       },
@@ -247,9 +196,6 @@
       },
       "pm25concentration": {
         "name": "PM2.5 konsantrasyonu"
-      },
-      "powerfulmode": {
-        "name": "Güçlü mod"
       },
       "ratelimitremainingday": {
         "name": "Günlük kalan istek hakkı"
@@ -300,21 +246,6 @@
       "firmwareupdate": {
         "name": "Ürün yazılımı güncellemesi"
       }
-    }
-  },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Daikin Cloud için günlük istek sınırınıza ulaştınız, Daikin Onecta yapılandırmasındaki yoklama sıklığınızı gözden geçirin.",
-      "title": "Günlük istek sınırına ulaşıldı"
-    },
-    "minute_rate_limit": {
-      "description": "Daikin Cloud için dakikalık istek sınırınıza ulaştınız, Daikin cihazlarınıza bir dakika içinde bu kadar çok çağrı yapmayın.",
-      "title": "Dakikalık istek sınırına ulaşıldı"
     }
   },
   "options": {

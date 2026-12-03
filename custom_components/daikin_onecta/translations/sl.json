@@ -1,39 +1,21 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Račun že nastavljen",
       "invalid_token": "Neveljaven ali potekel žeton; prosimo, ponovno konfigurirajte integracijo.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Neuspešno zaradi nepričakovane napake.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Komponenta ni konfigurirana. Prosimo, upoštevajte dokumentacijo.",
       "wrong_account": "Prepričajte se, da znova konfigurirate isti račun."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Uspešno preverjen"
     },
     "step": {
       "pick_implementation": {
-        "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
-        },
-        "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
-        },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Izberite način preverjanja pristnosti"
       },
       "reauth_confirm": {
         "description": "Integracija Daikin Onecta mora znova overiti vaš račun",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Preverjanje pristnosti za {name} je poteklo"
       }
     }
   },
@@ -48,31 +30,6 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
-              "quiet": "Tiho"
-            }
-          },
-          "swing_mode": {
-            "state": {
-              "floorheatingairflow": "Tlačni tok ogrevanja",
-              "windnice": "Tok udobja"
-            }
-          }
-        }
-      },
-      "roomtemperature": {
-        "state_attributes": {
-          "fan_mode": {
-            "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
               "quiet": "Tiho"
             }
           },
@@ -89,21 +46,6 @@
       "sgtin": {
         "name": "SGTIN"
       }
-    }
-  },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Dosegli ste dnevno omejitev hitrosti v storitvi Daikin Cloud, preverite frekvenco anketiranja v nastavitvah Daikin Onecta.",
-      "title": "Dnevna omejitev hitrosti je dosežena"
-    },
-    "minute_rate_limit": {
-      "description": "Dosegli ste omejitev hitrosti na minuto v storitvi Daikin Cloud, ne delajte toliko klicev k svojim napravam Daikin v eni minuti.",
-      "title": "Omejitev hitrosti na minuto je dosežena"
     }
   },
   "options": {

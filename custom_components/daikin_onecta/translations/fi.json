@@ -1,39 +1,21 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Tili on jo määritetty",
       "invalid_token": "Virheellinen tai vanhentunut tunnus; määritä integrointi uudelleen.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Epäonnistui odottamattoman virheen vuoksi.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Komponenttia ei ole määritetty. Seuraa dokumentaatiota.",
       "wrong_account": "Varmista, että määrität uudelleen saman tilin."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Todennettu onnistuneesti"
     },
     "step": {
       "pick_implementation": {
-        "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
-        },
-        "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
-        },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Valitse todennusmenetelmä"
       },
       "reauth_confirm": {
         "description": "Daikin Onecta -integraation on todennettava tilisi uudelleen",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Todennus vanhentui kohteella {name}"
       }
     }
   },
@@ -43,7 +25,7 @@
         "name": "Kesäaika käytössä"
       },
       "iscoolheatmaster": {
-        "name": "Onko jäähdytys\/lämmitys päätila"
+        "name": "Onko jäähdytys/lämmitys päätila"
       },
       "isfirmwareupdatesupported": {
         "name": "Onko laiteohjelmiston päivitys tuettu"
@@ -84,11 +66,6 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
               "quiet": "Hiljainen"
             }
           },
@@ -103,34 +80,6 @@
               "floorheatingairflow": "Lattialämmityksen ilmavirta",
               "off": "Pysäytä",
               "on": "Heiluritoiminto",
-              "windnice": "Mukavuusilmavirta"
-            }
-          }
-        }
-      },
-      "roomtemperature": {
-        "state_attributes": {
-          "fan_mode": {
-            "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
-              "quiet": "Hiljainen"
-            }
-          },
-          "swing_horizontal_mode": {
-            "state": {
-              "stop": "Pysäytä",
-              "swing": "Heiluritoiminto"
-            }
-          },
-          "swing_mode": {
-            "state": {
-              "floorheatingairflow": "Lattialämmityksen ilmavirta",
-              "stop": "Pysäytä",
-              "swing": "Heiluritoiminto",
               "windnice": "Mukavuusilmavirta"
             }
           }
@@ -177,13 +126,10 @@
         "name": "Jäähdytyksen vuosittainen kaasunkulutus"
       },
       "datetime": {
-        "name": "Päivämäärä\/aika"
+        "name": "Päivämäärä/aika"
       },
       "deltad": {
         "name": "DeltaD"
-      },
-      "drykeepsetting": {
-        "name": "Kuivatusasetus"
       },
       "errorcode": {
         "name": "Virhekoodi"
@@ -230,9 +176,6 @@
       "leavingwatertemperature": {
         "name": "Lähtevän veden lämpötila"
       },
-      "onoffmode": {
-        "name": "Päälle\/pois-tila"
-      },
       "operationmode": {
         "name": "Käyttötila"
       },
@@ -247,9 +190,6 @@
       },
       "pm25concentration": {
         "name": "PM2.5-pitoisuus"
-      },
-      "powerfulmode": {
-        "name": "Tehotila"
       },
       "ratelimitremainingday": {
         "name": "Kyselyjä jäljellä tänään"
@@ -295,21 +235,6 @@
       "streamermode": {
         "name": "Streamer-tila"
       }
-    }
-  },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Olet saavuttanut päivittäisen kyselyrajan Daikin Cloudissa, tarkista kyselytiheys Daikin Onecta -asetuksista.",
-      "title": "Päivittäinen kyselyraja on saavutettu"
-    },
-    "minute_rate_limit": {
-      "description": "Olet saavuttanut minuuttikohtaisen kyselyrajan Daikin Cloudissa, älä tee liian monta kutsua Daikin-laitteisiin yhden minuutin aikana.",
-      "title": "Minuuttikohtainen kyselyraja on saavutettu"
     }
   },
   "options": {

@@ -1,39 +1,18 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Contul a fost configurat deja",
       "invalid_token": "Token invalid sau expirat; vă rugăm să reconfigurați integrarea.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Eroare neașteptată",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Componenta nu este configurată. Te rugăm să urmezi instrucțiunile din documentație.",
       "wrong_account": "Asigurați-vă că reconfigurați pentru același cont."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Autentificare realizată cu succes"
     },
     "step": {
-      "pick_implementation": {
-        "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
-        },
-        "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
-        },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
-      },
       "reauth_confirm": {
         "description": "Integrarea Daikin Onecta trebuie să vă reautentifice contul.",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Autentificarea a expirat pentru {name}"
       }
     }
   },
@@ -43,7 +22,7 @@
         "name": "Ora de vară a fost activată"
       },
       "iscoolheatmaster": {
-        "name": "Este master pentru cool\/heat"
+        "name": "Este master pentru cool/heat"
       },
       "isfirmwareupdatesupported": {
         "name": "Update de firmware suportat"
@@ -84,11 +63,6 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
               "quiet": "Silențios"
             }
           },
@@ -103,34 +77,6 @@
               "floorheatingairflow": "Flux de aer prin pardoseală",
               "off": "Oprire oscilare",
               "on": "Oscilare",
-              "windnice": "Airflow confort"
-            }
-          }
-        }
-      },
-      "roomtemperature": {
-        "state_attributes": {
-          "fan_mode": {
-            "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
-              "quiet": "Silențios"
-            }
-          },
-          "swing_horizontal_mode": {
-            "state": {
-              "stop": "Oprire oscilare",
-              "swing": "Oscilare orizontală"
-            }
-          },
-          "swing_mode": {
-            "state": {
-              "floorheatingairflow": "Flux de aer prin pardoseală",
-              "stop": "Oprire oscilare",
-              "swing": "Oscilare",
               "windnice": "Airflow confort"
             }
           }
@@ -189,13 +135,10 @@
         "name": "Puterea termică actuală"
       },
       "datetime": {
-        "name": "Data\/Ora"
+        "name": "Data/Ora"
       },
       "deltad": {
         "name": "DeltaD"
-      },
-      "drykeepsetting": {
-        "name": "Setare menținere uscat"
       },
       "errorcode": {
         "name": "Codul de eroare"
@@ -248,9 +191,6 @@
       "leavingwatertemperature": {
         "name": "Temperatura apei de ieșire"
       },
-      "onoffmode": {
-        "name": "Modul On\/Off"
-      },
       "operationmode": {
         "name": "Modul de operare"
       },
@@ -265,9 +205,6 @@
       },
       "pm25concentration": {
         "name": "Concentrația PM2.5"
-      },
-      "powerfulmode": {
-        "name": "Modul puternic"
       },
       "ratelimitremainingday": {
         "name": "Rate limit zilnic rămas"
@@ -318,21 +255,6 @@
       "firmwareupdate": {
         "name": "Update de firmware"
       }
-    }
-  },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Ai atins limita zilnică de request-uri către Daikin Cloud, verifică frecvența de apelări în configurațiile Daikin Onecta.",
-      "title": "Limita de request-uri per zi a fost atinsă"
-    },
-    "minute_rate_limit": {
-      "description": "Ai atins limita per minut către Daikin Cloud, rărește numărul de request-uri către dispozitivele tale Daikin într-un singur minut.",
-      "title": "Limita de request-uri per minut a fost atinsă"
     }
   },
   "options": {

@@ -1,35 +1,24 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]"
+      "already_configured": "La cuenta ya está configurada",
+      "missing_configuration": "El componente no está configurado. Por favor, sigue la documentación."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Autenticado correctamente"
     },
     "step": {
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Credenciales de la aplicación"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "Las credenciales que quieres utilizar para autenticarte."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Selecciona el método de autenticación"
       },
       "reauth_confirm": {
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Autenticación caducada para {name}"
       }
     }
   },
@@ -46,32 +35,8 @@
     "air_purifier_turn_on_failed": {
       "message": "No se ha podido encender {device}"
     },
-    "climate_set_fan_mode_failed": {
-      "message": "No se ha podido cambiar el modo del ventilador de {device}"
-    },
-    "climate_set_hvac_mode_failed": {
-      "message": "No se ha podido cambiar el modo de climatización de {device}"
-    },
-    "climate_set_preset_mode_failed": {
-      "message": "No se ha podido seleccionar el modo predefinido de {device}"
-    },
-    "climate_set_swing_mode_failed": {
-      "message": "No se ha podido ajustar el modo de oscilación de {device}"
-    },
-    "climate_set_temperature_failed": {
-      "message": "No se ha podido seleccionar la termeratura para {device}"
-    },
-    "climate_turn_off_failed": {
-      "message": "No se ha podido apagar {device}"
-    },
-    "climate_turn_on_failed": {
-      "message": "No se ha podido encender {device}"
-    },
     "firmware_install_failed": {
       "message": "No se ha podido instalar el firmware de {device}"
-    },
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
     },
     "schedule_select_failed": {
       "message": "No se ha podido seleccionar la programación de {device}"
@@ -93,12 +58,6 @@
     },
     "water_heater_turn_on_failed": {
       "message": "No se ha podido encender {device}"
-    }
-  },
-  "issues": {
-    "minute_rate_limit": {
-      "description": "Has alcanzado el límite de solicitudes por minuto a la nube de Daikin. Reduce la frecuencia de las solicitudes a tus dispositivos Daikin",
-      "title": "Se ha alcanzado el límite de solicitudes por minuto"
     }
   },
   "system_health": {

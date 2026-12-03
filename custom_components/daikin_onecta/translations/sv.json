@@ -1,39 +1,27 @@
 {
   "config": {
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_account%]",
-      "already_in_progress": "[%key:common::config_flow::abort::already_in_progress%]",
-      "authorize_url_timeout": "[%key:common::config_flow::abort::oauth2_authorize_url_timeout%]",
+      "already_configured": "Kontot är redan konfigurerat",
       "invalid_token": "Ogiltig eller utgången token; konfigurera om integrationen.",
-      "missing_configuration": "[%key:common::config_flow::abort::oauth2_missing_configuration%]",
-      "no_url_available": "[%key:common::config_flow::abort::oauth2_no_url_available%]",
-      "oauth_error": "[%key:common::config_flow::abort::oauth2_error%]",
-      "oauth_failed": "[%key:common::config_flow::abort::oauth2_failed%]",
-      "oauth_implementation_unavailable": "[%key:common::config_flow::abort::oauth2_implementation_unavailable%]",
-      "oauth_timeout": "[%key:common::config_flow::abort::oauth2_timeout%]",
-      "oauth_unauthorized": "[%key:common::config_flow::abort::oauth2_unauthorized%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "unknown": "Misslyckades på grund av ett oväntat fel.",
-      "user_rejected_authorize": "[%key:common::config_flow::abort::oauth2_user_rejected_authorize%]",
+      "missing_configuration": "Komponenten har inte konfigurerats. Följ dokumentationen.",
       "wrong_account": "Se till att du konfigurerar om mot samma konto."
     },
     "create_entry": {
-      "default": "[%key:common::config_flow::create_entry::authenticated%]"
+      "default": "Autentisering lyckades"
     },
     "step": {
       "pick_implementation": {
         "data": {
-          "implementation": "[%key:common::config_flow::data::implementation%]"
+          "implementation": "Autentiseringsuppgifter för applikation"
         },
         "data_description": {
-          "implementation": "[%key:common::config_flow::description::implementation%]"
+          "implementation": "Uppgifterna du vill använda för autentisering."
         },
-        "title": "[%key:common::config_flow::title::oauth2_pick_implementation%]"
+        "title": "Välj autentiseringsmetod"
       },
       "reauth_confirm": {
         "description": "Daikin Onecta-integrationen behöver autentisera ditt konto igen",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Autentiseringen har upphört att gälla för {name}"
       }
     }
   },
@@ -43,7 +31,7 @@
         "name": "Sommartid aktiv"
       },
       "iscoolheatmaster": {
-        "name": "Är primärenhet för värme\/kyla"
+        "name": "Är primärenhet för värme/kyla"
       },
       "isfirmwareupdatesupported": {
         "name": "Uppdatering stöds"
@@ -84,11 +72,6 @@
         "state_attributes": {
           "fan_mode": {
             "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
               "quiet": "Tyst"
             }
           },
@@ -103,34 +86,6 @@
               "floorheatingairflow": "Golvvärme - luftflöde",
               "off": "Stopp",
               "on": "Svängning",
-              "windnice": "Komfortluftflöde"
-            }
-          }
-        }
-      },
-      "roomtemperature": {
-        "state_attributes": {
-          "fan_mode": {
-            "state": {
-              "1": "1",
-              "2": "2",
-              "3": "3",
-              "4": "4",
-              "5": "5",
-              "quiet": "Tyst"
-            }
-          },
-          "swing_horizontal_mode": {
-            "state": {
-              "stop": "Stopp",
-              "swing": "Svängning"
-            }
-          },
-          "swing_mode": {
-            "state": {
-              "floorheatingairflow": "Golvvärme - luftflöde",
-              "stop": "Stopp",
-              "swing": "Svängning",
               "windnice": "Komfortluftflöde"
             }
           }
@@ -177,13 +132,10 @@
         "name": "Årlig gasförbrukning för kyla"
       },
       "datetime": {
-        "name": "Datum\/Tid"
+        "name": "Datum/Tid"
       },
       "deltad": {
         "name": "DeltaD"
-      },
-      "drykeepsetting": {
-        "name": "Håll torrt"
       },
       "errorcode": {
         "name": "Felkod"
@@ -230,9 +182,6 @@
       "leavingwatertemperature": {
         "name": "Framledningstemperatur"
       },
-      "onoffmode": {
-        "name": "Av\/På läge"
-      },
       "operationmode": {
         "name": "Läge"
       },
@@ -247,9 +196,6 @@
       },
       "pm25concentration": {
         "name": "PM2.5 koncentration"
-      },
-      "powerfulmode": {
-        "name": "Kraftfullt läge"
       },
       "ratelimitremainingday": {
         "name": "Kvarstående anrop idag"
@@ -295,21 +241,6 @@
       "streamermode": {
         "name": "Streamerläge"
       }
-    }
-  },
-  "exceptions": {
-    "oauth2_implementation_unavailable": {
-      "message": "[%key:common::exceptions::oauth2_implementation_unavailable::message%]"
-    }
-  },
-  "issues": {
-    "day_rate_limit": {
-      "description": "Du har nått din dagliga anropsgräns till Daikin Cloud, kontrollera din uppdateringsfrekvens i konfigurationen.",
-      "title": "Den dagliga anropsgränsen har uppnåts."
-    },
-    "minute_rate_limit": {
-      "description": "Du har nått max antal anrop per minut till Daikin Cloud, gör inte så många anrop till dina Daikin enheter på en minut.",
-      "title": "Den minutbaserade anropsgränsen har uppnåts."
     }
   },
   "options": {

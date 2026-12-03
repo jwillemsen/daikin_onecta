@@ -34,11 +34,10 @@ _ALTHERMA_DOMESTIC_HOT_WATER_CHILD_IDENTIFIER = (
 def test_runtime_translations_are_self_contained() -> None:
     """Keep custom-component translations independent of core references."""
     translations = Path("custom_components/daikin_onecta/translations")
+    # Home Assistant translates these through its own translation domain
     untranslated_common_abort_keys = {
-        "already_configured",
         "already_in_progress",
         "authorize_url_timeout",
-        "missing_configuration",
         "no_url_available",
         "oauth_error",
         "oauth_failed",

@@ -4,7 +4,7 @@ import logging
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import DOMAIN as HOMEASSISTANT_DOMAIN, HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import (
     config_entry_oauth2_flow,
@@ -67,7 +67,7 @@ async def async_setup_entry(
         )
     except ImplementationUnavailableError as err:
         raise ConfigEntryNotReady(
-            translation_domain=DOMAIN,
+            translation_domain=HOMEASSISTANT_DOMAIN,
             translation_key="oauth2_implementation_unavailable",
         ) from err
 
