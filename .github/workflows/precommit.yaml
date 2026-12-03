@@ -3,6 +3,8 @@ name: Validate with prek
 # yamllint disable-line rule:truthy
 on:
   push:
+    branches:
+      - master
   pull_request:
   schedule:
     - cron: "0 1 * * SUN"
@@ -16,7 +18,7 @@ jobs:
   prek:
     permissions:
       contents: read
-    runs-on: "ubuntu-slim"
+    runs-on: "ubuntu-latest"
     name: Prek
     steps:
       - name: Check out the repository
@@ -24,17 +26,33 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Python
+        id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.14"
-      - name: Upgrade pip
+      - name: Restore virtual environment
+        id: venv
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/venv
+          key: >-
+            venv-prek-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements_dev.txt', '.github/workflows/constraints.txt') }}
+      - name: Create virtual environment
+        if: steps.venv.outputs.cache-hit != 'true'
         run: |
-          pip install --constraint=.github/workflows/constraints.txt pip
-          pip --version
-      - name: Install development tools
-        run: |
-          pip install --constraint=.github/workflows/constraints.txt \
+          python -m venv ~/venv
+          ~/venv/bin/pip install --constraint=.github/workflows/constraints.txt pip
+          ~/venv/bin/pip install --constraint=.github/workflows/constraints.txt \
             -r requirements_dev.txt
+      # Save right after installing, so failing checks don't discard the cache
+      - name: Save virtual environment
+        if: steps.venv.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/venv
+          key: ${{ steps.venv.outputs.cache-primary-key }}
+      - name: Activate virtual environment
+        run: echo "$HOME/venv/bin" >> "$GITHUB_PATH"
       - name: Run prek on all files
         run: |
           prek run --all-files --show-diff-on-failure --color=always
