@@ -1516,3 +1516,77 @@ async def test_device_registered_before_platform_setup(
         )
         is not None
     )
+
+
+async def test_gateway_without_points_keeps_registry_metadata(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Keep known metadata while an offline gateway reports no points."""
+    await _async_setup_fixture(hass, config_entry, "ururu")
+    coordinator = config_entry.runtime_data
+    device = next(iter(coordinator.data.values()))
+    name = device.name
+    entry = device_registry.async_get_device_by_identifier(
+        (DOMAIN, device.id), config_entry.entry_id
+    )
+    assert entry is not None
+    assert entry.connections
+    offline = deepcopy(device.device)
+    offline.management_points = []
+    offline.cloud_connection.value = False
+    mock_onecta_client.get_gateway_devices.return_value = [offline]
+
+    for _ in range(2):
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+        assert not device.available
+        assert device.name == name
+        assert device_registry.async_get(entry.id) == entry
+
+    # The registry entry also survives a restart while the gateway is offline.
+    await hass.config_entries.async_unload(config_entry.entry_id)
+    await _async_setup_fixture(hass, config_entry, "ururu", gateway_devices=[offline])
+    assert device_registry.async_get(entry.id) == entry
+
+
+@pytest.mark.parametrize("old_gateway_present", [False, True])
+async def test_gateways_with_same_mac_address_are_not_merged(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    mock_onecta_client: MockOnectaClient,
+    old_gateway_present: bool,
+) -> None:
+    """Register a gateway that Daikin replaced under a new ID separately."""
+    await _async_setup_fixture(hass, config_entry, "ururu")
+    coordinator = config_entry.runtime_data
+    old_gateway = next(iter(coordinator.data.values())).device
+    old_entry = device_registry.async_get_device_by_identifier(
+        (DOMAIN, old_gateway.id), config_entry.entry_id
+    )
+    assert old_entry is not None
+    connections = old_entry.connections
+    assert connections
+    new_gateway = deepcopy(old_gateway)
+    new_gateway.id = "new-gateway"
+    mock_onecta_client.get_gateway_devices.return_value = [
+        *([old_gateway] if old_gateway_present else []),
+        new_gateway,
+    ]
+
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    old_entry = device_registry.async_get(old_entry.id)
+    new_entry = device_registry.async_get_device_by_identifier(
+        (DOMAIN, new_gateway.id), config_entry.entry_id
+    )
+    assert old_entry is not None
+    assert new_entry is not None
+    assert old_entry.identifiers == {(DOMAIN, old_gateway.id)}
+    assert new_entry.identifiers == {(DOMAIN, new_gateway.id)}
+    assert old_entry.connections == (connections if old_gateway_present else set())
+    assert new_entry.connections == (set() if old_gateway_present else connections)

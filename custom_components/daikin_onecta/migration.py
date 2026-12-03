@@ -181,6 +181,54 @@ def remove_obsolete_v5_entities(
             registry.async_remove(entry.entity_id)
 
 
+def is_missing_v5_management_points(
+    hass: HomeAssistant, config_entry: ConfigEntry, device: DaikinOnectaDevice
+) -> bool:
+    """Return whether only the gateway point of a larger v5 gateway is reported.
+
+    Some gateways, such as the HomeHub, really have no other management points.
+    """
+    points = device.device.management_points
+    if any(point.management_point_type != "gateway" for point in points):
+        return False
+    gateway_identifiers = {device.id, f"{device.id}gateway"}
+    for point in points:
+        gateway_identifiers.update(
+            (
+                f"{device.id}{point.embedded_id}",
+                management_point_unique_id(device.id, point.embedded_id),
+            )
+        )
+    return any(
+        domain == DOMAIN
+        and identifier.startswith(device.id)
+        and identifier not in gateway_identifiers
+        for device_entry in dr.async_entries_for_config_entry(
+            dr.async_get(hass), config_entry.entry_id
+        )
+        for domain, identifier in device_entry.identifiers
+    )
+
+
+def move_entity_to_device(
+    hass: HomeAssistant, entity_entry: er.RegistryEntry, device_id: str
+) -> None:
+    """Move an entity to another device, keeping it disabled.
+
+    Home Assistant enables an entity that was disabled through its device when it
+    moves to an enabled device.
+    """
+    er.async_get(hass).async_update_entity(
+        entity_entry.entity_id,
+        device_id=device_id,
+        disabled_by=(
+            er.RegistryEntryDisabler.USER
+            if entity_entry.disabled_by is er.RegistryEntryDisabler.DEVICE
+            else entity_entry.disabled_by
+        ),
+    )
+
+
 def remove_obsolete_v5_devices(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
@@ -212,9 +260,7 @@ def remove_obsolete_v5_devices(
             for entity_entry in er.async_entries_for_device(
                 entity_registry, obsolete_entry.id, include_disabled_entities=True
             ):
-                entity_registry.async_update_entity(
-                    entity_entry.entity_id, device_id=gateway_entry.id
-                )
+                move_entity_to_device(hass, entity_entry, gateway_entry.id)
             # Keep the user's organization of the device that disappears.
             gateway_entry = (
                 device_registry.async_update_device(

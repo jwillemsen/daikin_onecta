@@ -122,15 +122,16 @@ async def async_unload_entry(
     await hass.config_entries.async_unload_platforms_or_raise(config_entry, PLATFORMS)
 
 
-def _daikin_device_identifier(device_entry: AnyDeviceEntry) -> str | None:
-    """Return the first Daikin identifier from a registry device."""
-    return next(
-        (
-            identifier
-            for domain, identifier in device_entry.identifiers
-            if domain == DOMAIN
-        ),
-        None,
+def _daikin_device_identifiers(device_entry: AnyDeviceEntry) -> list[str]:
+    """Return the Daikin identifiers of a registry device.
+
+    A gateway device can have several when version 5 merged a gateway that Daikin
+    replaced under a new ID.
+    """
+    return sorted(
+        identifier
+        for domain, identifier in device_entry.identifiers
+        if domain == DOMAIN
     )
 
 
@@ -142,9 +143,9 @@ async def async_remove_config_entry_device(
     """Allow removal of empty child devices or devices absent from the account."""
     if config_entry.state is not ConfigEntryState.LOADED:
         return False
-    gateway_id = _daikin_device_identifier(device_entry)
+    identifiers = _daikin_device_identifiers(device_entry)
     account_id = account_identifier(config_entry)
-    if gateway_id is None or gateway_id == account_device_identifier(account_id):
+    if not identifiers or account_device_identifier(account_id) in identifiers:
         return False
 
     parent_device_id = (
@@ -158,22 +159,37 @@ async def async_remove_config_entry_device(
         )
         if parent_device is None:
             return False
-        parent_gateway_id = _daikin_device_identifier(parent_device)
-        if parent_gateway_id is None:
+        child_point = next(
+            (
+                (parent_gateway_id, identifier.removeprefix(child_prefix))
+                for parent_gateway_id in _daikin_device_identifiers(parent_device)
+                for identifier in identifiers
+                if identifier.startswith(
+                    child_prefix := management_point_unique_id(parent_gateway_id, "")
+                )
+            ),
+            None,
+        )
+        if child_point is None:
             return False
-        child_prefix = management_point_unique_id(parent_gateway_id, "")
-        if not gateway_id.startswith(child_prefix):
-            return False
-        embedded_id = gateway_id[len(child_prefix) :]
         if not er.async_entries_for_device(
             er.async_get(hass), device_entry.id, include_disabled_entities=True
         ):
             return config_entry.runtime_data.last_update_success
         return await _async_gateway_or_point_confirmed_absent(
-            config_entry, parent_gateway_id, embedded_id
+            config_entry, *child_point
         )
 
-    return await _async_gateway_or_point_confirmed_absent(config_entry, gateway_id)
+    coordinator = config_entry.runtime_data
+    if any(
+        _cached_device_removal_result(coordinator, gateway_id, None) is False
+        for gateway_id in identifiers
+    ):
+        return False
+    for gateway_id in identifiers:
+        if not await _async_gateway_or_point_confirmed_absent(config_entry, gateway_id):
+            return False
+    return True
 
 
 async def _async_gateway_or_point_confirmed_absent(

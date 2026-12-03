@@ -79,6 +79,7 @@ class DaikinOnectaDevice:
         """Initialize a new Daikin Onecta Device."""
         self.device = device
         self._is_present_in_cloud = True
+        self._had_management_points = bool(device.management_points)
         self.id: str = device.id
         self.name: str = device.display_name
         self.ha_device_id: str | None = None
@@ -106,7 +107,10 @@ class DaikinOnectaDevice:
         """Overwrite cloud data and return whether device metadata changed."""
         previous_metadata = self._metadata()
         self.device = device
-        self.name = device.display_name
+        self._had_management_points |= bool(device.management_points)
+        if device.management_points or not self._had_management_points:
+            # An offline gateway can lack the point that holds its name.
+            self.name = device.display_name
         self._is_present_in_cloud = True
         return previous_metadata != self._metadata()
 
