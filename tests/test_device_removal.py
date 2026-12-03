@@ -685,3 +685,72 @@ async def test_remove_gateway_when_unloaded_is_rejected(
     )
 
     assert not await async_remove_config_entry_device(hass, config_entry, device_entry)
+
+
+async def test_remove_merged_gateway_requires_all_gateways_absent(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Keep a device that v5 merged while one of its gateways is present."""
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    gateway_id = next(iter(config_entry.runtime_data.data))
+    entry = device_registry.async_get_device_by_identifier(
+        (DOMAIN, gateway_id), config_entry.entry_id
+    )
+    assert entry is not None
+    # Sorts before the present gateway.
+    merged = device_registry.async_update_device(
+        entry.id, new_identifiers={*entry.identifiers, (DOMAIN, "!old-gateway")}
+    )
+    assert merged is not None
+    mock_onecta_client.get_sites.return_value = [
+        Site(id="site", gateway_device_ids=["other-gateway"])
+    ]
+
+    assert not await async_remove_config_entry_device(hass, config_entry, merged)
+    mock_onecta_client.get_sites.assert_not_awaited()
+
+    mock_onecta_client.get_gateway_devices.return_value = []
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert await async_remove_config_entry_device(hass, config_entry, merged)
+
+
+async def test_remove_merged_gateway_rechecks_presence_after_lookups(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    missing_gateway: dr.DeviceEntry,
+    device_registry: dr.DeviceRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Keep a merged device when a gateway returns during a later lookup."""
+    coordinator = config_entry.runtime_data
+    gateway = next(iter(coordinator.data.values()))
+    # Sorts after the gateway that returns.
+    merged = device_registry.async_update_device(
+        missing_gateway.id,
+        new_identifiers={*missing_gateway.identifiers, (DOMAIN, "~old-gateway")},
+    )
+    assert merged is not None
+    lookups = 0
+
+    async def get_sites() -> list[Site]:
+        nonlocal lookups
+        lookups += 1
+        if lookups == 2:
+            gateway.set_device_data(gateway.device)
+        return [Site(id="site", gateway_device_ids=["other-gateway"])]
+
+    mock_onecta_client.get_sites.side_effect = get_sites
+    pending = {"pending_v5_cleanup_gateway_ids": [gateway.id]}
+    hass.config_entries.async_update_entry(
+        config_entry, data={**config_entry.data, **pending}
+    )
+
+    assert not await async_remove_config_entry_device(hass, config_entry, merged)
+    assert lookups == 2
+    # The returned gateway still needs its cleanup.
+    assert pending.items() <= config_entry.data.items()

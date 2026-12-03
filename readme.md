@@ -91,6 +91,10 @@ intentional changes after upgrading:
   sensors for the remaining daily calls and for the time Daikin allows cloud
   requests again after a rate limit (Retry-After).
 
+When Daikin gives a gateway a new ID, for example after adding it to the account
+again, its devices and entities are kept, provided that the gateway reports a MAC
+address. The integration reloads itself once to do this.
+
 The first successful polls after upgrading also remove obsolete version 5
 registry entries for gateways that are present. Gateways that are temporarily
 offline remain queued for cleanup until they return, so their entities are not

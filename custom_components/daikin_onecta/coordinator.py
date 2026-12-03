@@ -53,8 +53,12 @@ from daikin_onecta.rate_limit import RateLimit
 from .const import CONFIG_ENTRY_MINOR_VERSION, DOMAIN, PENDING_V5_CLEANUP_GATEWAY_IDS
 from .device import DaikinOnectaDevice, management_point_device_info
 from .migration import (
+    find_replaced_gateways,
+    is_missing_v5_management_points,
     legacy_gateway_ids_for_cleanup,
     migrate_legacy_registry_entries,
+    migrate_replaced_gateways,
+    move_entity_to_device,
     remove_obsolete_v5_devices,
     remove_obsolete_v5_entities,
 )
@@ -248,6 +252,25 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             self._cloud_update_sequence > previous_sequence
             for previous_sequence in self._manual_refresh_previous_sequences
         )
+
+    def _handle_replaced_gateways(
+        self, cloud_devices: list[GatewayDevice], *, entities_loaded: bool
+    ) -> list[GatewayDevice]:
+        """Keep the devices and entities of gateways that got a new ID.
+
+        Loaded entities can't change their unique ID, so reload the entry and leave
+        the new gateways out until then.
+        """
+        replaced = find_replaced_gateways(self.hass, self.config_entry, cloud_devices)
+        if not replaced:
+            return cloud_devices
+        if not entities_loaded:
+            migrate_replaced_gateways(self.hass, self.config_entry, replaced)
+            return cloud_devices
+        _LOGGER.info("Daikin replaced the ID of a gateway; reloading the integration")
+        self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+        new_ids = set(replaced.values())
+        return [device for device in cloud_devices if device.id not in new_ids]
 
     def _pending_v5_cleanup_ids(
         self, cloud_device_ids: set[str]
@@ -501,21 +524,57 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         for device in (self.data or {}).values():
             self._async_register_device(device)
 
+    def _gateway_connections(self, device: DaikinOnectaDevice) -> set[tuple[str, str]]:
+        """Return the MAC connection unless another current gateway owns it.
+
+        Home Assistant merges devices that share a connection. Gateways that are
+        gone hand their MAC address over to the current one.
+        """
+        if not (mac_address := device.device.mac_address):
+            return set()
+        connection = (CONNECTION_NETWORK_MAC, dr.format_mac(mac_address))
+        registry = dr.async_get(self.hass)
+        owner = registry.async_get_device_by_connection(
+            connection, self.config_entry.entry_id
+        )
+        if owner is None or (DOMAIN, device.id) in owner.identifiers:
+            return {connection}
+        devices = self.data_or_none or {}
+        if any(
+            domain == DOMAIN
+            and identifier in devices
+            and devices[identifier].present_in_cloud
+            for domain, identifier in owner.identifiers
+        ):
+            return set()
+        registry.async_update_device(
+            owner.id, new_connections=owner.connections - {connection}
+        )
+        return {connection}
+
     def _async_register_device(self, device: DaikinOnectaDevice) -> None:
         """Refresh gateway metadata in the Home Assistant device registry."""
         gateway = device.device
-        connections = (
-            {(CONNECTION_NETWORK_MAC, gateway.mac_address)}
-            if gateway.mac_address
-            else set()
-        )
-        model, serial_number, sw_version = device.gateway_metadata
         registry = dr.async_get(self.hass)
+        existing_entry = registry.async_get_device_by_identifier(
+            (DOMAIN, device.id), self.config_entry.entry_id
+        )
         if (
-            existing_entry := registry.async_get_device_by_identifier(
-                (DOMAIN, device.id), self.config_entry.entry_id
+            existing_entry is not None
+            and not gateway.management_points
+            and er.async_entries_for_device(
+                er.async_get(self.hass),
+                existing_entry.id,
+                include_disabled_entities=True,
             )
-        ) is not None and existing_entry.connections != connections:
+        ):
+            # An offline gateway can lack the points that hold its metadata. One
+            # that never had any points has no entities either.
+            device.ha_device_id = existing_entry.id
+            return
+        connections = self._gateway_connections(device)
+        model, serial_number, sw_version = device.gateway_metadata
+        if existing_entry is not None and existing_entry.connections != connections:
             registry.async_update_device(existing_entry.id, new_connections=connections)
         gateway_entry = registry.async_get_or_create(
             config_entry_id=self.config_entry.entry_id,
@@ -578,9 +637,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     entity_entry.unique_id.startswith(unique_id_prefix)
                     and entity_entry.device_id != target_device_id
                 ):
-                    entity_registry.async_update_entity(
-                        entity_entry.entity_id, device_id=target_device_id
-                    )
+                    move_entity_to_device(self.hass, entity_entry, target_device_id)
 
     @property
     def cloud_update_sequence(self) -> int:
@@ -688,6 +745,9 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     )
             else:
                 self._cancel_post_write_refresh()
+                cloud_devices = self._handle_replaced_gateways(
+                    cloud_devices, entities_loaded=previous_devices is not None
+                )
                 cloud_device_ids = {device.id for device in cloud_devices}
                 for device_id, device in devices.items():
                     if device_id not in cloud_device_ids:
@@ -730,6 +790,9 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     for device_id in cloud_device_ids & pending_cleanup_ids
                     if devices[device_id].gateway_online
                     and devices[device_id].device.management_points
+                    and not is_missing_v5_management_points(
+                        self.hass, self.config_entry, devices[device_id]
+                    )
                 }
                 if cleanup_ids:
                     cleanup_devices = {

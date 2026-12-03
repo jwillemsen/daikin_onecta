@@ -322,6 +322,131 @@ async def test_upgrade_merges_empty_child_devices_into_gateway(
     }
 
 
+@pytest.mark.parametrize("gateways_first", [[], None])
+async def test_upgrade_keeps_entities_of_disabled_device_disabled(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+    gateways_first: list[GatewayDevice] | None,
+) -> None:
+    """Keep entities disabled when their disabled v5 device is merged."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    point = gateway.management_points_by_type("climateControl")[0]
+    gateway_entry = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    child = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, f"{gateway.id}climateControl")},
+        via_device_id=gateway_entry.id,
+    )
+    entity = entity_registry.async_get_or_create(
+        Platform.SENSOR,
+        DOMAIN,
+        management_point_unique_id(gateway.id, point.embedded_id, "custom"),
+        config_entry=config_entry,
+        device_id=child.id,
+    )
+    device_registry.async_update_device(
+        child.id, disabled_by=dr.DeviceEntryDisabler.USER
+    )
+    await hass.async_block_till_done()
+    disabled = entity_registry.async_get(entity.entity_id)
+    assert disabled is not None
+    assert disabled.disabled_by is er.RegistryEntryDisabler.DEVICE
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(
+        hass, config_entry, "minimal_data", gateway_devices=gateways_first
+    )
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert device_registry.async_get(child.id) is None
+    migrated = entity_registry.async_get(entity.entity_id)
+    assert migrated is not None
+    assert migrated.device_id == gateway_entry.id
+    assert migrated.disabled_by is er.RegistryEntryDisabler.USER
+
+
+async def test_upgrade_waits_for_other_points_of_v5_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Keep the cleanup pending while only the gateway point is reported."""
+    gateway = _load_gateway_devices("minimal_data")[0]
+    gateway_entry = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    for point in gateway.management_points:
+        device_registry.async_get_or_create(
+            config_entry_id=config_entry.entry_id,
+            identifiers={(DOMAIN, f"{gateway.id}{point.management_point_type}")},
+            via_device_id=gateway_entry.id,
+        )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+    partial_gateway = deepcopy(gateway)
+    partial_gateway.management_points = gateway.management_points_by_type("gateway")
+
+    await _async_setup_fixture(
+        hass, config_entry, "minimal_data", gateway_devices=[partial_gateway]
+    )
+    assert config_entry.data["pending_v5_cleanup_gateway_ids"] == [gateway.id]
+
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
+    identifiers = {
+        identifier
+        for device_entry in dr.async_entries_for_config_entry(
+            device_registry, config_entry.entry_id
+        )
+        for _, identifier in device_entry.identifiers
+        if identifier.startswith(gateway.id)
+    }
+    assert identifiers == {
+        gateway.id,
+        *(
+            management_point_unique_id(gateway.id, point.embedded_id)
+            for point in gateway.management_points
+            if point.management_point_type not in {"gateway", "climateControl"}
+        ),
+    }
+
+
+async def test_upgrade_completes_for_gateway_without_other_points(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Clean up a HomeHub, which only has a gateway point."""
+    gateway = _load_gateway_devices("homehub")[0]
+    gateway_entry = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    child = device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, f"{gateway.id}gateway")},
+        via_device_id=gateway_entry.id,
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "homehub")
+
+    assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
+    assert device_registry.async_get(child.id) is None
+
+
 async def test_upgrade_preserves_multiple_climate_zone_devices(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
