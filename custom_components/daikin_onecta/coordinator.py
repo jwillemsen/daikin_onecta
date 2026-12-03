@@ -53,9 +53,11 @@ from daikin_onecta.rate_limit import RateLimit
 from .const import CONFIG_ENTRY_MINOR_VERSION, DOMAIN, PENDING_V5_CLEANUP_GATEWAY_IDS
 from .device import DaikinOnectaDevice, management_point_device_info
 from .migration import (
+    find_replaced_gateways,
     is_missing_v5_management_points,
     legacy_gateway_ids_for_cleanup,
     migrate_legacy_registry_entries,
+    migrate_replaced_gateways,
     move_entity_to_device,
     remove_obsolete_v5_devices,
     remove_obsolete_v5_entities,
@@ -250,6 +252,25 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             self._cloud_update_sequence > previous_sequence
             for previous_sequence in self._manual_refresh_previous_sequences
         )
+
+    def _handle_replaced_gateways(
+        self, cloud_devices: list[GatewayDevice], *, entities_loaded: bool
+    ) -> list[GatewayDevice]:
+        """Keep the devices and entities of gateways that got a new ID.
+
+        Loaded entities can't change their unique ID, so reload the entry and leave
+        the new gateways out until then.
+        """
+        replaced = find_replaced_gateways(self.hass, self.config_entry, cloud_devices)
+        if not replaced:
+            return cloud_devices
+        if not entities_loaded:
+            migrate_replaced_gateways(self.hass, self.config_entry, replaced)
+            return cloud_devices
+        _LOGGER.info("Daikin replaced the ID of a gateway; reloading the integration")
+        self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+        new_ids = set(replaced.values())
+        return [device for device in cloud_devices if device.id not in new_ids]
 
     def _pending_v5_cleanup_ids(
         self, cloud_device_ids: set[str]
@@ -506,8 +527,8 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
     def _gateway_connections(self, device: DaikinOnectaDevice) -> set[tuple[str, str]]:
         """Return the MAC connection unless another current gateway owns it.
 
-        Home Assistant merges devices that share a connection, so a gateway that
-        Daikin replaced under a new ID hands its MAC address over to the new one.
+        Home Assistant merges devices that share a connection. Gateways that are
+        gone hand their MAC address over to the current one.
         """
         if not (mac_address := device.device.mac_address):
             return set()
@@ -724,6 +745,9 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     )
             else:
                 self._cancel_post_write_refresh()
+                cloud_devices = self._handle_replaced_gateways(
+                    cloud_devices, entities_loaded=previous_devices is not None
+                )
                 cloud_device_ids = {device.id for device in cloud_devices}
                 for device_id, device in devices.items():
                     if device_id not in cloud_device_ids:

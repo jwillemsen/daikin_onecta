@@ -32,7 +32,7 @@ from homeassistant.exceptions import (
     OAuth2TokenRequestError,
     OAuth2TokenRequestReauthError,
 )
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.entity_component import async_update_entity
 from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
@@ -1552,6 +1552,77 @@ async def test_gateway_without_points_keeps_registry_metadata(
     assert device_registry.async_get(entry.id) == entry
 
 
+@pytest.mark.parametrize("while_running", [False, True])
+async def test_replaced_gateway_keeps_devices_and_entities(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+    while_running: bool,
+) -> None:
+    """Keep registry entries when Daikin gives the same gateway a new ID."""
+    old_gateway = _load_gateway_devices("ururu")[0]
+    zone = deepcopy(old_gateway.management_points_by_type("climateControl")[0])
+    zone.embedded_id = "secondZone"
+    old_gateway.management_points.append(zone)
+    await _async_setup_fixture(
+        hass, config_entry, "ururu", gateway_devices=[old_gateway]
+    )
+
+    def registry_ids(gateway_id: str) -> tuple[dict[str, set[str]], dict[str, str]]:
+        """Return registry IDs with the gateway ID left out."""
+        return (
+            {
+                entry.id: {
+                    identifier.replace(gateway_id, "gateway", 1)
+                    for _, identifier in entry.identifiers
+                }
+                for entry in dr.async_entries_for_config_entry(
+                    device_registry, config_entry.entry_id
+                )
+            },
+            {
+                entry.entity_id: entry.unique_id.replace(gateway_id, "gateway", 1)
+                for entry in er.async_entries_for_config_entry(
+                    entity_registry, config_entry.entry_id
+                )
+            },
+        )
+
+    before = registry_ids(old_gateway.id)
+    states = {state.entity_id for state in hass.states.async_all()}
+    hass.config_entries.async_update_entry(
+        config_entry,
+        data={**config_entry.data, "pending_v5_cleanup_gateway_ids": [old_gateway.id]},
+    )
+    new_gateway = deepcopy(old_gateway)
+    new_gateway.id = "new-gateway"
+    # A pending cleanup moves along and waits for the gateway to be online.
+    new_gateway.cloud_connection.value = False
+    mock_onecta_client.get_gateway_devices.return_value = [new_gateway]
+
+    if while_running:
+        with patch(
+            "homeassistant.helpers.config_entry_oauth2_flow."
+            "async_get_config_entry_implementation",
+            return_value=MagicMock(),
+        ):
+            await config_entry.runtime_data.async_refresh()
+            await hass.async_block_till_done()
+    else:
+        await hass.config_entries.async_unload(config_entry.entry_id)
+        await _async_setup_fixture(
+            hass, config_entry, "ururu", gateway_devices=[new_gateway]
+        )
+
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert list(config_entry.runtime_data.data) == [new_gateway.id]
+    assert registry_ids(new_gateway.id) == before
+    assert {state.entity_id for state in hass.states.async_all()} == states
+    assert config_entry.data["pending_v5_cleanup_gateway_ids"] == [new_gateway.id]
+
+
 @pytest.mark.parametrize("old_gateway_present", [False, True])
 async def test_gateways_with_same_mac_address_are_not_merged(
     hass: HomeAssistant,
@@ -1560,7 +1631,7 @@ async def test_gateways_with_same_mac_address_are_not_merged(
     mock_onecta_client: MockOnectaClient,
     old_gateway_present: bool,
 ) -> None:
-    """Register a gateway that Daikin replaced under a new ID separately."""
+    """Register a gateway separately when it can't take over a single old one."""
     await _async_setup_fixture(hass, config_entry, "ururu")
     coordinator = config_entry.runtime_data
     old_gateway = next(iter(coordinator.data.values())).device
@@ -1570,6 +1641,11 @@ async def test_gateways_with_same_mac_address_are_not_merged(
     assert old_entry is not None
     connections = old_entry.connections
     assert connections
+    identifiers = {(DOMAIN, old_gateway.id)}
+    if not old_gateway_present:
+        # Version 5 merged two gateways that are both gone.
+        identifiers.add((DOMAIN, "older-gateway"))
+        device_registry.async_update_device(old_entry.id, new_identifiers=identifiers)
     new_gateway = deepcopy(old_gateway)
     new_gateway.id = "new-gateway"
     mock_onecta_client.get_gateway_devices.return_value = [
@@ -1586,7 +1662,7 @@ async def test_gateways_with_same_mac_address_are_not_merged(
     )
     assert old_entry is not None
     assert new_entry is not None
-    assert old_entry.identifiers == {(DOMAIN, old_gateway.id)}
+    assert old_entry.identifiers == identifiers
     assert new_entry.identifiers == {(DOMAIN, new_gateway.id)}
     assert old_entry.connections == (connections if old_gateway_present else set())
     assert new_entry.connections == (set() if old_gateway_present else connections)

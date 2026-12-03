@@ -1,12 +1,19 @@
 """Registry migrations from earlier Daikin Onecta custom releases."""
 
 from collections import defaultdict
+from collections.abc import Iterable
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.device_registry import ChildDeviceEntry, DeviceEntryType
+from homeassistant.helpers.device_registry import (
+    CONNECTION_NETWORK_MAC,
+    ChildDeviceEntry,
+    DeviceEntryType,
+)
+
+from daikin_onecta.models import GatewayDevice
 
 from .const import (
     CLIMATE_SETPOINT_TYPES,
@@ -14,6 +21,7 @@ from .const import (
     ENERGY_AGGREGATE_PERIODS,
     ENTITY_METADATA,
     LEAVING_WATER_OFFSET,
+    PENDING_V5_CLEANUP_GATEWAY_IDS,
 )
 from .device import DaikinOnectaDevice
 from .discovery import (
@@ -49,6 +57,95 @@ def legacy_gateway_ids_for_cleanup(
             if domain == DOMAIN
         )
     return gateway_ids
+
+
+def find_replaced_gateways(
+    hass: HomeAssistant, config_entry: ConfigEntry, gateways: Iterable[GatewayDevice]
+) -> dict[str, str]:
+    """Return old to new IDs of gateways that Daikin gave a new ID.
+
+    The MAC address identifies the hardware. Only an unregistered gateway that has
+    the MAC address of a single registered gateway missing from the account counts.
+    """
+    registry = dr.async_get(hass)
+    gateways = list(gateways)
+    cloud_ids = {gateway.id for gateway in gateways}
+    replaced: dict[str, str] = {}
+    for gateway in gateways:
+        if not gateway.mac_address or registry.async_get_device_by_identifier(
+            (DOMAIN, gateway.id), config_entry.entry_id
+        ):
+            continue
+        owner = registry.async_get_device_by_connection(
+            (CONNECTION_NETWORK_MAC, dr.format_mac(gateway.mac_address)),
+            config_entry.entry_id,
+        )
+        if owner is None:
+            continue
+        old_ids = [
+            identifier for domain, identifier in owner.identifiers if domain == DOMAIN
+        ]
+        if len(old_ids) == 1 and old_ids[0] not in cloud_ids:
+            replaced.setdefault(old_ids[0], gateway.id)
+    return replaced
+
+
+def migrate_replaced_gateways(
+    hass: HomeAssistant, config_entry: ConfigEntry, replaced: dict[str, str]
+) -> None:
+    """Move the devices and entities of replaced gateways to their new IDs.
+
+    The entities must not be loaded, because they keep their old unique ID.
+    """
+    device_registry = dr.async_get(hass)
+    entity_registry = er.async_get(hass)
+    for old_id, new_id in replaced.items():
+        for device_entry in dr.async_entries_for_config_entry(
+            device_registry, config_entry.entry_id
+        ):
+            identifiers = {
+                (domain, new_id + identifier.removeprefix(old_id))
+                if domain == DOMAIN and identifier.startswith(old_id)
+                else (domain, identifier)
+                for domain, identifier in device_entry.identifiers
+            }
+            if identifiers == device_entry.identifiers:
+                continue
+            if isinstance(device_entry, ChildDeviceEntry):
+                device_registry.async_update_child_device(
+                    device_entry.id, new_identifiers=identifiers
+                )
+            else:
+                device_registry.async_update_device(
+                    device_entry.id, new_identifiers=identifiers
+                )
+        for entity_entry in er.async_entries_for_config_entry(
+            entity_registry, config_entry.entry_id
+        ):
+            if not entity_entry.unique_id.startswith(old_id):
+                continue
+            unique_id = new_id + entity_entry.unique_id.removeprefix(old_id)
+            if (
+                entity_registry.async_get_entity_id(
+                    entity_entry.domain, entity_entry.platform, unique_id
+                )
+                is None
+            ):
+                entity_registry.async_update_entity(
+                    entity_entry.entity_id, new_unique_id=unique_id
+                )
+
+    pending_ids = config_entry.data.get(PENDING_V5_CLEANUP_GATEWAY_IDS, ())
+    if not replaced.keys().isdisjoint(pending_ids):
+        hass.config_entries.async_update_entry(
+            config_entry,
+            data={
+                **config_entry.data,
+                PENDING_V5_CLEANUP_GATEWAY_IDS: sorted(
+                    {replaced.get(gateway_id, gateway_id) for gateway_id in pending_ids}
+                ),
+            },
+        )
 
 
 def migrate_account_entity_unique_ids(
