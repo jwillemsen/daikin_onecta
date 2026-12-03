@@ -7,9 +7,10 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-from daikin_onecta import Site
+from daikin_onecta import GatewayDevice, Site
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_UNAVAILABLE, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -278,6 +279,27 @@ async def _async_remove_device(
     assert await async_setup_component(hass, "config", {})
     client = await hass_ws_client(hass)
     return await client.remove_device(device.id)
+
+
+async def test_setup_with_gateway_missing_cloud_connection(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> None:
+    """Keep other gateways working when one lacks its cloud connection state."""
+    cloud_data = json.loads((FIXTURE_PATH.parent / "dry2.json").read_text())
+    del cloud_data[0]["isCloudConnectionUp"]
+    gateways = [GatewayDevice.from_dict(device) for device in cloud_data]
+
+    await _async_setup_fixture(hass, config_entry, "dry2", gateway_devices=gateways)
+
+    assert config_entry.state is ConfigEntryState.LOADED
+    devices = config_entry.runtime_data.data
+    assert [devices[gateway.id].available for gateway in gateways] == [
+        False,
+        *[True] * (len(gateways) - 1),
+    ]
+    climate_states = [state.state for state in hass.states.async_all(Platform.CLIMATE)]
+    assert climate_states.count(STATE_UNAVAILABLE) == 1
+    assert len(climate_states) == len(gateways)
 
 
 async def test_remove_management_point_device_still_present(
