@@ -3,6 +3,8 @@ name: Run unit tests with pytest
 # yamllint disable-line rule:truthy
 on:
   push:
+    branches:
+      - master
   pull_request:
   schedule:
     - cron: "0 1 * * SUN"
@@ -16,7 +18,7 @@ jobs:
   tests:
     permissions:
       contents: read
-    runs-on: "ubuntu-slim"
+    runs-on: "ubuntu-latest"
     name: Run tests
     strategy:
       fail-fast: false
@@ -28,13 +30,32 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Python ${{ matrix.python-version }}
+        id: python
         uses: "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0" # v7
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install requirements
+      - name: Restore virtual environment
+        id: venv
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/venv
+          key: >-
+            venv-tests-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('requirements_dev.txt', 'requirements_test.txt', '.github/workflows/constraints.txt', 'scripts/install_test_requirements.py', 'custom_components/daikin_onecta/manifest.json') }}
+      - name: Create virtual environment
+        if: steps.venv.outputs.cache-hit != 'true'
         run: |
-          pip install --constraint=.github/workflows/constraints.txt pip
-          python scripts/install_test_requirements.py
+          python -m venv ~/venv
+          ~/venv/bin/pip install --constraint=.github/workflows/constraints.txt pip
+          ~/venv/bin/python scripts/install_test_requirements.py
+      # Save right after installing, so failing checks don't discard the cache
+      - name: Save virtual environment
+        if: steps.venv.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/venv
+          key: ${{ steps.venv.outputs.cache-primary-key }}
+      - name: Activate virtual environment
+        run: echo "$HOME/venv/bin" >> "$GITHUB_PATH"
       - name: Tests suite
         run: |
           pytest \
