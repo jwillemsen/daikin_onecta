@@ -176,7 +176,12 @@ def migrate_account_entity_unique_ids(
                 and entry.unique_id.endswith(legacy_suffixes)
                 and entry.unique_id != target_unique_id
             ),
-            key=lambda entry: (entry.entity_id, entry.unique_id),
+            # Keep an entry the user enabled, as automations may refer to it.
+            key=lambda entry: (
+                entry.disabled_by is not None,
+                entry.entity_id,
+                entry.unique_id,
+            ),
         )
         if target_entity_id is None and legacy_entries:
             registry.async_update_entity(
