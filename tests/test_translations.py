@@ -1,78 +1,42 @@
-"""Test the Lokalise translation sync script."""
+"""Test the translation files."""
 
 import json
 from pathlib import Path
-import shutil
 
-import pytest
+INTEGRATION = (
+    Path(__file__).resolve().parent.parent / "custom_components" / "daikin_onecta"
+)
+KEY_REFERENCE = "[%key:"
 
-from scripts import lokalise_translations
+
+def _flatten(data: dict, prefix: tuple[str, ...] = ()) -> dict[tuple[str, ...], str]:
+    """Return the leaf strings of a translation tree keyed by path."""
+    result: dict[tuple[str, ...], str] = {}
+    for key, value in data.items():
+        path = (*prefix, key)
+        if isinstance(value, dict):
+            result.update(_flatten(value, path))
+        elif isinstance(value, str):
+            result[path] = value
+    return result
+
+
+def _load(path: Path) -> dict[tuple[str, ...], str]:
+    """Return the flattened translations in a file."""
+    return _flatten(json.loads(path.read_text(encoding="utf-8")))
 
 
 def test_en_json_matches_strings_json() -> None:
-    """en.json is the Lokalise source, so it must match strings.json."""
-    assert lokalise_translations.check_source() == []
+    """en.json must match strings.json, with key references resolved.
 
+    Home Assistant does not resolve ``[%key:...]`` references for custom
+    integrations, so en.json has to contain the resolved text.
+    """
+    strings = _load(INTEGRATION / "strings.json")
+    english = _load(INTEGRATION / "translations" / "en.json")
 
-def test_merge_keeps_only_valid_translations(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Stale keys, key references and broken placeholders are not merged."""
-    translations = tmp_path / "translations"
-    shutil.copytree(lokalise_translations.TRANSLATIONS, translations)
-    monkeypatch.setattr(lokalise_translations, "TRANSLATIONS", translations)
-    english = (translations / "en.json").read_text()
-    current = json.loads((translations / "nl.json").read_text())
-
-    download = tmp_path / "download"
-    download.mkdir()
-    (download / "en.json").write_text(json.dumps({"stale": "Stale"}))
-    (download / "nl.json").write_text(
-        json.dumps(
-            {
-                "config": {
-                    "abort": {
-                        "already_configured": "Account is al geconfigureerd",
-                        "wrong_account": "[%key:common::config_flow::abort::x%]",
-                    },
-                    "create_entry": {"default": "Succesvol geauthenticeerd"},
-                    "step": {"reauth_confirm": {"title": "Verlopen voor {naam}"}},
-                },
-                "entity": {"sensor": {"onoffmode": {"name": "Aan/uit-modus"}}},
-            }
-        )
-    )
-
-    lokalise_translations.merge(download)
-
-    assert (translations / "en.json").read_text() == english
-    merged = json.loads((translations / "nl.json").read_text())
-    assert merged["config"]["create_entry"]["default"] == "Succesvol geauthenticeerd"
-    assert (
-        merged["config"]["abort"]["already_configured"]
-        == "Account is al geconfigureerd"
-    )
-    assert (
-        merged["config"]["abort"]["wrong_account"]
-        == current["config"]["abort"]["wrong_account"]
-    )
-    assert (
-        merged["config"]["step"]["reauth_confirm"]["title"]
-        == current["config"]["step"]["reauth_confirm"]["title"]
-    )
-    assert "onoffmode" not in merged["entity"]["sensor"]
-
-
-def test_merge_is_a_no_op_for_repository_translations(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Merging the committed files back changes nothing."""
-    repository = lokalise_translations.TRANSLATIONS
-    translations = tmp_path / "translations"
-    shutil.copytree(repository, translations)
-    monkeypatch.setattr(lokalise_translations, "TRANSLATIONS", translations)
-
-    lokalise_translations.merge(repository)
-
-    for path in repository.glob("*.json"):
-        assert (translations / path.name).read_text() == path.read_text()
+    assert strings.keys() == english.keys()
+    for path, value in english.items():
+        assert KEY_REFERENCE not in value, ".".join(path)
+        if KEY_REFERENCE not in strings[path]:
+            assert value == strings[path], ".".join(path)
