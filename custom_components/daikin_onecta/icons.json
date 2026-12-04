@@ -13,6 +13,125 @@
       "ispowerfulmodeactive": { "default": "mdi:information-outline" },
       "ledenabled": { "default": "mdi:information-outline" }
     },
+    "climate": {
+      "leaving_water_offset": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "quiet": "mdi:fan-chevron-down",
+              "1": "mdi:numeric-1",
+              "2": "mdi:numeric-2",
+              "3": "mdi:numeric-3",
+              "4": "mdi:numeric-4",
+              "5": "mdi:numeric-5"
+            }
+          },
+          "preset_mode": {
+            "state": {
+              "none": "mdi:close-circle-outline"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "mdi:numeric-1",
+              "2": "mdi:numeric-2",
+              "3": "mdi:numeric-3",
+              "4": "mdi:numeric-4",
+              "5": "mdi:numeric-5"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "floorheatingairflow": "mdi:arrow-right-bottom",
+              "windnice": "mdi:waves",
+              "1": "mdi:numeric-1",
+              "2": "mdi:numeric-2",
+              "3": "mdi:numeric-3",
+              "4": "mdi:numeric-4",
+              "5": "mdi:numeric-5"
+            }
+          }
+        }
+      },
+      "leaving_water_temperature": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "quiet": "mdi:fan-chevron-down",
+              "1": "mdi:numeric-1",
+              "2": "mdi:numeric-2",
+              "3": "mdi:numeric-3",
+              "4": "mdi:numeric-4",
+              "5": "mdi:numeric-5"
+            }
+          },
+          "preset_mode": {
+            "state": {
+              "none": "mdi:close-circle-outline"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "mdi:numeric-1",
+              "2": "mdi:numeric-2",
+              "3": "mdi:numeric-3",
+              "4": "mdi:numeric-4",
+              "5": "mdi:numeric-5"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "floorheatingairflow": "mdi:arrow-right-bottom",
+              "windnice": "mdi:waves",
+              "1": "mdi:numeric-1",
+              "2": "mdi:numeric-2",
+              "3": "mdi:numeric-3",
+              "4": "mdi:numeric-4",
+              "5": "mdi:numeric-5"
+            }
+          }
+        }
+      },
+      "room_temperature": {
+        "state_attributes": {
+          "fan_mode": {
+            "state": {
+              "quiet": "mdi:fan-chevron-down",
+              "1": "mdi:numeric-1",
+              "2": "mdi:numeric-2",
+              "3": "mdi:numeric-3",
+              "4": "mdi:numeric-4",
+              "5": "mdi:numeric-5"
+            }
+          },
+          "preset_mode": {
+            "state": {
+              "none": "mdi:close-circle-outline"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "1": "mdi:numeric-1",
+              "2": "mdi:numeric-2",
+              "3": "mdi:numeric-3",
+              "4": "mdi:numeric-4",
+              "5": "mdi:numeric-5"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "floorheatingairflow": "mdi:arrow-right-bottom",
+              "windnice": "mdi:waves",
+              "1": "mdi:numeric-1",
+              "2": "mdi:numeric-2",
+              "3": "mdi:numeric-3",
+              "4": "mdi:numeric-4",
+              "5": "mdi:numeric-5"
+            }
+          }
+        }
+      }
+    },
     "number": {
       "leaving_water_offset": { "default": "mdi:thermometer-plus" },
       "leaving_water_temperature": { "default": "mdi:thermometer-water" }
