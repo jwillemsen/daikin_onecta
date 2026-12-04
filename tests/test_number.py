@@ -16,8 +16,12 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.daikin_onecta.const import DOMAIN, LEAVING_WATER_OFFSET
-from custom_components.daikin_onecta.number import DaikinLeavingWaterOffsetNumber
+from custom_components.daikin_onecta.const import (
+    DOMAIN,
+    LEAVING_WATER_OFFSET,
+    LEAVING_WATER_TEMPERATURE,
+)
+from custom_components.daikin_onecta.number import DaikinSetpointNumber
 
 from .conftest import MockOnectaClient
 from .platform_helpers import (
@@ -66,7 +70,7 @@ async def _async_setup_offset_number(
     fixture: str,
     *,
     initial_value: int | None = None,
-) -> tuple[str, DaikinLeavingWaterOffsetNumber]:
+) -> tuple[str, DaikinSetpointNumber]:
     """Set up a fixture and return its offset number and model."""
     gateways = _load_gateway_devices(fixture)
     _set_offset_operation_mode_to_heating(gateways)
@@ -81,7 +85,7 @@ async def _async_setup_offset_number(
     )
     assert entity_id is not None
     entity = hass.data[NUMBER_DOMAIN].get_entity(entity_id)
-    assert isinstance(entity, DaikinLeavingWaterOffsetNumber)
+    assert isinstance(entity, DaikinSetpointNumber)
     return entity_id, entity
 
 
@@ -284,3 +288,103 @@ async def test_leaving_water_offset_number_translates_cloud_write_failure(
         )
 
     assert err.value.translation_key == "set_temperature_failed"
+
+
+async def _async_setup_leaving_water_number(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    operation_mode: str,
+) -> tuple[str, DaikinSetpointNumber]:
+    """Set up a room-controlled Altherma and return its leaving-water number."""
+    gateways = _load_gateway_devices("altherma_boost")
+    gateway, point = _gateway_offset_point(gateways)
+    assert point.operation_mode is not None
+    point.operation_mode.value = operation_mode
+    await _async_setup_fixture(
+        hass, config_entry, "altherma_boost", gateway_devices=gateways
+    )
+    entity_id = entity_registry.async_get_entity_id(
+        NUMBER_DOMAIN,
+        DOMAIN,
+        f"{gateway.id}_{point.embedded_id}_{LEAVING_WATER_TEMPERATURE}",
+    )
+    assert entity_id is not None
+    entity = hass.data[NUMBER_DOMAIN].get_entity(entity_id)
+    assert isinstance(entity, DaikinSetpointNumber)
+    return entity_id, entity
+
+
+async def test_leaving_water_temperature_number_writes_in_cooling(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Write the absolute leaving-water target of fixed cooling."""
+    entity_id, entity = await _async_setup_leaving_water_number(
+        hass, config_entry, entity_registry, "cooling"
+    )
+    assert entity.device_class is NumberDeviceClass.TEMPERATURE
+    state = hass.states.get(entity_id)
+    assert state is not None and state.state != "unavailable"
+
+    config_entry.runtime_data.async_execute_command = _execute_typed_command(
+        config_entry, mock_onecta_client
+    )
+    target = entity.native_min_value
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: entity_id, NumberServiceArgument.VALUE: target},
+        blocking=True,
+    )
+
+    gateway = config_entry.runtime_data.data[entity._device_id]
+    mock_onecta_client.patch_characteristic.assert_awaited_once_with(
+        gateway.id,
+        entity._embedded_id,
+        "temperatureControl",
+        target,
+        path="/operationModes/cooling/setpoints/leavingWaterTemperature",
+    )
+
+
+async def test_leaving_water_temperature_number_unavailable_in_weather_mode(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Weather-dependent heating has no absolute leaving-water target."""
+    entity_id, _entity = await _async_setup_leaving_water_number(
+        hass, config_entry, entity_registry, "heating"
+    )
+
+    state = hass.states.get(entity_id)
+    assert state is not None and state.state == "unavailable"
+
+
+async def test_leaving_water_temperature_number_unavailable_when_primary(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Leave the target to the climate entity once room control ends."""
+    entity_id, entity = await _async_setup_leaving_water_number(
+        hass, config_entry, entity_registry, "cooling"
+    )
+    gateways = _load_gateway_devices("altherma_boost")
+    _gateway, point = _gateway_offset_point(gateways)
+    assert point.operation_mode is not None and point.temperature_control is not None
+    point.operation_mode.value = "cooling"
+    for mode in point.temperature_control.value.operation_modes.values():
+        mode.setpoints.pop("roomTemperature", None)
+    mock_onecta_client.get_gateway_devices.return_value = gateways
+
+    await _async_fire_coordinator_update(hass, config_entry.runtime_data, freezer)
+
+    state = hass.states.get(entity_id)
+    assert state is not None and state.state == "unavailable"
+    assert not entity.available

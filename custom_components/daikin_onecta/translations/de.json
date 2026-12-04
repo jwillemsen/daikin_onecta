@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Austrittswasser-Offset"
+      },
+      "leaving_water_temperature": {
+        "name": "Austrittswasser-Temperatur"
       }
     },
     "select": {

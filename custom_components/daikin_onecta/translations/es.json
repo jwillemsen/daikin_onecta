@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Compensación del agua de salida"
+      },
+      "leaving_water_temperature": {
+        "name": "Temperatura del agua de salida"
       }
     },
     "select": {

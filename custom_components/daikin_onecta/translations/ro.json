@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Offset-ul apei de ieșire"
+      },
+      "leaving_water_temperature": {
+        "name": "Temperatura apei de ieșire"
       }
     },
     "select": {

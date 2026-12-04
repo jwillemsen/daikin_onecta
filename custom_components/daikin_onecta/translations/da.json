@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Fremløbsforskydning"
+      },
+      "leaving_water_temperature": {
+        "name": "Fremløbstemperatur"
       }
     },
     "select": {

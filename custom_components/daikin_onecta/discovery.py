@@ -13,21 +13,38 @@ from daikin_onecta.models import (
 
 from .const import (
     BINARY_SENSOR_KEYS,
-    CLIMATE_ENTITY_DESCRIPTIONS,
+    CLIMATE_SETPOINT_PRIORITY,
     CLIMATE_SETPOINT_TYPES,
     ENERGY_AGGREGATE_PERIODS,
-    LEAVING_WATER_OFFSET,
     SENSOR_KEYS,
     SWITCH_KEYS,
 )
 
 
-def has_other_climate_setpoint(climate_control: ClimateControl) -> bool:
-    """Return whether a climate point has a non-offset target."""
-    return any(
-        setpoint_type != LEAVING_WATER_OFFSET
-        and setpoint_type in CLIMATE_ENTITY_DESCRIPTIONS
-        for setpoint_type in climate_control.setpoint_types
+def primary_climate_setpoint(climate_control: ClimateControl) -> str | None:
+    """Return the setpoint type of the climate entity of a zone.
+
+    One zone has one climate entity, so its HVAC mode, power and presets are not
+    offered twice. Other writable setpoints of the zone are number entities.
+    """
+    setpoint_types = climate_control.setpoint_types
+    return next(
+        (
+            setpoint_type
+            for setpoint_type in CLIMATE_SETPOINT_PRIORITY
+            if setpoint_type in setpoint_types
+        ),
+        None,
+    )
+
+
+def has_settable_setpoint(climate_control: ClimateControl, setpoint_type: str) -> bool:
+    """Return whether any operation mode advertises a writable setpoint."""
+    temperature_control = climate_control.management_point.temperature_control
+    return temperature_control is not None and any(
+        (setpoint := mode.setpoints.get(setpoint_type)) is not None
+        and setpoint.settable
+        for mode in temperature_control.value.operation_modes.values()
     )
 
 

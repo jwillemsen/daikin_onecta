@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Zamik temperature izstopne vode"
+      },
+      "leaving_water_temperature": {
+        "name": "Temperatura izstopne vode"
       }
     },
     "select": {

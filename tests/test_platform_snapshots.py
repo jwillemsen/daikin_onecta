@@ -87,7 +87,6 @@ EMPTY_PLATFORMS = {
     "mc80z": {Platform.SWITCH},
     "minimal_data": {
         Platform.FAN,
-        Platform.NUMBER,
         Platform.SELECT,
         Platform.SWITCH,
         Platform.UPDATE,

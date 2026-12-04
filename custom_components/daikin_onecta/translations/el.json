@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Μετατόπιση θερμοκρασίας εξερχόμενου νερού"
+      },
+      "leaving_water_temperature": {
+        "name": "Θερμοκρασία εξερχόμενου νερού"
       }
     },
     "select": {

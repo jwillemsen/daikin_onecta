@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Desvio da água de saída"
+      },
+      "leaving_water_temperature": {
+        "name": "Temperatura da água de saída"
       }
     },
     "select": {

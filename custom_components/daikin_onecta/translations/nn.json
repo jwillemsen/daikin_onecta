@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Avvik for utgåande vatn"
+      },
+      "leaving_water_temperature": {
+        "name": "Utgåande vanntemperatur"
       }
     },
     "select": {

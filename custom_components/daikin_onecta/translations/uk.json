@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Зсув температури води на виході"
+      },
+      "leaving_water_temperature": {
+        "name": "Температура води на виході"
       }
     },
     "select": {

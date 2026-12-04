@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Előremenő víz eltolás"
+      },
+      "leaving_water_temperature": {
+        "name": "Előremenő víz hőmérséklete"
       }
     },
     "select": {
