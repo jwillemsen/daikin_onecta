@@ -250,20 +250,19 @@ def remove_obsolete_v5_entities(
                 )
             if climate_control is not None:
                 # A zone has one climate entity, for its primary target. Earlier
-                # releases created one for every target type of the zone.
-                primary = primary_climate_setpoint(climate_control)
-                obsolete.update(
-                    (
-                        Platform.CLIMATE.value,
-                        management_point_unique_id(
-                            device.id, point.embedded_id, setpoint_type
-                        ),
+                # releases created one for every target type of the zone. Also
+                # remove targets that Daikin no longer advertises, for example
+                # after the installer changed the control mode.
+                if (primary := primary_climate_setpoint(climate_control)) is not None:
+                    obsolete.update(
+                        (
+                            Platform.CLIMATE.value,
+                            management_point_unique_id(
+                                device.id, point.embedded_id, setpoint_type
+                            ),
+                        )
+                        for setpoint_type in CLIMATE_SETPOINT_TYPES - {primary}
                     )
-                    for setpoint_type in CLIMATE_SETPOINT_TYPES.intersection(
-                        climate_control.setpoint_types
-                    )
-                    if setpoint_type != primary
-                )
 
             for name in point.scalar_characteristics():
                 expected_platform = scalar_platform_for_point(point, name)

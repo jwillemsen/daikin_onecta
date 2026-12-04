@@ -105,7 +105,6 @@ removed based on incomplete cloud data.
 > [!WARNING]
 > Sharing, selling, or distribution access and refresh tokens is strictly prohibited according to the Daikin developer terms of use. Sharing them could case serious issues for you as user!
 
-<!---
 ### Climate zones and leaving-water targets
 
 A Daikin climate zone, such as the main zone of an Altherma, can advertise more
@@ -138,6 +137,7 @@ Later versions remove the extra ones once, for example
 `climate.<device>_leaving_water_temperature` of a room-controlled Altherma.
 Update automations to use the climate entity of the zone or the new number.
 
+<!---
 # Installation using HACS:
 
 Install with [HACS](https://hacs.xyz): Search for "Daikin Onecta" in the default repository,
