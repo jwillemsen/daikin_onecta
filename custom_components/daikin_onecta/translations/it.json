@@ -4,7 +4,7 @@
       "already_configured": "L'account è già configurato",
       "cannot_connect": "Impossibile connettersi all'API Daikin.",
       "invalid_auth": "L'API Daikin ha rifiutato il token di autenticazione.",
-      "invalid_token": "Token non valido o scaduto. Riconfigura l’integrazione.",
+      "invalid_token": "Token non valido o scaduto. Riconfigura l'integrazione.",
       "missing_configuration": "Il componente non è configurato. Segui la documentazione.",
       "rate_limited": "L'API Daikin ha temporaneamente raggiunto il limite di richieste. Riprova più tardi.",
       "wrong_account": "Assicurati di riconfigurare lo stesso account."
@@ -26,7 +26,7 @@
         "title": "Scegli il metodo di autenticazione"
       },
       "reauth_confirm": {
-        "description": "Devi autenticare nuovamente il tuo account per l’integrazione Daikin Onecta.",
+        "description": "Devi autenticare nuovamente il tuo account per l'integrazione Daikin Onecta.",
         "title": "Autenticazione scaduta per {name}"
       }
     }
@@ -229,7 +229,7 @@
               "4": "Posizione 4",
               "5": "Posizione 5 (più bassa)",
               "fixed": "Fissa",
-              "floorheatingairflow": "Flusso d’aria per il riscaldamento del pavimento",
+              "floorheatingairflow": "Flusso d'aria per il riscaldamento del pavimento",
               "off": "Oscillazione disattivata",
               "on": "Oscillazione",
               "windnice": "Flusso d'aria confortevole"
@@ -273,7 +273,7 @@
     },
     "sensor": {
       "airpurificationmode": {
-        "name": "Modalità di purificazione dell’aria",
+        "name": "Modalità di purificazione dell'aria",
         "state": {
           "anti_pollen": "Antipolline",
           "auto": "Automatico",
@@ -286,7 +286,7 @@
         }
       },
       "calculatedleavingwatertemperature": {
-        "name": "Temperatura calcolata dell’acqua in uscita"
+        "name": "Temperatura calcolata dell'acqua in uscita"
       },
       "calculatedleavingwatertemperature_setpoint": {
         "name": "Temperatura calcolata dell'acqua in uscita"
@@ -294,9 +294,9 @@
       "controlmode": {
         "name": "Modalità di controllo",
         "state": {
-          "external_room_temperature": "Temperatura ambiente esterna",
+          "external_room_temperature": "Termostato ambiente esterno",
           "leaving_water_temperature": "Temperatura dell'acqua in uscita",
-          "room_temperature": "Temperatura della stanza"
+          "room_temperature": "Termostato ambiente"
         }
       },
       "coolingdailyelectricalconsumption": {
@@ -511,7 +511,7 @@
       "message": "Scegli una modalità preimpostata oppure una velocità della ventola per {device}"
     },
     "air_purifier_set_mode_failed": {
-      "message": "Impossibile impostare la modalità di purificazione dell’aria di {device}"
+      "message": "Impossibile impostare la modalità di purificazione dell'aria di {device}"
     },
     "air_purifier_set_percentage_failed": {
       "message": "Impossibile impostare la velocità della ventola per {device}"
