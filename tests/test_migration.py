@@ -77,6 +77,44 @@ async def test_migrate_account_entities_to_shared_unique_ids(
     assert registry.async_get(duplicate_sensor.entity_id) is None
 
 
+async def test_migrate_account_entities_keeps_enabled_entry(
+    hass: HomeAssistant,
+) -> None:
+    """Keep the account entity the user enabled on one of several gateways."""
+    config_entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"token": {"access_token": FAKE_ACCESS_TOKEN}},
+        version=1,
+        minor_version=1,
+    )
+    config_entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    disabled_sensor = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        "gateway-a_rate_limit_remaining_day",
+        config_entry=config_entry,
+        suggested_object_id="0_gateway_ratelimit_remaining_day",
+        disabled_by=er.RegistryEntryDisabler.INTEGRATION,
+    )
+    enabled_sensor = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        "gateway-b_rate_limit_remaining_day",
+        config_entry=config_entry,
+        suggested_object_id="1_gateway_ratelimit_remaining_day",
+    )
+    assert disabled_sensor.entity_id < enabled_sensor.entity_id
+
+    assert await async_migrate_entry(hass, config_entry)
+
+    migrated = registry.async_get(enabled_sensor.entity_id)
+    assert migrated is not None
+    assert migrated.unique_id == "1234567890_rate_limit_remaining_day"
+    assert migrated.disabled_by is None
+    assert registry.async_get(disabled_sensor.entity_id) is None
+
+
 async def test_migration_rejects_token_without_account_id(
     hass: HomeAssistant,
 ) -> None:
