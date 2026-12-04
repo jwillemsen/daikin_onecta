@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Оновлення відкладено; повторіть через {seconds} с"
     },
+    "operation_mode_changes_power": {
+      "message": "Перемикання {device} у цей режим роботи увімкнуло б або вимкнуло його. Використовуйте натомість кліматичну сутність"
+    },
     "operation_mode_unavailable": {
       "message": "Запитаний режим роботи недоступний для {device}"
     },

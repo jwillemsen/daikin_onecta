@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Vernieuwen is uitgesteld; probeer het over {seconds} seconden opnieuw"
     },
+    "operation_mode_changes_power": {
+      "message": "{device} naar deze bedrijfsmodus zetten zou het aan- of uitzetten. Gebruik in plaats daarvan de klimaatentiteit"
+    },
     "operation_mode_unavailable": {
       "message": "De gevraagde bedrijfsmodus is niet beschikbaar voor {device}"
     },

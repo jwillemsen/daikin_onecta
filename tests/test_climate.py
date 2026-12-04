@@ -1255,6 +1255,62 @@ async def test_set_operation_mode_action_rejects_unavailable_mode(
     mock_onecta_client.patch_characteristic.assert_not_awaited()
 
 
+@pytest.mark.parametrize(
+    ("current_mode", "requested_mode", "allowed"),
+    [
+        pytest.param("off", "heating", False, id="would-switch-on"),
+        pytest.param("heating", "off", False, id="would-switch-off"),
+        pytest.param("heating", "cooling", True, id="active-mode-change"),
+    ],
+)
+async def test_set_operation_mode_action_keeps_power_of_mode_powered_unit(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+    current_mode: str,
+    requested_mode: str,
+    allowed: bool,
+) -> None:
+    """Refuse modes that switch a unit without onOffMode on or off."""
+    (
+        entity_id,
+        gateway_id,
+        management_point,
+        coordinator,
+    ) = await _async_setup_climate_service_fixture(hass, config_entry, entity_registry)
+    replacement = replace(management_point, on_off_mode=None)
+    _replace_test_management_point(
+        coordinator.data[gateway_id], management_point, replacement
+    )
+    climate_control = replacement.climate_control
+    assert climate_control is not None
+    assert climate_control.operation_mode is not None
+    climate_control.operation_mode.value = current_mode
+    climate_control.operation_mode.values = ["cooling", "heating", "off"]
+    coordinator.async_update_listeners()
+
+    call = hass.services.async_call(
+        DOMAIN,
+        OnectaService.SET_OPERATION_MODE,
+        {
+            TargetKey.ENTITY_ID: entity_id,
+            OnectaServiceArgument.OPERATION_MODE: requested_mode,
+        },
+        blocking=True,
+    )
+    if allowed:
+        await call
+        assert climate_control.operation_mode.value == requested_mode
+        return
+
+    with pytest.raises(ServiceValidationError) as err:
+        await call
+    assert err.value.translation_key == "operation_mode_changes_power"
+    mock_onecta_client.patch_characteristic.assert_not_awaited()
+    assert climate_control.operation_mode.value == current_mode
+
+
 async def test_set_operation_mode_action_reports_failure(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

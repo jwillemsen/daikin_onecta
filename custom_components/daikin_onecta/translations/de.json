@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Aktualisierung zurückgestellt; versuche es in {seconds} Sekunden erneut"
     },
+    "operation_mode_changes_power": {
+      "message": "Der Wechsel von {device} in diesen Betriebsmodus würde es ein- oder ausschalten. Verwende stattdessen die Klima-Entität"
+    },
     "operation_mode_unavailable": {
       "message": "Der angeforderte Betriebsmodus ist für {device} nicht verfügbar"
     },

@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Aggiornamento rinviato; riprova tra {seconds} secondi"
     },
+    "operation_mode_changes_power": {
+      "message": "Passare {device} a questa modalità operativa lo accenderebbe o spegnerebbe. Usa invece l'entità clima"
+    },
     "operation_mode_unavailable": {
       "message": "La modalità operativa richiesta non è disponibile per {device}"
     },

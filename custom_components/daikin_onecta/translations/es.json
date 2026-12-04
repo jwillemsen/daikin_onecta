@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "La actualización se ha aplazado; vuelve a intentarlo en {seconds} segundos"
     },
+    "operation_mode_changes_power": {
+      "message": "Cambiar {device} a este modo de funcionamiento lo encendería o apagaría. Usa la entidad de climatización"
+    },
     "operation_mode_unavailable": {
       "message": "El modo de funcionamiento solicitado no está disponible para {device}"
     },

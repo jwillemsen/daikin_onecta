@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Obnovenie bolo odložené; skúste to znova o {seconds} s"
     },
+    "operation_mode_changes_power": {
+      "message": "Zmena {device} na tento prevádzkový režim by ho zapla alebo vypla. Použite namiesto toho entitu klimatizácie"
+    },
     "operation_mode_unavailable": {
       "message": "Požadovaný prevádzkový režim nie je pre {device} dostupný"
     },

@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Päivitystä on lykätty; yritä uudelleen {seconds} sekunnin kuluttua"
     },
+    "operation_mode_changes_power": {
+      "message": "Laitteen {device} vaihtaminen tähän käyttötilaan kytkisi sen päälle tai pois. Käytä sen sijaan ilmastointientiteettiä"
+    },
     "operation_mode_unavailable": {
       "message": "Pyydetty käyttötila ei ole käytettävissä laitteelle {device}"
     },

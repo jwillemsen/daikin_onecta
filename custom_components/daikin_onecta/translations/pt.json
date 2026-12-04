@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "A atualização foi adiada; tente novamente dentro de {seconds} segundos"
     },
+    "operation_mode_changes_power": {
+      "message": "Mudar {device} para este modo de funcionamento iria ligá-lo ou desligá-lo. Utilize a entidade de climatização"
+    },
     "operation_mode_unavailable": {
       "message": "O modo de funcionamento pedido não está disponível para {device}"
     },

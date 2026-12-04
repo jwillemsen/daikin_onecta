@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Opdateringen er udskudt; prøv igen om {seconds} sekunder"
     },
+    "operation_mode_changes_power": {
+      "message": "Ændring af {device} til denne driftstilstand ville tænde eller slukke den. Brug klimaenheden i stedet"
+    },
     "operation_mode_unavailable": {
       "message": "Den ønskede driftstilstand er ikke tilgængelig for {device}"
     },

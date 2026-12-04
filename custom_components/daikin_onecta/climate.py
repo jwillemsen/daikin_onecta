@@ -1189,20 +1189,24 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
         indoor units of a multi-split outdoor unit without switching it on.
         """
         mode = self._operation_mode(self._climate_control())
-        native_mode = (
-            next(
-                (
-                    value
-                    for value in mode.values or []
-                    if enum_value_to_state(value) == operation_mode
-                ),
-                None,
-            )
-            if mode is not None and mode.settable
-            else None
+        if mode is None or not mode.settable:
+            self._raise_service_validation_error("operation_mode_unavailable")
+        native_mode = next(
+            (
+                value
+                for value in mode.values or []
+                if enum_value_to_state(value) == operation_mode
+            ),
+            None,
         )
         if native_mode is None:
             self._raise_service_validation_error("operation_mode_unavailable")
+        # Units without onOffMode are switched off through an operation mode.
+        # Moving into or out of that mode would change the power state.
+        if (DAIKIN_HVAC_TO_HA.get(native_mode) == HVACMode.OFF) != (
+            DAIKIN_HVAC_TO_HA.get(mode.value) == HVACMode.OFF
+        ):
+            self._raise_service_validation_error("operation_mode_changes_power")
         return native_mode
 
     async def async_set_operation_mode(self, operation_mode: str) -> None:

@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "A frissítés elhalasztva; próbálja újra {seconds} másodperc múlva"
     },
+    "operation_mode_changes_power": {
+      "message": "A(z) {device} erre az üzemmódra váltása be- vagy kikapcsolná. Használja helyette a klíma entitást"
+    },
     "operation_mode_unavailable": {
       "message": "A kért üzemmód nem érhető el a következőnél: {device}"
     },

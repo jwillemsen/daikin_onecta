@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Actualisation reportée ; réessayez dans {seconds} secondes"
     },
+    "operation_mode_changes_power": {
+      "message": "Passer {device} dans ce mode de fonctionnement l'allumerait ou l'éteindrait. Utilisez plutôt l'entité de climatisation"
+    },
     "operation_mode_unavailable": {
       "message": "Le mode de fonctionnement demandé n'est pas disponible pour {device}"
     },

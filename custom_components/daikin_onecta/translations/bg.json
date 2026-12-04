@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Опресняването е отложено; опитайте отново след {seconds} секунди"
     },
+    "operation_mode_changes_power": {
+      "message": "Превключването на {device} в този работен режим би го включило или изключило. Използвайте климатичния обект"
+    },
     "operation_mode_unavailable": {
       "message": "Заявеният работен режим не е наличен за {device}"
     },

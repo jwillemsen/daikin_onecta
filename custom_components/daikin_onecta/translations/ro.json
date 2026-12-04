@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Reîmprospătarea este amânată; reîncercați în {seconds} secunde"
     },
+    "operation_mode_changes_power": {
+      "message": "Trecerea {device} în acest mod de operare l-ar porni sau opri. Folosiți în schimb entitatea de climatizare"
+    },
     "operation_mode_unavailable": {
       "message": "Modul de operare solicitat nu este disponibil pentru {device}"
     },

@@ -161,7 +161,9 @@ All actions target climate entities of this integration.
 - `daikin_onecta.set_operation_mode` sets the operation mode of a climate zone,
   for example `heating`, `cooling` or `fan_only`, without switching it on or off.
   The values are the states of the `Operation mode` sensor, and the device must
-  advertise the mode as settable.
+  advertise the mode as settable. On units that are switched off through their
+  operation mode, the action cannot select or leave that off mode; use the
+  climate entity for that.
 
 ```yaml
 action: daikin_onecta.set_holiday_period
@@ -176,9 +178,9 @@ data:
 
 All indoor units on a multi-split outdoor unit must use the same operation mode.
 A unit that is off keeps the mode it last used, which the `Operation mode` sensor
-shows. `climate.set_hvac_mode` always switches the unit on, so use
-`daikin_onecta.set_operation_mode` to change the mode of a unit that should stay
-off:
+shows. Setting an active HVAC mode with `climate.set_hvac_mode` also switches an
+off unit on, so use `daikin_onecta.set_operation_mode` to change the mode of a
+unit that should stay off:
 
 ```yaml
 action: daikin_onecta.set_operation_mode

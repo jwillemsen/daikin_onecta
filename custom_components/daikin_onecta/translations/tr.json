@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Yenileme ertelendi; {seconds} saniye sonra yeniden deneyin"
     },
+    "operation_mode_changes_power": {
+      "message": "{device} cihazını bu çalışma moduna geçirmek onu açar veya kapatır. Bunun yerine iklim varlığını kullanın"
+    },
     "operation_mode_unavailable": {
       "message": "İstenen çalışma modu {device} için kullanılamıyor"
     },

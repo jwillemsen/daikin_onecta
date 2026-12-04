@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Odświeżanie zostało odroczone; spróbuj ponownie za {seconds} s"
     },
+    "operation_mode_changes_power": {
+      "message": "Zmiana trybu pracy {device} na ten tryb włączyłaby lub wyłączyła urządzenie. Użyj zamiast tego encji klimatyzacji"
+    },
     "operation_mode_unavailable": {
       "message": "Żądany tryb pracy jest niedostępny dla {device}"
     },

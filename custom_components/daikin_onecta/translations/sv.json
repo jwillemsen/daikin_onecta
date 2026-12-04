@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Uppdateringen är uppskjuten; försök igen om {seconds} sekunder"
     },
+    "operation_mode_changes_power": {
+      "message": "Att ändra {device} till det här läget skulle slå på eller av den. Använd klimatentiteten i stället"
+    },
     "operation_mode_unavailable": {
       "message": "Det begärda läget är inte tillgängligt för {device}"
     },

@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Osvežitev je odložena; poskusite znova čez {seconds} s"
     },
+    "operation_mode_changes_power": {
+      "message": "Preklop {device} v ta način delovanja bi ga vklopil ali izklopil. Namesto tega uporabite entiteto klimatske naprave"
+    },
     "operation_mode_unavailable": {
       "message": "Zahtevani način delovanja za {device} ni na voljo"
     },
