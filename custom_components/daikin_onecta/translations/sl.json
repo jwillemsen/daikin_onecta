@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Osvežitev je odložena; poskusite znova čez {seconds} s"
     },
+    "operation_mode_unavailable": {
+      "message": "Zahtevani način delovanja za {device} ni na voljo"
+    },
     "preset_mode_unavailable": {
       "message": "Zahtevani prednastavljeni način za {device} ni na voljo"
     },
@@ -602,6 +605,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Nastavitev načina HVAC za {device} ni uspela"
+    },
+    "set_operation_mode_failed": {
+      "message": "Nastavitev načina delovanja za {device} ni uspela"
     },
     "set_preset_mode_failed": {
       "message": "Nastavitev prednastavljenega načina za {device} ni uspela"
@@ -671,6 +677,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Samodejno",
+        "cooling": "Hlajenje",
+        "dry": "Sušenje",
+        "fan_only": "Samo ventilacija",
+        "heating": "Ogrevanje",
+        "heating_day": "Dnevno ogrevanje",
+        "heating_night": "Nočno ogrevanje",
+        "humidification": "Vlaženje"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Vrne neobdelane definicije urnikov Daikin, združene po klimatski entiteti in načinu delovanja.",
@@ -689,6 +709,16 @@
         }
       },
       "name": "Nastavi obdobje dopusta"
+    },
+    "set_operation_mode": {
+      "description": "Nastavi način delovanja klimatske cone, ne da bi jo vklopil ali izklopil.",
+      "fields": {
+        "operation_mode": {
+          "description": "Način delovanja, ki ga želite nastaviti. Naprava ga mora podpirati.",
+          "name": "Način delovanja"
+        }
+      },
+      "name": "Nastavi način delovanja"
     },
     "set_schedule_data": {
       "description": "Zamenja urnike z urejenimi neobdelanimi definicijami, ki jih vrne Pridobi podatke urnika.",

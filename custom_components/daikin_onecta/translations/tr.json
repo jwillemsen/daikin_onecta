@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Yenileme ertelendi; {seconds} saniye sonra yeniden deneyin"
     },
+    "operation_mode_unavailable": {
+      "message": "İstenen çalışma modu {device} için kullanılamıyor"
+    },
     "preset_mode_unavailable": {
       "message": "İstenen ön ayar modu {device} için kullanılamıyor"
     },
@@ -602,6 +605,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "{device} için HVAC modu ayarlanamadı"
+    },
+    "set_operation_mode_failed": {
+      "message": "{device} için çalışma modu ayarlanamadı"
     },
     "set_preset_mode_failed": {
       "message": "{device} için ön ayar modu ayarlanamadı"
@@ -671,6 +677,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Otomatik",
+        "cooling": "Soğutma",
+        "dry": "Kuru",
+        "fan_only": "Sadece fan",
+        "heating": "Isıtma",
+        "heating_day": "Gündüz ısıtma",
+        "heating_night": "Gece ısıtma",
+        "humidification": "Nemlendirme"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Ham Daikin program tanımlarını iklimlendirme varlığına ve çalışma moduna göre gruplanmış olarak döndürür.",
@@ -689,6 +709,16 @@
         }
       },
       "name": "Tatil dönemini ayarla"
+    },
+    "set_operation_mode": {
+      "description": "Bir iklim bölgesinin çalışma modunu açıp kapatmadan ayarlar.",
+      "fields": {
+        "operation_mode": {
+          "description": "Ayarlanacak çalışma modu. Cihazın bunu desteklemesi gerekir.",
+          "name": "Çalışma modu"
+        }
+      },
+      "name": "Çalışma modunu ayarla"
     },
     "set_schedule_data": {
       "description": "Programları, \"Program verilerini al\" tarafından döndürülen düzenlenmiş ham tanımlarla değiştirir.",

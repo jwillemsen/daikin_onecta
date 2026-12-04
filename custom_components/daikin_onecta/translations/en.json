@@ -567,6 +567,9 @@
     "invalid_response": {
       "message": "Daikin API returned an invalid response"
     },
+    "operation_mode_unavailable": {
+      "message": "The requested operation mode is unavailable for {device}"
+    },
     "preset_mode_unavailable": {
       "message": "The requested preset mode is unavailable for {device}"
     },
@@ -602,6 +605,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Failed to set the HVAC mode for {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Failed to set the operation mode for {device}"
     },
     "set_preset_mode_failed": {
       "message": "Failed to set the preset mode for {device}"
@@ -671,6 +677,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Cooling",
+        "dry": "Dry",
+        "fan_only": "Fan only",
+        "heating": "Heating",
+        "heating_day": "Heating day",
+        "heating_night": "Heating night",
+        "humidification": "Humidification"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Return the raw Daikin schedule definitions grouped by climate entity and operation mode.",
@@ -689,6 +709,16 @@
         }
       },
       "name": "Set holiday period"
+    },
+    "set_operation_mode": {
+      "description": "Set the operation mode of a climate zone without switching it on or off.",
+      "fields": {
+        "operation_mode": {
+          "description": "The operation mode to set. The device must support it.",
+          "name": "Operation mode"
+        }
+      },
+      "name": "Set operation mode"
     },
     "set_schedule_data": {
       "description": "Replace schedules with edited raw definitions returned by Get schedule data.",

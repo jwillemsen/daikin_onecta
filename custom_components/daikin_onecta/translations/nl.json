@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Vernieuwen is uitgesteld; probeer het over {seconds} seconden opnieuw"
     },
+    "operation_mode_unavailable": {
+      "message": "De gevraagde bedrijfsmodus is niet beschikbaar voor {device}"
+    },
     "preset_mode_unavailable": {
       "message": "De gevraagde preset-modus is niet beschikbaar voor {device}"
     },
@@ -602,6 +605,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Instellen van de HVAC-modus voor {device} mislukt"
+    },
+    "set_operation_mode_failed": {
+      "message": "Instellen van de bedrijfsmodus voor {device} mislukt"
     },
     "set_preset_mode_failed": {
       "message": "Instellen van de preset-modus voor {device} mislukt"
@@ -671,6 +677,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Automatisch",
+        "cooling": "Koelen",
+        "dry": "Drogen",
+        "fan_only": "Alleen ventilator",
+        "heating": "Verwarmen",
+        "heating_day": "Verwarmen dag",
+        "heating_night": "Verwarmen nacht",
+        "humidification": "Bevochtigen"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Geeft de ruwe Daikin-schemadefinities terug, gegroepeerd per klimaatentiteit en bedrijfsmodus.",
@@ -689,6 +709,16 @@
         }
       },
       "name": "Vakantieperiode instellen"
+    },
+    "set_operation_mode": {
+      "description": "Stel de bedrijfsmodus van een klimaatzone in zonder deze aan of uit te zetten.",
+      "fields": {
+        "operation_mode": {
+          "description": "De bedrijfsmodus die moet worden ingesteld. Het apparaat moet deze ondersteunen.",
+          "name": "Bedrijfsmodus"
+        }
+      },
+      "name": "Bedrijfsmodus instellen"
     },
     "set_schedule_data": {
       "description": "Vervangt schema's door bewerkte ruwe definities die door 'Schemagegevens ophalen' zijn teruggegeven.",

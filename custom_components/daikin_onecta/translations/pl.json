@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "Odświeżanie zostało odroczone; spróbuj ponownie za {seconds} s"
     },
+    "operation_mode_unavailable": {
+      "message": "Żądany tryb pracy jest niedostępny dla {device}"
+    },
     "preset_mode_unavailable": {
       "message": "Żądany tryb predefiniowany jest niedostępny dla {device}"
     },
@@ -602,6 +605,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Nie udało się ustawić trybu HVAC dla {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Nie udało się ustawić trybu pracy dla {device}"
     },
     "set_preset_mode_failed": {
       "message": "Nie udało się ustawić trybu predefiniowanego dla {device}"
@@ -671,6 +677,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Chłodzenie",
+        "dry": "Osuszanie",
+        "fan_only": "Tylko wentylator",
+        "heating": "Grzanie",
+        "heating_day": "Grzanie w dzień",
+        "heating_night": "Grzanie w nocy",
+        "humidification": "Nawilżanie"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Zwraca surowe definicje harmonogramów Daikin pogrupowane według encji klimatyzacji i trybu pracy.",
@@ -689,6 +709,16 @@
         }
       },
       "name": "Ustaw okres urlopu"
+    },
+    "set_operation_mode": {
+      "description": "Ustawia tryb pracy strefy klimatyzacji bez jej włączania ani wyłączania.",
+      "fields": {
+        "operation_mode": {
+          "description": "Tryb pracy do ustawienia. Urządzenie musi go obsługiwać.",
+          "name": "Tryb pracy"
+        }
+      },
+      "name": "Ustaw tryb pracy"
     },
     "set_schedule_data": {
       "description": "Zastępuje harmonogramy edytowanymi surowymi definicjami zwróconymi przez akcję Pobierz dane harmonogramu.",

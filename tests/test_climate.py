@@ -1163,6 +1163,132 @@ async def test_set_holiday_period_action_rejects_invalid_dates(
     mock_onecta_client.post_management_point.assert_not_awaited()
 
 
+async def test_set_operation_mode_action_keeps_unit_off(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Change the stored mode of an off unit without switching it on."""
+    (
+        entity_id,
+        gateway_id,
+        point,
+        _coordinator,
+    ) = await _async_setup_climate_service_fixture(hass, config_entry, entity_registry)
+    climate_control = point.climate_control
+    assert climate_control is not None
+    assert climate_control.on_off_mode is not None
+    assert climate_control.on_off_mode.value == "off"
+    assert climate_control.operation_mode is not None
+    assert climate_control.operation_mode.value == "heating"
+
+    await hass.services.async_call(
+        DOMAIN,
+        OnectaService.SET_OPERATION_MODE,
+        {
+            TargetKey.ENTITY_ID: entity_id,
+            OnectaServiceArgument.OPERATION_MODE: "fan_only",
+        },
+        blocking=True,
+    )
+
+    mock_onecta_client.patch_characteristic.assert_awaited_once_with(
+        gateway_id, point.embedded_id, "operationMode", "fanOnly", path=None
+    )
+    assert climate_control.operation_mode.value == "fanOnly"
+    assert climate_control.on_off_mode.value == "off"
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == HVACMode.OFF
+
+    # Selecting the current mode again sends nothing.
+    mock_onecta_client.patch_characteristic.reset_mock()
+    await hass.services.async_call(
+        DOMAIN,
+        OnectaService.SET_OPERATION_MODE,
+        {
+            TargetKey.ENTITY_ID: entity_id,
+            OnectaServiceArgument.OPERATION_MODE: "fan_only",
+        },
+        blocking=True,
+    )
+    mock_onecta_client.patch_characteristic.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("operation_mode", "settable"),
+    [("humidification", True), ("cooling", False)],
+)
+async def test_set_operation_mode_action_rejects_unavailable_mode(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+    operation_mode: str,
+    settable: bool,
+) -> None:
+    """Reject modes the unit does not advertise as settable."""
+    (
+        entity_id,
+        _gateway_id,
+        point,
+        _coordinator,
+    ) = await _async_setup_climate_service_fixture(hass, config_entry, entity_registry)
+    climate_control = point.climate_control
+    assert climate_control is not None
+    assert climate_control.operation_mode is not None
+    climate_control.operation_mode.settable = settable
+
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN,
+            OnectaService.SET_OPERATION_MODE,
+            {
+                TargetKey.ENTITY_ID: entity_id,
+                OnectaServiceArgument.OPERATION_MODE: operation_mode,
+            },
+            blocking=True,
+        )
+
+    assert err.value.translation_key == "operation_mode_unavailable"
+    mock_onecta_client.patch_characteristic.assert_not_awaited()
+
+
+async def test_set_operation_mode_action_reports_failure(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Keep the stored mode when Daikin rejects the change."""
+    (
+        entity_id,
+        _gateway_id,
+        point,
+        _coordinator,
+    ) = await _async_setup_climate_service_fixture(hass, config_entry, entity_registry)
+    mock_onecta_client.patch_characteristic.side_effect = OnectaConnectionError(
+        "test connection failure", method="PATCH", path="/test"
+    )
+
+    with pytest.raises(HomeAssistantError) as err:
+        await hass.services.async_call(
+            DOMAIN,
+            OnectaService.SET_OPERATION_MODE,
+            {
+                TargetKey.ENTITY_ID: entity_id,
+                OnectaServiceArgument.OPERATION_MODE: "cooling",
+            },
+            blocking=True,
+        )
+
+    assert err.value.translation_key == "set_operation_mode_failed"
+    assert point.climate_control is not None
+    assert point.climate_control.operation_mode is not None
+    assert point.climate_control.operation_mode.value == "heating"
+
+
 async def test_get_schedule_data_action_returns_daikin_schedule_definitions(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

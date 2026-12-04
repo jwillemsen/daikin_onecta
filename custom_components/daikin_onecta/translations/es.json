@@ -567,6 +567,9 @@
     "manual_refresh_deferred": {
       "message": "La actualización se ha aplazado; vuelve a intentarlo en {seconds} segundos"
     },
+    "operation_mode_unavailable": {
+      "message": "El modo de funcionamiento solicitado no está disponible para {device}"
+    },
     "preset_mode_unavailable": {
       "message": "El modo preestablecido solicitado no está disponible para {device}"
     },
@@ -602,6 +605,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "No se ha podido establecer el modo HVAC de {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "No se ha podido establecer el modo de funcionamiento de {device}"
     },
     "set_preset_mode_failed": {
       "message": "No se ha podido establecer el modo preestablecido de {device}"
@@ -671,6 +677,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Refrigeración",
+        "dry": "Deshumidificación",
+        "fan_only": "Solo ventilador",
+        "heating": "Calefacción",
+        "heating_day": "Calefacción diurna",
+        "heating_night": "Calefacción nocturna",
+        "humidification": "Humidificación"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Devuelve las definiciones de programación sin procesar de Daikin agrupadas por entidad de climatización y modo de funcionamiento.",
@@ -689,6 +709,16 @@
         }
       },
       "name": "Establecer periodo de vacaciones"
+    },
+    "set_operation_mode": {
+      "description": "Establece el modo de funcionamiento de una zona de climatización sin encenderla ni apagarla.",
+      "fields": {
+        "operation_mode": {
+          "description": "El modo de funcionamiento que se va a establecer. El dispositivo debe admitirlo.",
+          "name": "Modo de funcionamiento"
+        }
+      },
+      "name": "Establecer modo de funcionamiento"
     },
     "set_schedule_data": {
       "description": "Sustituye las programaciones por las definiciones sin procesar editadas devueltas por Obtener datos de programación.",
