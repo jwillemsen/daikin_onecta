@@ -271,12 +271,11 @@ async def test_climate_swing_write_failure_preserves_entity_state(
 async def test_climate_entities_are_deduplicated_by_management_point(
     hass: HomeAssistant, config_entry: MockConfigEntry
 ) -> None:
-    """Create one climate entity per supported target on a real gateway."""
+    """Create one climate entity per zone, for its primary target."""
     await _async_setup_fixture(hass, config_entry, "altherma")
 
     assert set(hass.states.async_entity_ids(CLIMATE_DOMAIN)) == {
         "climate.altherma_room_temperature",
-        "climate.altherma_leaving_water_temperature",
         "climate.test_bedroom_1_room_temperature",
         "climate.test_bedroom_2_room_temperature",
         "climate.test_living_room_room_temperature",
@@ -364,6 +363,47 @@ async def test_offset_climate_becomes_unavailable_when_another_target_appears(
         )
         is not None
     )
+
+
+async def test_climate_follows_primary_target_after_control_mode_change(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    freezer: FrozenDateTimeFactory,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Move the climate entity to the leaving water when room control ends."""
+    gateway = _load_gateway_devices("altherma")[0]
+    point = gateway.management_point("climateControlMainZone")
+    assert point is not None
+    await _async_setup_fixture(hass, config_entry, "altherma")
+    coordinator = config_entry.runtime_data
+
+    def climate_entity_id(setpoint_type: str) -> str | None:
+        return entity_registry.async_get_entity_id(
+            CLIMATE_DOMAIN,
+            DOMAIN,
+            f"{gateway.id}_{point.embedded_id}_{setpoint_type}",
+        )
+
+    room_entity_id = climate_entity_id("roomTemperature")
+    assert room_entity_id is not None
+    assert climate_entity_id("leavingWaterTemperature") is None
+
+    updated_gateway = _load_gateway_devices("altherma")[0]
+    updated_point = updated_gateway.management_point(point.embedded_id)
+    assert updated_point is not None and updated_point.temperature_control is not None
+    for (
+        operation_mode
+    ) in updated_point.temperature_control.value.operation_modes.values():
+        operation_mode.setpoints.pop("roomTemperature", None)
+
+    mock_onecta_client.get_gateway_devices.return_value = [updated_gateway]
+    await _async_fire_coordinator_update(hass, coordinator, freezer)
+
+    state = hass.states.get(room_entity_id)
+    assert state is not None and state.state == "unavailable"
+    assert climate_entity_id("leavingWaterTemperature") is not None
 
 
 @pytest.mark.parametrize(
@@ -1088,7 +1128,7 @@ async def test_set_holiday_period_action(
     entity_registry: er.EntityRegistry,
     mock_onecta_client: MockOnectaClient,
 ) -> None:
-    """Set a custom holiday period once for a zone with multiple climate entities."""
+    """Set a custom holiday period once per zone, also when targeted twice."""
     await _async_setup_fixture(hass, config_entry, "altherma")
     coordinator = config_entry.runtime_data
     assert coordinator.data is not None
@@ -1103,13 +1143,13 @@ async def test_set_holiday_period_action(
         if entry.domain == CLIMATE_DOMAIN
         and entry.unique_id.startswith(f"{gateway_id}_{point.embedded_id}_")
     ]
-    assert len(climate_entity_ids) > 1
+    assert len(climate_entity_ids) == 1
 
     await hass.services.async_call(
         DOMAIN,
         OnectaService.SET_HOLIDAY_PERIOD,
         {
-            TargetKey.ENTITY_ID: climate_entity_ids,
+            TargetKey.ENTITY_ID: climate_entity_ids * 2,
             OnectaServiceArgument.START_DATE: "2026-12-20",
             OnectaServiceArgument.END_DATE: "2027-01-15",
         },

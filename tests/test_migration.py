@@ -224,6 +224,49 @@ async def test_upgrade_removes_obsolete_firmware_and_offset_entities(
     )
 
 
+async def test_upgrade_from_6_0_removes_secondary_climate_entities(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Keep one climate entity per zone; its other target becomes a number."""
+    gateway = _load_gateway_devices("altherma")[0]
+    climate_point = gateway.management_point("climateControlMainZone")
+    assert climate_point is not None
+    room_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "roomTemperature"
+    )
+    leaving_water_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "leavingWaterTemperature"
+    )
+    retained = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        room_unique_id,
+        config_entry=config_entry,
+        suggested_object_id="preserved_room_temperature",
+    )
+    secondary = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        leaving_water_unique_id,
+        config_entry=config_entry,
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=5)
+
+    await _async_setup_fixture(hass, config_entry, "altherma")
+
+    assert config_entry.minor_version == CONFIG_ENTRY_MINOR_VERSION
+    assert (
+        entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, room_unique_id)
+        == retained.entity_id
+    )
+    assert entity_registry.async_get(secondary.entity_id) is None
+    assert entity_registry.async_get_entity_id(
+        Platform.NUMBER, DOMAIN, leaving_water_unique_id
+    )
+
+
 async def test_upgrade_removes_unsupported_climate_and_water_heater(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

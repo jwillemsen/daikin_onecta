@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Vertrekkende water-offset"
+      },
+      "leaving_water_temperature": {
+        "name": "Vertrekkende watertemperatuur"
       }
     },
     "select": {

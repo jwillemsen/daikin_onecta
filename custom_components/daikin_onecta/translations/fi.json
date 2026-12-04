@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Lähtevän veden poikkeama"
+      },
+      "leaving_water_temperature": {
+        "name": "Lähtevän veden lämpötila"
       }
     },
     "select": {

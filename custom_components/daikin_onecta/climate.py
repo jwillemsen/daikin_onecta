@@ -48,7 +48,7 @@ from .const import (
 )
 from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
-from .discovery import has_other_climate_setpoint
+from .discovery import primary_climate_setpoint
 from .entity import (
     DaikinManagementPointEntity,
     EntityIdChecker,
@@ -124,41 +124,37 @@ def _create_climate_entities(
     coordinator: OnectaDataUpdateCoordinator,
     is_known: EntityIdChecker,
 ) -> list[DaikinClimate]:
-    """Create climate entities for each Daikin temperature target.
+    """Create one climate entity for each Daikin zone.
 
     A ``climateControl`` management point represents one independently
     controllable Daikin zone. Its ``temperatureControl`` data can advertise
     more than one target type for that zone, such as room temperature, leaving
     water temperature, or leaving-water offset. These target types are control
-    strategies, not additional zones, and all share the same management point.
+    strategies, not additional zones. The zone's climate entity uses the primary
+    target type; the other writable targets are number entities.
     """
     entities: list[DaikinClimate] = []
     for management_point in device.device.management_points_by_type("climateControl"):
         climate_control = management_point.climate_control
         if climate_control is None:
             continue
-        setpoint_types = climate_control.setpoint_types
-        has_other_setpoint = has_other_climate_setpoint(climate_control)
-        for setpoint_type in setpoint_types:
-            if setpoint_type == LEAVING_WATER_OFFSET and has_other_setpoint:
-                continue
-            description = CLIMATE_ENTITY_DESCRIPTIONS.get(setpoint_type)
-            if description is None:
-                continue
-            unique_id = management_point_unique_id(
-                device.id, management_point.embedded_id, setpoint_type
+        setpoint_type = primary_climate_setpoint(climate_control)
+        if setpoint_type is None:
+            continue
+        unique_id = management_point_unique_id(
+            device.id, management_point.embedded_id, setpoint_type
+        )
+        if is_known(Platform.CLIMATE, unique_id):
+            continue
+        entities.append(
+            DaikinClimate(
+                device,
+                setpoint_type,
+                coordinator,
+                management_point.embedded_id,
+                CLIMATE_ENTITY_DESCRIPTIONS[setpoint_type],
             )
-            if is_known(Platform.CLIMATE, unique_id):
-                continue
-            entities.append(
-                DaikinClimate(
-                    device,
-                    setpoint_type,
-                    coordinator,
-                    management_point.embedded_id,
-                    description,
-                )
-            )
+        )
     return entities
 
 
@@ -291,11 +287,9 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
         return (
             super().available
             and (climate_control := self._climate_control()) is not None
-            and self._setpoint in climate_control.setpoint_types
-            and not (
-                self._setpoint == LEAVING_WATER_OFFSET
-                and has_other_climate_setpoint(climate_control)
-            )
+            # Daikin can switch the primary target when the control mode is
+            # changed on the unit.
+            and primary_climate_setpoint(climate_control) == self._setpoint
         )
 
     def _climate_control(self) -> ClimateControl | None:

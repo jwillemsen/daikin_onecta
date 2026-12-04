@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Korekta temperatury wody na wyjściu"
+      },
+      "leaving_water_temperature": {
+        "name": "Temperatura wody na wyjściu"
       }
     },
     "select": {

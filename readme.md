@@ -62,9 +62,9 @@ intentional changes after upgrading:
 - Mode sensors are translated enum sensors. Native camelCase values such as
   `weatherDependentHeatingFixedCooling` therefore become snake_case states
   such as `weather_dependent_heating_fixed_cooling`.
-- Leaving-water offset is exposed as a temperature-delta number. The related
-  climate entity remains only when the offset is the zone's sole climate
-  setpoint and no longer exposes the offset as an absolute target temperature.
+- Each climate zone has one climate entity; see
+  [Climate zones and leaving-water targets](#climate-zones-and-leaving-water-targets).
+  The leaving-water offset is a temperature-delta number.
 - Climate entities for calculated setpoints, such as the calculated
   leaving-water temperature, are replaced by sensors. Water heater entities
   without any power or temperature control are removed.
@@ -106,6 +106,38 @@ removed based on incomplete cloud data.
 > Sharing, selling, or distribution access and refresh tokens is strictly prohibited according to the Daikin developer terms of use. Sharing them could case serious issues for you as user!
 
 <!---
+### Climate zones and leaving-water targets
+
+A Daikin climate zone, such as the main zone of an Altherma, can advertise more
+than one target: the room temperature, the leaving-water temperature, and the
+leaving-water offset. The zone has one climate entity, so its HVAC mode, power
+and presets are offered once. Its target is the first of these that the zone
+advertises:
+
+1. the room temperature;
+2. the leaving-water temperature;
+3. the leaving-water offset. Its climate entity then has the HVAC mode, power
+   and presets, but no target temperature, because an offset is not a
+   temperature.
+
+The other writable targets of the zone are number entities on the same device:
+
+- **Leaving water offset**: the adjustment of the weather-dependent curve, for
+  example while heating with a weather-dependent setpoint mode.
+- **Leaving water temperature**: the absolute water temperature, for example
+  while cooling with a fixed setpoint mode, when the climate entity uses the
+  room temperature.
+
+A number is unavailable when the current operation mode has no such writable
+target. The targets Daikin advertises depend on the control mode and setpoint
+mode set on the unit. When the installer changes them, the climate entity of
+the new target becomes available and the previous one unavailable.
+
+Versions 6.0.0 and 6.0.1 created a climate entity for every target of a zone.
+Later versions remove the extra ones once, for example
+`climate.<device>_leaving_water_temperature` of a room-controlled Altherma.
+Update automations to use the climate entity of the zone or the new number.
+
 # Installation using HACS:
 
 Install with [HACS](https://hacs.xyz): Search for "Daikin Onecta" in the default repository,

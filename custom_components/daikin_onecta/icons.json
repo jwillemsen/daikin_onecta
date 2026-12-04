@@ -14,7 +14,8 @@
       "ledenabled": { "default": "mdi:information-outline" }
     },
     "number": {
-      "leaving_water_offset": { "default": "mdi:thermometer-plus" }
+      "leaving_water_offset": { "default": "mdi:thermometer-plus" },
+      "leaving_water_temperature": { "default": "mdi:thermometer-water" }
     },
     "select": {
       "schedule": { "default": "mdi:calendar-clock" }

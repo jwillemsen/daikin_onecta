@@ -20,14 +20,13 @@ from .const import (
     DOMAIN,
     ENERGY_AGGREGATE_PERIODS,
     ENTITY_METADATA,
-    LEAVING_WATER_OFFSET,
     PENDING_V5_CLEANUP_GATEWAY_IDS,
 )
 from .device import DaikinOnectaDevice
 from .discovery import (
     has_firmware_update_entity,
-    has_other_climate_setpoint,
     has_water_heater_control,
+    primary_climate_setpoint,
     scalar_platform_for_point,
 )
 from .utils import management_point_unique_id
@@ -207,7 +206,7 @@ def remove_obsolete_v5_entities(
     config_entry: ConfigEntry,
     devices: dict[str, DaikinOnectaDevice],
 ) -> None:
-    """Remove v5 entries that v6 intentionally exposes differently once."""
+    """Remove entries of earlier releases that are now exposed differently, once."""
     obsolete: set[tuple[str, str]] = set()
     scalar_domains = {
         Platform.BINARY_SENSOR.value,
@@ -249,18 +248,21 @@ def remove_obsolete_v5_entities(
                     for setpoint_type in climate_control.setpoint_types
                     if setpoint_type not in CLIMATE_SETPOINT_TYPES
                 )
-            if (
-                climate_control is not None
-                and LEAVING_WATER_OFFSET in climate_control.setpoint_types
-                and has_other_climate_setpoint(climate_control)
-            ):
-                obsolete.add(
+            if climate_control is not None:
+                # A zone has one climate entity, for its primary target. Earlier
+                # releases created one for every target type of the zone.
+                primary = primary_climate_setpoint(climate_control)
+                obsolete.update(
                     (
                         Platform.CLIMATE.value,
                         management_point_unique_id(
-                            device.id, point.embedded_id, LEAVING_WATER_OFFSET
+                            device.id, point.embedded_id, setpoint_type
                         ),
                     )
+                    for setpoint_type in CLIMATE_SETPOINT_TYPES.intersection(
+                        climate_control.setpoint_types
+                    )
+                    if setpoint_type != primary
                 )
 
             for name in point.scalar_characteristics():

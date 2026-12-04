@@ -168,7 +168,7 @@ async def test_full_flow(
     assert len(mock_setup.mock_calls) == 1
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     assert entry.version == 1
-    assert entry.minor_version == 5
+    assert entry.minor_version == 6
 
 
 @pytest.mark.usefixtures("current_request_with_host", "setup_credentials")

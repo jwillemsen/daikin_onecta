@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Çıkış suyu sıcaklık ofseti"
+      },
+      "leaving_water_temperature": {
+        "name": "Çıkış suyu sıcaklığı"
       }
     },
     "select": {

@@ -258,6 +258,9 @@
     "number": {
       "leaving_water_offset": {
         "name": "Framledningsjustering"
+      },
+      "leaving_water_temperature": {
+        "name": "Framledningstemperatur"
       }
     },
     "select": {

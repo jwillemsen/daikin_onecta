@@ -108,7 +108,8 @@ async def test_calculated_leaving_water_temperature_is_a_sensor(
     calculated_state = hass.states.get(calculated_setpoint_sensor)
     assert calculated_state is not None and calculated_state.state == "50"
     assert calculated_climate_entity is None
-    assert leaving_water_climate_entity is not None
+    # The room temperature is the primary target of this zone.
+    assert leaving_water_climate_entity is None
 
 
 async def test_holiday_date_sensors_are_disabled_by_default(

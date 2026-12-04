@@ -1061,8 +1061,8 @@ class TestOnectaDataUpdateCoordinator:
             "altherma"
         )
         entity_ids = [
-            "climate.altherma_leaving_water_offset",
-            "climate.altherma_leaving_water_temperature",
+            "climate.test_bedroom_1_room_temperature",
+            "climate.test_living_room_room_temperature",
             ALTHERMA_CLIMATE_ENTITY_ID,
         ]
 

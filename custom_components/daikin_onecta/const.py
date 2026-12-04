@@ -19,7 +19,7 @@ from homeassistant.const import (
 )
 
 DOMAIN = "daikin_onecta"
-CONFIG_ENTRY_MINOR_VERSION = 5
+CONFIG_ENTRY_MINOR_VERSION = 6
 
 CONF_HOMEKIT_FAN_MODE_ALIASES = "homekit_fan_mode_aliases"
 PENDING_V5_CLEANUP_GATEWAY_IDS = "pending_v5_cleanup_gateway_ids"
@@ -61,6 +61,19 @@ CLIMATE_ENTITY_DESCRIPTIONS: dict[str, ClimateEntityDescription] = {
 }
 
 CLIMATE_SETPOINT_TYPES = frozenset(CLIMATE_ENTITY_DESCRIPTIONS)
+
+LEAVING_WATER_TEMPERATURE = "leavingWaterTemperature"
+ROOM_TEMPERATURE = "roomTemperature"
+
+# A zone gets one climate entity, for the first setpoint type it advertises in
+# this order. Daikin's controlMode is not used: units report a control mode
+# that does not match their setpoints, for example externalRoomTemperature with
+# only a leaving-water offset. The advertised setpoints already reflect it.
+CLIMATE_SETPOINT_PRIORITY = (
+    ROOM_TEMPERATURE,
+    LEAVING_WATER_TEMPERATURE,
+    LEAVING_WATER_OFFSET,
+)
 
 
 @dataclass(frozen=True, kw_only=True)
