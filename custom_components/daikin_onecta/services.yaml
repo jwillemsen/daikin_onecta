@@ -30,3 +30,24 @@ set_schedule_data:
       required: true
       selector:
         object:
+
+set_operation_mode:
+  target:
+    entity:
+      integration: daikin_onecta
+      domain: climate
+  fields:
+    operation_mode:
+      required: true
+      selector:
+        select:
+          translation_key: operation_mode
+          options:
+            - auto
+            - cooling
+            - dry
+            - fan_only
+            - heating
+            - heating_day
+            - heating_night
+            - humidification

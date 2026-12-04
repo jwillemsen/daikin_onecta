@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "Uppdateringen är uppskjuten; försök igen om {seconds} sekunder"
     },
+    "operation_mode_changes_power": {
+      "message": "Att ändra {device} till det här läget skulle slå på eller av den. Använd klimatentiteten i stället"
+    },
+    "operation_mode_unavailable": {
+      "message": "Det begärda läget är inte tillgängligt för {device}"
+    },
     "preset_mode_unavailable": {
       "message": "Den begärda förinställningen är inte tillgänglig för {device}"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Det gick inte att ställa in HVAC-läget för {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Det gick inte att ställa in läget för {device}"
     },
     "set_preset_mode_failed": {
       "message": "Det gick inte att ställa in förinställningen för {device}"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Kyla",
+        "dry": "Avfukta",
+        "fan_only": "Endast fläkt",
+        "heating": "Värme",
+        "heating_day": "Värme (dag)",
+        "heating_night": "Värme (natt)",
+        "humidification": "Befuktning"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Returnerar de råa Daikin-schemadefinitionerna grupperade per klimatentitet och driftläge.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Ange semesterperiod"
+    },
+    "set_operation_mode": {
+      "description": "Anger läget för en klimatzon utan att slå på eller av den.",
+      "fields": {
+        "operation_mode": {
+          "description": "Läget som ska anges. Enheten måste stödja det.",
+          "name": "Läge"
+        }
+      },
+      "name": "Ange läge"
     },
     "set_schedule_data": {
       "description": "Ersätter scheman med redigerade råa definitioner som returnerats av Hämta schemadata.",

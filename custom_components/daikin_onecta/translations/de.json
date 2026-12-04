@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "Aktualisierung zurückgestellt; versuche es in {seconds} Sekunden erneut"
     },
+    "operation_mode_changes_power": {
+      "message": "Der Wechsel von {device} in diesen Betriebsmodus würde es ein- oder ausschalten. Verwende stattdessen die Klima-Entität"
+    },
+    "operation_mode_unavailable": {
+      "message": "Der angeforderte Betriebsmodus ist für {device} nicht verfügbar"
+    },
     "preset_mode_unavailable": {
       "message": "Die angeforderte Voreinstellung ist für {device} nicht verfügbar"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Der HLK-Modus für {device} konnte nicht eingestellt werden"
+    },
+    "set_operation_mode_failed": {
+      "message": "Der Betriebsmodus für {device} konnte nicht eingestellt werden"
     },
     "set_preset_mode_failed": {
       "message": "Die Voreinstellung für {device} konnte nicht eingestellt werden"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Kühlen",
+        "dry": "Entfeuchten",
+        "fan_only": "Nur Lüften",
+        "heating": "Heizen",
+        "heating_day": "Heizen Tag",
+        "heating_night": "Heizen Nacht",
+        "humidification": "Befeuchten"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Gibt die rohen Daikin-Zeitplandefinitionen zurück, gruppiert nach Klima-Entität und Betriebsmodus.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Urlaubszeitraum festlegen"
+    },
+    "set_operation_mode": {
+      "description": "Legt den Betriebsmodus einer Klimazone fest, ohne sie ein- oder auszuschalten.",
+      "fields": {
+        "operation_mode": {
+          "description": "Der festzulegende Betriebsmodus. Das Gerät muss ihn unterstützen.",
+          "name": "Betriebsmodus"
+        }
+      },
+      "name": "Betriebsmodus festlegen"
     },
     "set_schedule_data": {
       "description": "Ersetzt Zeitpläne durch bearbeitete Rohdefinitionen, die von „Zeitplandaten abrufen“ zurückgegeben wurden.",

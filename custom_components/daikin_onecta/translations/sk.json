@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "Obnovenie bolo odložené; skúste to znova o {seconds} s"
     },
+    "operation_mode_changes_power": {
+      "message": "Zmena {device} na tento prevádzkový režim by ho zapla alebo vypla. Použite namiesto toho entitu klimatizácie"
+    },
+    "operation_mode_unavailable": {
+      "message": "Požadovaný prevádzkový režim nie je pre {device} dostupný"
+    },
     "preset_mode_unavailable": {
       "message": "Požadovaná predvoľba nie je pre {device} dostupná"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Nepodarilo sa nastaviť režim HVAC pre {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Nepodarilo sa nastaviť prevádzkový režim pre {device}"
     },
     "set_preset_mode_failed": {
       "message": "Nepodarilo sa nastaviť predvoľbu pre {device}"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Chladenie",
+        "dry": "Sušenie",
+        "fan_only": "Iba ventilátor",
+        "heating": "Kúrenie",
+        "heating_day": "Kúrenie cez deň",
+        "heating_night": "Kúrenie v noci",
+        "humidification": "Zvlhčovanie"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Vráti nespracované definície rozvrhov Daikin zoskupené podľa entity klímy a prevádzkového režimu.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Nastaviť obdobie dovolenky"
+    },
+    "set_operation_mode": {
+      "description": "Nastaví prevádzkový režim klimatizačnej zóny bez jej zapnutia alebo vypnutia.",
+      "fields": {
+        "operation_mode": {
+          "description": "Prevádzkový režim, ktorý sa má nastaviť. Zariadenie ho musí podporovať.",
+          "name": "Prevádzkový režim"
+        }
+      },
+      "name": "Nastaviť prevádzkový režim"
     },
     "set_schedule_data": {
       "description": "Nahradí rozvrhy upravenými nespracovanými definíciami, ktoré vrátila akcia Získať údaje rozvrhu.",

@@ -25,6 +25,7 @@ class OnectaService(StrEnum):
 
     GET_SCHEDULE_DATA = "get_schedule_data"
     SET_HOLIDAY_PERIOD = "set_holiday_period"
+    SET_OPERATION_MODE = "set_operation_mode"
     SET_SCHEDULE_DATA = "set_schedule_data"
 
 
@@ -32,6 +33,7 @@ class OnectaServiceArgument(StrEnum):
     """Store keys for Daikin Onecta service arguments."""
 
     END_DATE = "end_date"
+    OPERATION_MODE = "operation_mode"
     SCHEDULES = "schedules"
     START_DATE = "start_date"
 
@@ -64,6 +66,28 @@ def async_setup_services(hass: HomeAssistant) -> None:
             probatio.Required(OnectaServiceArgument.START_DATE): cv.date,
             probatio.Required(OnectaServiceArgument.END_DATE): cv.date,
         },
+    )
+
+    async def async_set_operation_mode(
+        entities: list[DaikinClimate], service_call: ServiceCall
+    ) -> None:
+        """Set the operation mode of each targeted zone, keeping its power state."""
+        operation_mode: str = service_call.data[OnectaServiceArgument.OPERATION_MODE]
+        climate_entities = _climate_entities_by_management_point(entities)
+
+        # Validate every zone before issuing any cloud writes.
+        for entity in climate_entities.values():
+            entity.validate_operation_mode(operation_mode)
+        for entity in climate_entities.values():
+            await entity.async_set_operation_mode(operation_mode)
+
+    service.async_register_batched_platform_entity_service(
+        hass,
+        DOMAIN,
+        OnectaService.SET_OPERATION_MODE,
+        entity_domain=CLIMATE_DOMAIN,
+        func=async_set_operation_mode,
+        schema={probatio.Required(OnectaServiceArgument.OPERATION_MODE): cv.string},
     )
 
     async def async_get_schedule_data(

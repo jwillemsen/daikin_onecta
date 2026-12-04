@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "Aggiornamento rinviato; riprova tra {seconds} secondi"
     },
+    "operation_mode_changes_power": {
+      "message": "Passare {device} a questa modalità operativa lo accenderebbe o spegnerebbe. Usa invece l'entità clima"
+    },
+    "operation_mode_unavailable": {
+      "message": "La modalità operativa richiesta non è disponibile per {device}"
+    },
     "preset_mode_unavailable": {
       "message": "La modalità preimpostata richiesta non è disponibile per {device}"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Impossibile impostare la modalità HVAC per {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Impossibile impostare la modalità operativa per {device}"
     },
     "set_preset_mode_failed": {
       "message": "Impossibile impostare la modalità preimpostata per {device}"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Automatico",
+        "cooling": "Raffrescamento",
+        "dry": "Deumidificazione",
+        "fan_only": "Ventilazione",
+        "heating": "Riscaldamento",
+        "heating_day": "Riscaldamento diurno",
+        "heating_night": "Riscaldamento notturno",
+        "humidification": "Umidificazione"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Restituisce le definizioni grezze delle pianificazioni Daikin raggruppate per entità clima e modalità operativa.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Imposta periodo di vacanza"
+    },
+    "set_operation_mode": {
+      "description": "Imposta la modalità operativa di una zona di climatizzazione senza accenderla o spegnerla.",
+      "fields": {
+        "operation_mode": {
+          "description": "La modalità operativa da impostare. Il dispositivo deve supportarla.",
+          "name": "Modalità operativa"
+        }
+      },
+      "name": "Imposta modalità operativa"
     },
     "set_schedule_data": {
       "description": "Sostituisce le pianificazioni con le definizioni grezze modificate restituite da Ottieni dati della pianificazione.",

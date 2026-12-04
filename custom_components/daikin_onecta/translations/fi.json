@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "Päivitystä on lykätty; yritä uudelleen {seconds} sekunnin kuluttua"
     },
+    "operation_mode_changes_power": {
+      "message": "Laitteen {device} vaihtaminen tähän käyttötilaan kytkisi sen päälle tai pois. Käytä sen sijaan ilmastointientiteettiä"
+    },
+    "operation_mode_unavailable": {
+      "message": "Pyydetty käyttötila ei ole käytettävissä laitteelle {device}"
+    },
     "preset_mode_unavailable": {
       "message": "Pyydetty esiasetus ei ole käytettävissä laitteelle {device}"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "HVAC-tilan asettaminen epäonnistui laitteelle {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Käyttötilan asettaminen epäonnistui laitteelle {device}"
     },
     "set_preset_mode_failed": {
       "message": "Esiasetuksen asettaminen epäonnistui laitteelle {device}"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Automaattinen",
+        "cooling": "Jäähdytys",
+        "dry": "Kuivaus",
+        "fan_only": "Vain tuuletin",
+        "heating": "Lämmitys",
+        "heating_day": "Lämmitys (päivä)",
+        "heating_night": "Lämmitys (yö)",
+        "humidification": "Kostutus"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Palauttaa Daikinin raa'at aikataulumääritykset ryhmiteltyinä ilmastointientiteetin ja käyttötilan mukaan.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Aseta lomajakso"
+    },
+    "set_operation_mode": {
+      "description": "Asettaa ilmastointivyöhykkeen käyttötilan kytkemättä sitä päälle tai pois.",
+      "fields": {
+        "operation_mode": {
+          "description": "Asetettava käyttötila. Laitteen on tuettava sitä.",
+          "name": "Käyttötila"
+        }
+      },
+      "name": "Aseta käyttötila"
     },
     "set_schedule_data": {
       "description": "Korvaa aikataulut muokatuilla raakamäärityksillä, jotka Hae aikataulutiedot -toiminto palautti.",

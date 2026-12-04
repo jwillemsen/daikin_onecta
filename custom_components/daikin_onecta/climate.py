@@ -56,6 +56,7 @@ from .entity import (
     present_devices,
 )
 from .utils import (
+    enum_value_to_state,
     fixed_positions,
     management_point_unique_id,
     round_temperature_to_step,
@@ -1177,6 +1178,52 @@ class DaikinClimate(DaikinManagementPointEntity, ClimateEntity):
             preset.value.end_date = end_date.isoformat()
         elif preset is not None:
             preset.value = "on"
+
+    def validate_operation_mode(self, operation_mode: str) -> str:
+        """Return the native Daikin mode for a requested operation mode.
+
+        The operation mode is not offered as a select entity because that would
+        duplicate the HVAC mode of this climate entity, which Home Assistant
+        does not allow. Unlike ``climate.set_hvac_mode`` this keeps the power
+        state, so the mode of a unit that is off can be aligned with the other
+        indoor units of a multi-split outdoor unit without switching it on.
+        """
+        mode = self._operation_mode(self._climate_control())
+        if mode is None or not mode.settable:
+            self._raise_service_validation_error("operation_mode_unavailable")
+        native_mode = next(
+            (
+                value
+                for value in mode.values or []
+                if enum_value_to_state(value) == operation_mode
+            ),
+            None,
+        )
+        if native_mode is None:
+            self._raise_service_validation_error("operation_mode_unavailable")
+        # Units without onOffMode are switched off through an operation mode.
+        # Moving into or out of that mode would change the power state.
+        if (DAIKIN_HVAC_TO_HA.get(native_mode) == HVACMode.OFF) != (
+            DAIKIN_HVAC_TO_HA.get(mode.value) == HVACMode.OFF
+        ):
+            self._raise_service_validation_error("operation_mode_changes_power")
+        return native_mode
+
+    async def async_set_operation_mode(self, operation_mode: str) -> None:
+        """Set the operation mode without changing the power state."""
+        native_mode = self.validate_operation_mode(operation_mode)
+        mode = self._operation_mode(self._climate_control())
+        if mode is not None and mode.value == native_mode:
+            return
+
+        await self._async_execute_sub_client_command(
+            OnectaClient.climate_control,
+            lambda climate: climate.set_operation_mode(native_mode),
+            "set_operation_mode_failed",
+        )
+        if (mode := self._operation_mode(self._climate_control())) is not None:
+            mode.value = native_mode
+        self._publish_write_update()
 
     def validate_holiday_period(self, start_date: date, end_date: date) -> None:
         """Validate a requested holiday period before writing to Daikin."""

@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "Reîmprospătarea este amânată; reîncercați în {seconds} secunde"
     },
+    "operation_mode_changes_power": {
+      "message": "Trecerea {device} în acest mod de operare l-ar porni sau opri. Folosiți în schimb entitatea de climatizare"
+    },
+    "operation_mode_unavailable": {
+      "message": "Modul de operare solicitat nu este disponibil pentru {device}"
+    },
     "preset_mode_unavailable": {
       "message": "Modul presetat solicitat nu este disponibil pentru {device}"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Setarea modului HVAC pentru {device} a eșuat"
+    },
+    "set_operation_mode_failed": {
+      "message": "Setarea modului de operare pentru {device} a eșuat"
     },
     "set_preset_mode_failed": {
       "message": "Setarea modului presetat pentru {device} a eșuat"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Automat",
+        "cooling": "Răcire",
+        "dry": "Dezumidificare",
+        "fan_only": "Ventilare",
+        "heating": "Încălzire",
+        "heating_day": "Încălzire zi",
+        "heating_night": "Încălzire noapte",
+        "humidification": "Umidificare"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Returnează definițiile brute ale programelor Daikin, grupate după entitatea de climatizare și modul de operare.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Setează perioada de vacanță"
+    },
+    "set_operation_mode": {
+      "description": "Setează modul de operare al unei zone de climatizare fără a o porni sau opri.",
+      "fields": {
+        "operation_mode": {
+          "description": "Modul de operare care va fi setat. Dispozitivul trebuie să îl accepte.",
+          "name": "Modul de operare"
+        }
+      },
+      "name": "Setează modul de operare"
     },
     "set_schedule_data": {
       "description": "Înlocuiește programele cu definițiile brute editate returnate de Obține datele programului.",

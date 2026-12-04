@@ -158,6 +158,12 @@ All actions target climate entities of this integration.
   copy of what `get_schedule_data` returned for that entity. Pass all schedules of
   each operation mode that you change. Schedules that Daikin reports as not
   settable must be passed unchanged.
+- `daikin_onecta.set_operation_mode` sets the operation mode of a climate zone,
+  for example `heating`, `cooling` or `fan_only`, without switching it on or off.
+  The values are the states of the `Operation mode` sensor, and the device must
+  advertise the mode as settable. On units that are switched off through their
+  operation mode, the action cannot select or leave that off mode; use the
+  climate entity for that.
 
 ```yaml
 action: daikin_onecta.set_holiday_period
@@ -167,6 +173,29 @@ data:
   start_date: "2026-12-20"
   end_date: "2027-01-03"
 ```
+
+## Setting the operation mode of a unit that is off
+
+All indoor units on a multi-split outdoor unit must use the same operation mode.
+A unit that is off keeps the mode it last used, which the `Operation mode` sensor
+shows. Setting an active HVAC mode with `climate.set_hvac_mode` also switches an
+off unit on, so use `daikin_onecta.set_operation_mode` to change the mode of a
+unit that should stay off:
+
+```yaml
+action: daikin_onecta.set_operation_mode
+target:
+  entity_id: climate.bedroom
+data:
+  operation_mode: cooling
+```
+
+This is an action and not a select entity on purpose. The operation mode is the
+HVAC mode of the climate entity, and Home Assistant does not allow an integration
+to offer the same control through a second entity. Two entities for one setting
+would also show conflicting choices for a unit that is on. The action only adds
+what the climate entity cannot express: changing the mode while keeping the power
+state.
 
 # Removing the integration
 

@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "Oppdateringa er utsett; prøv igjen om {seconds} sekund"
     },
+    "operation_mode_changes_power": {
+      "message": "Å endre {device} til denne driftsmodusen ville slått han på eller av. Bruk klimaentiteten i staden"
+    },
+    "operation_mode_unavailable": {
+      "message": "Den førespurde driftsmodusen er ikkje tilgjengeleg for {device}"
+    },
     "preset_mode_unavailable": {
       "message": "Den førespurde førehandsinnstilte modusen er ikkje tilgjengeleg for {device}"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Kunne ikkje stille inn HVAC-modus for {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Kunne ikkje stille inn driftsmodus for {device}"
     },
     "set_preset_mode_failed": {
       "message": "Kunne ikkje stille inn førehandsinnstilt modus for {device}"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Kjøling",
+        "dry": "Tørr",
+        "fan_only": "Berre vifte",
+        "heating": "Oppvarming",
+        "heating_day": "Oppvarming dag",
+        "heating_night": "Oppvarming natt",
+        "humidification": "Luftfukting"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Returnerer dei rå Daikin-tidsplandefinisjonane gruppert etter klimaentitet og driftsmodus.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Still inn ferieperiode"
+    },
+    "set_operation_mode": {
+      "description": "Stiller inn driftsmodusen for ei klimasone utan å slå ho på eller av.",
+      "fields": {
+        "operation_mode": {
+          "description": "Driftsmodusen som skal stillast inn. Eininga må støtte han.",
+          "name": "Driftsmodus"
+        }
+      },
+      "name": "Still inn driftsmodus"
     },
     "set_schedule_data": {
       "description": "Erstattar tidsplanar med redigerte rådefinisjonar returnerte av Hent tidsplandata.",

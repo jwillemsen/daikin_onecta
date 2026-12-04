@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "A frissítés elhalasztva; próbálja újra {seconds} másodperc múlva"
     },
+    "operation_mode_changes_power": {
+      "message": "A(z) {device} erre az üzemmódra váltása be- vagy kikapcsolná. Használja helyette a klíma entitást"
+    },
+    "operation_mode_unavailable": {
+      "message": "A kért üzemmód nem érhető el a következőnél: {device}"
+    },
     "preset_mode_unavailable": {
       "message": "A kért előbeállítás nem érhető el a következőnél: {device}"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Nem sikerült beállítani a HVAC módot a következőnél: {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Nem sikerült beállítani az üzemmódot a következőnél: {device}"
     },
     "set_preset_mode_failed": {
       "message": "Nem sikerült beállítani az előbeállítást a következőnél: {device}"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Automatikus",
+        "cooling": "Hűtés",
+        "dry": "Párátlanítás",
+        "fan_only": "Csak ventilátor",
+        "heating": "Fűtés",
+        "heating_day": "Nappali fűtés",
+        "heating_night": "Éjszakai fűtés",
+        "humidification": "Párásítás"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Visszaadja a nyers Daikin ütemezési definíciókat klíma entitás és üzemmód szerint csoportosítva.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Szabadság időszak beállítása"
+    },
+    "set_operation_mode": {
+      "description": "Beállítja egy klímazóna üzemmódját anélkül, hogy be- vagy kikapcsolná.",
+      "fields": {
+        "operation_mode": {
+          "description": "A beállítandó üzemmód. Az eszköznek támogatnia kell.",
+          "name": "Üzemmód"
+        }
+      },
+      "name": "Üzemmód beállítása"
     },
     "set_schedule_data": {
       "description": "Az ütemezések lecserélése az Ütemezési adatok lekérése által visszaadott, szerkesztett nyers definíciókra.",

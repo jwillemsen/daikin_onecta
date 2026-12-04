@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "Opdateringen er udskudt; prøv igen om {seconds} sekunder"
     },
+    "operation_mode_changes_power": {
+      "message": "Ændring af {device} til denne driftstilstand ville tænde eller slukke den. Brug klimaenheden i stedet"
+    },
+    "operation_mode_unavailable": {
+      "message": "Den ønskede driftstilstand er ikke tilgængelig for {device}"
+    },
     "preset_mode_unavailable": {
       "message": "Den ønskede forudindstilling er ikke tilgængelig for {device}"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Kunne ikke indstille HVAC-tilstanden for {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Kunne ikke indstille driftstilstanden for {device}"
     },
     "set_preset_mode_failed": {
       "message": "Kunne ikke indstille forudindstillingen for {device}"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Køling",
+        "dry": "Tørring",
+        "fan_only": "Kun blæser",
+        "heating": "Opvarmning",
+        "heating_day": "Opvarmning (dag)",
+        "heating_night": "Opvarmning (nat)",
+        "humidification": "Befugtning"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Returnerer de rå Daikin-tidsplandefinitioner grupperet efter klimaentitet og driftstilstand.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Angiv ferieperiode"
+    },
+    "set_operation_mode": {
+      "description": "Angiv driftstilstanden for en klimazone uden at tænde eller slukke den.",
+      "fields": {
+        "operation_mode": {
+          "description": "Driftstilstanden, der skal angives. Enheden skal understøtte den.",
+          "name": "Driftstilstand"
+        }
+      },
+      "name": "Angiv driftstilstand"
     },
     "set_schedule_data": {
       "description": "Erstatter tidsplaner med redigerede rå definitioner returneret af Hent tidsplandata.",

@@ -56,6 +56,7 @@
   "services": {
     "get_schedule_data": { "service": "mdi:download" },
     "set_holiday_period": { "service": "mdi:calendar-range" },
+    "set_operation_mode": { "service": "mdi:thermostat-cog" },
     "set_schedule_data": { "service": "mdi:upload" }
   }
 }

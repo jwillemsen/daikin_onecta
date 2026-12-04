@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "Actualisation reportée ; réessayez dans {seconds} secondes"
     },
+    "operation_mode_changes_power": {
+      "message": "Passer {device} dans ce mode de fonctionnement l'allumerait ou l'éteindrait. Utilisez plutôt l'entité de climatisation"
+    },
+    "operation_mode_unavailable": {
+      "message": "Le mode de fonctionnement demandé n'est pas disponible pour {device}"
+    },
     "preset_mode_unavailable": {
       "message": "Le préréglage demandé n'est pas disponible pour {device}"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Impossible de définir le mode CVC pour {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Impossible de définir le mode de fonctionnement pour {device}"
     },
     "set_preset_mode_failed": {
       "message": "Impossible de définir le préréglage pour {device}"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Climatisation",
+        "dry": "Déshumidification",
+        "fan_only": "Ventilation uniquement",
+        "heating": "Chauffage",
+        "heating_day": "Chauffage jour",
+        "heating_night": "Chauffage nuit",
+        "humidification": "Humidification"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Renvoie les définitions brutes des plannings Daikin, regroupées par entité climatique et mode de fonctionnement.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Définir la période de vacances"
+    },
+    "set_operation_mode": {
+      "description": "Définit le mode de fonctionnement d'une zone de climatisation sans l'allumer ni l'éteindre.",
+      "fields": {
+        "operation_mode": {
+          "description": "Le mode de fonctionnement à définir. L'appareil doit le prendre en charge.",
+          "name": "Mode de fonctionnement"
+        }
+      },
+      "name": "Définir le mode de fonctionnement"
     },
     "set_schedule_data": {
       "description": "Remplace les plannings par des définitions brutes modifiées renvoyées par « Obtenir les données de planning ».",

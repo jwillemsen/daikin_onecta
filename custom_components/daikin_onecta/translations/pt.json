@@ -567,6 +567,12 @@
     "manual_refresh_deferred": {
       "message": "A atualização foi adiada; tente novamente dentro de {seconds} segundos"
     },
+    "operation_mode_changes_power": {
+      "message": "Mudar {device} para este modo de funcionamento iria ligá-lo ou desligá-lo. Utilize a entidade de climatização"
+    },
+    "operation_mode_unavailable": {
+      "message": "O modo de funcionamento pedido não está disponível para {device}"
+    },
     "preset_mode_unavailable": {
       "message": "O modo predefinido pedido não está disponível para {device}"
     },
@@ -602,6 +608,9 @@
     },
     "set_hvac_mode_failed": {
       "message": "Não foi possível definir o modo AVAC de {device}"
+    },
+    "set_operation_mode_failed": {
+      "message": "Não foi possível definir o modo de funcionamento de {device}"
     },
     "set_preset_mode_failed": {
       "message": "Não foi possível definir o modo predefinido de {device}"
@@ -671,6 +680,20 @@
       }
     }
   },
+  "selector": {
+    "operation_mode": {
+      "options": {
+        "auto": "Auto",
+        "cooling": "Arrefecimento",
+        "dry": "Desumidificação",
+        "fan_only": "Apenas ventilação",
+        "heating": "Aquecimento",
+        "heating_day": "Aquecimento diurno",
+        "heating_night": "Aquecimento noturno",
+        "humidification": "Humidificação"
+      }
+    }
+  },
   "services": {
     "get_schedule_data": {
       "description": "Devolve as definições de programação Daikin em bruto, agrupadas por entidade de climatização e modo de funcionamento.",
@@ -689,6 +712,16 @@
         }
       },
       "name": "Definir período de férias"
+    },
+    "set_operation_mode": {
+      "description": "Define o modo de funcionamento de uma zona de climatização sem a ligar nem desligar.",
+      "fields": {
+        "operation_mode": {
+          "description": "O modo de funcionamento a definir. O dispositivo tem de o suportar.",
+          "name": "Modo de funcionamento"
+        }
+      },
+      "name": "Definir modo de funcionamento"
     },
     "set_schedule_data": {
       "description": "Substitui as programações pelas definições em bruto editadas devolvidas por Obter dados de programação.",
