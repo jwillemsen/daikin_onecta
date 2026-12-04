@@ -8,7 +8,7 @@ from homeassistant.components.number import (
     NumberEntityDescription,
     NumberMode,
 )
-from homeassistant.const import EntityCategory, Platform
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -37,7 +37,6 @@ LEAVING_WATER_OFFSET_DESCRIPTION = NumberEntityDescription(
     key="leaving_water_offset",
     translation_key="leaving_water_offset",
     device_class=NumberDeviceClass.TEMPERATURE_DELTA,
-    entity_category=EntityCategory.CONFIG,
     mode=NumberMode.BOX,
 )
 
