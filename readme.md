@@ -31,7 +31,7 @@ the proposed Core integration:
   needed to remain within Daikin's quota.
 
 Version 6 requires Home Assistant 2026.12 or newer and uses
-`daikin-onecta==0.7.9`.
+`daikin-onecta==0.7.10`.
 
 ### Upgrading from version 5
 
