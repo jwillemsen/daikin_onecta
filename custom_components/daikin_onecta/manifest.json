@@ -1,6 +1,7 @@
 {
   "domain": "daikin_onecta",
   "name": "Daikin Onecta",
+  "after_dependencies": ["recorder"],
   "categories": [
     "climate.air_purifiers_humidifiers",
     "climate.heat_pumps_air_conditioning",
@@ -16,7 +17,7 @@
   "issue_tracker": "https://github.com/jwillemsen/daikin_onecta/issues",
   "loggers": ["daikin_onecta"],
   "quality_scale": "bronze",
-  "requirements": ["daikin-onecta==0.7.8"],
+  "requirements": ["daikin-onecta==0.7.9"],
   "version": "6.1.0",
   "zeroconf": [
     {

@@ -31,7 +31,7 @@ the proposed Core integration:
   needed to remain within Daikin's quota.
 
 Version 6 requires Home Assistant 2026.12 or newer and uses
-`daikin-onecta==0.7.8`.
+`daikin-onecta==0.7.9`.
 
 ### Upgrading from version 5
 
@@ -247,6 +247,20 @@ The `Is in error state`, `Is in warning state` and `Is in caution state` binary 
 So when one of the problem binary sensors turns on, read the `Error code` sensor next to it to find out why. This integration passes that code on exactly as the Daikin cloud API returns it and does not interpret it. What a code means depends on your unit, so look it up in the documentation of your unit.
 
 Keep in mind that a unit can clear the code by itself. An automation that reacts to a problem binary sensor may find that the `Error code` sensor has already gone back to the value it shows when there is no error by the time the automation reads it.
+
+# Energy statistics
+
+Daikin reports energy in two-hour blocks of the installation's local day. It publishes the 22:00-24:00 block only after its own day rollover, some time after midnight. The daily energy sensors therefore never count that block, and the weekly, monthly and yearly sensors book it on the next day.
+
+The integration also imports these blocks as long-term statistics, one statistic per management point, operation mode and energy source, for example `Altherma climateControlMainZone heating electrical consumption`. Every update rewrites yesterday and today, so a late block ends up in its own hour of its own day. Pick these statistics, and not the energy sensors, in the [energy dashboard](https://my.home-assistant.io/redirect/config_energy/) to get correct daily totals.
+
+Some things to know:
+
+- Each block is booked in the hour it starts, as Daikin doesn't report how it is split over its two hours. Daikin rounds most blocks to whole kWh.
+- Between midnight and 03:00 local time the import waits until Daikin's day rollover has settled, so the blocks of those hours show up a bit later.
+- Only yesterday and today are available from Daikin. When Home Assistant doesn't run for more than a day, the blocks of the days in between are missing.
+- The time zone of the gateway is used when Daikin reports it, otherwise the time zone of Home Assistant.
+- Nothing is imported for a gateway that is offline, or from which the Daikin cloud didn't receive data today.
 
 # Enable debug logging
 

@@ -25,6 +25,7 @@ from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
 from .migration import migrate_account_entity_unique_ids
 from .services import async_setup_services
+from .statistics import EnergyStatisticsImporter
 from .utils import (
     account_device_identifier,
     account_identifier,
@@ -78,6 +79,12 @@ async def async_setup_entry(
     coordinator.async_register_devices()
 
     config_entry.async_on_unload(config_entry.add_update_listener(update_listener))
+
+    importer = EnergyStatisticsImporter(hass, config_entry, coordinator)
+    config_entry.async_on_unload(
+        coordinator.async_add_listener(importer.async_schedule_import)
+    )
+    importer.async_schedule_import()
 
     await hass.config_entries.async_forward_entry_setups(config_entry, PLATFORMS)
 
