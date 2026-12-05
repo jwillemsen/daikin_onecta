@@ -602,3 +602,37 @@ async def test_set_schedule_data_accepts_empty_actions(
     await _async_set_schedule_data(hass, [climate.entity_id], {"cooling": cooling})
 
     mock_onecta_client.put_management_point.assert_awaited_once()
+
+
+async def test_schedule_select_follows_renamed_schedule(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Show a renamed schedule in the schedule select right after the write."""
+    await _async_setup(hass, config_entry, "schedule")
+    entity_registry = er.async_get(hass)
+    select_entry = entity_registry.async_get("select.master_schedule")
+    assert select_entry is not None
+    state = hass.states.get("select.master_schedule")
+    assert state is not None
+    assert state.attributes["options"] == ["0", "1", "2", "off"]
+    climate = next(
+        entity
+        for entity_id, entity in _schedule_entities(hass).items()
+        if entity_id.startswith(f"{Platform.CLIMATE}.")
+        and (entry := entity_registry.async_get(entity_id)) is not None
+        and entry.device_id == select_entry.device_id
+    )
+    assert isinstance(climate, DaikinScheduleEntity)
+    point = climate._management_point
+    assert point is not None
+    schedules = _schedules(point, "any")
+    schedules["0"]["name"] = {"value": "Review rename", "settable": True}
+
+    await _async_set_schedule_data(hass, [climate.entity_id], {"any": schedules})
+
+    mock_onecta_client.put_management_point.assert_awaited_once()
+    state = hass.states.get("select.master_schedule")
+    assert state is not None
+    assert state.attributes["options"] == ["Review rename", "1", "2", "off"]

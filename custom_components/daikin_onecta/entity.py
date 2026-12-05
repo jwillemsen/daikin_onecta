@@ -367,6 +367,9 @@ class DaikinScheduleEntity(DaikinManagementPointEntity):
             )
             if (state := self._schedule_state_or_none()) is not None:
                 state.apply_replacement(mode, schedules)
+            # Show each written mode right away, for example renamed schedules
+            # in the schedule select, also when a later mode fails.
+            self._publish_write_update()
             self.coordinator.schedule_post_write_refresh()
 
     def _schedule_state_or_none(self) -> ScheduleState | None:
