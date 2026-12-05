@@ -23,7 +23,7 @@ from .discovery import (
     has_climate_entity,
 )
 from .entity import (
-    DaikinManagementPointEntity,
+    DaikinScheduleEntity,
     EntityIdChecker,
     add_entities_on_coordinator_update,
     present_devices,
@@ -73,7 +73,7 @@ def _create_air_purifiers(
     return entities
 
 
-class DaikinAirPurifier(DaikinManagementPointEntity, FanEntity):
+class DaikinAirPurifier(DaikinScheduleEntity, FanEntity):
     """Representation of a Daikin air purifier."""
 
     _attr_name = None

@@ -588,6 +588,12 @@
     "refresh_deferred": {
       "message": "Refresh delayed while waiting to retry the Daikin API"
     },
+    "schedule_action_unsupported": {
+      "message": "The schedules of {device} can't set {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Pass every schedule of each operation mode that you change for {device}"
+    },
     "schedule_data_invalid": {
       "message": "The schedule data is invalid for {device}"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Return the raw Daikin schedule definitions grouped by climate entity and operation mode.",
+      "description": "Return the raw Daikin schedule definitions grouped by entity and operation mode, for climate zones, domestic hot water tanks and air purifiers.",
       "name": "Get schedule data"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Set operation mode"
     },
     "set_schedule_data": {
-      "description": "Replace schedules with edited raw definitions returned by Get schedule data.",
+      "description": "Replace all schedules of each operation mode with edited raw definitions returned by Get schedule data.",
       "fields": {
         "schedules": {
           "description": "Mapping from operation mode to schedule IDs and full schedule definitions.",

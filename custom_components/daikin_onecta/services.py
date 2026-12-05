@@ -1,23 +1,28 @@
 """Services for Daikin Onecta."""
 
+from collections.abc import Callable, Coroutine
 from datetime import date
 from enum import StrEnum
+from functools import partial
 from typing import Any, cast
 
 from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN
 from homeassistant.core import (
     EntityServiceResponse,
+    HassJobType,
     HomeAssistant,
     ServiceCall,
     SupportsResponse,
     callback,
 )
-from homeassistant.helpers import config_validation as cv, service
+from homeassistant.helpers import config_validation as cv, entity_platform, service
+from homeassistant.helpers.entity import Entity
 from homeassistant.util.json import JsonObjectType
 import probatio
 
 from .climate import DaikinClimate
 from .const import DOMAIN
+from .entity import DaikinManagementPointEntity, DaikinScheduleEntity
 
 
 class OnectaService(StrEnum):
@@ -48,7 +53,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         """Set a custom holiday period for each targeted climate zone."""
         start_date: date = service_call.data[OnectaServiceArgument.START_DATE]
         end_date: date = service_call.data[OnectaServiceArgument.END_DATE]
-        climate_entities = _climate_entities_by_management_point(entities)
+        climate_entities = _entities_by_management_point(entities)
 
         # Validate every zone before issuing any cloud writes.
         for entity in climate_entities.values():
@@ -73,7 +78,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     ) -> None:
         """Set the operation mode of each targeted zone, keeping its power state."""
         operation_mode: str = service_call.data[OnectaServiceArgument.OPERATION_MODE]
-        climate_entities = _climate_entities_by_management_point(entities)
+        climate_entities = _entities_by_management_point(entities)
 
         # Validate every zone before issuing any cloud writes.
         for entity in climate_entities.values():
@@ -91,57 +96,100 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
 
     async def async_get_schedule_data(
-        entities: list[DaikinClimate], _service_call: ServiceCall
+        entities: list[DaikinScheduleEntity], _service_call: ServiceCall
     ) -> EntityServiceResponse:
-        """Return editable raw schedule definitions for each selected zone."""
-        climate_entities = _climate_entities_by_management_point(entities)
+        """Return the raw schedule definitions for each selected point."""
+        schedule_entities = _entities_by_management_point(entities)
         return {
             entity.entity_id: cast(
                 JsonObjectType,
                 {OnectaServiceArgument.SCHEDULES: entity.get_schedule_data()},
             )
-            for entity in climate_entities.values()
+            for entity in schedule_entities.values()
             if entity.entity_id is not None
         }
 
-    service.async_register_batched_platform_entity_service(
+    _async_register_schedule_service(
         hass,
-        DOMAIN,
         OnectaService.GET_SCHEDULE_DATA,
-        entity_domain=CLIMATE_DOMAIN,
         func=async_get_schedule_data,
         schema={},
         supports_response=SupportsResponse.ONLY,
     )
 
     async def async_set_schedule_data(
-        entities: list[DaikinClimate], service_call: ServiceCall
+        entities: list[DaikinScheduleEntity], service_call: ServiceCall
     ) -> None:
-        """Replace the schedules on each selected zone with supplied raw data."""
+        """Replace the schedules on each selected point with supplied raw data."""
         schedule_data: dict[str, Any] = service_call.data[
             OnectaServiceArgument.SCHEDULES
         ]
-        climate_entities = _climate_entities_by_management_point(entities)
-        for entity in climate_entities.values():
+        schedule_entities = _entities_by_management_point(entities)
+        # Validate every point before issuing any cloud writes.
+        for entity in schedule_entities.values():
             entity.validate_schedule_data(schedule_data)
-        for entity in climate_entities.values():
+        for entity in schedule_entities.values():
             await entity.async_set_schedule_data(schedule_data)
 
-    service.async_register_batched_platform_entity_service(
+    _async_register_schedule_service(
         hass,
-        DOMAIN,
         OnectaService.SET_SCHEDULE_DATA,
-        entity_domain=CLIMATE_DOMAIN,
         func=async_set_schedule_data,
         schema={probatio.Required(OnectaServiceArgument.SCHEDULES): dict},
     )
 
 
-def _climate_entities_by_management_point(
-    entities: list[DaikinClimate],
-) -> dict[tuple[str, str], DaikinClimate]:
-    """Select one climate entity per Daikin management point."""
-    climate_entities: dict[tuple[str, str], DaikinClimate] = {}
+@callback
+def _async_register_schedule_service(
+    hass: HomeAssistant,
+    service_name: str,
+    *,
+    func: Callable[
+        [list[DaikinScheduleEntity], ServiceCall],
+        Coroutine[Any, Any, EntityServiceResponse | None],
+    ],
+    schema: dict[Any, Any],
+    supports_response: SupportsResponse = SupportsResponse.NONE,
+) -> None:
+    """Register a batched action for every entity that carries a schedule.
+
+    Schedules exist on climate, water heater and fan entities, while Home
+    Assistant's batched platform helper accepts one entity domain. The
+    entities come from this integration's entity platforms instead, and
+    Home Assistant's batched entity call still resolves the targets and
+    checks permissions and availability.
+    """
+    hass.services.async_register(
+        DOMAIN,
+        service_name,
+        partial(
+            service.batched_entity_service_call,
+            hass,
+            partial(_schedule_entities, hass),
+            func,  # type: ignore[arg-type]
+        ),
+        cv.make_entity_service_schema(schema),
+        supports_response,
+        job_type=HassJobType.Coroutinefunction,
+    )
+
+
+@callback
+def _schedule_entities(hass: HomeAssistant) -> dict[str, Entity]:
+    """Return this integration's entities that carry a schedule."""
+    return {
+        entity_id: entity
+        for platform in entity_platform.async_get_platforms(hass, DOMAIN)
+        for entity_id, entity in platform.entities.items()
+        if isinstance(entity, DaikinScheduleEntity)
+    }
+
+
+def _entities_by_management_point[_EntityT: DaikinManagementPointEntity](
+    entities: list[_EntityT],
+) -> dict[tuple[str, str], _EntityT]:
+    """Select one entity per Daikin management point."""
+    selected: dict[tuple[str, str], _EntityT] = {}
     for entity in entities:
-        climate_entities.setdefault(entity.management_point_identity, entity)
-    return climate_entities
+        selected.setdefault(entity.management_point_identity, entity)
+    return selected

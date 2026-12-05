@@ -1,7 +1,8 @@
 """Base entities for the Daikin Onecta integration."""
 
 from collections.abc import Awaitable, Callable, Iterable, Iterator
-from typing import Never, override
+from copy import deepcopy
+from typing import Any, Never, override
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
@@ -294,3 +295,108 @@ class DaikinManagementPointEntity(DaikinOnectaEntity):
     def device_info(self) -> DeviceInfo | ChildDeviceInfo:
         """Return consistent device info for the source management point."""
         return management_point_device_info(self._device, self._embedded_id)
+
+
+class DaikinScheduleEntity(DaikinManagementPointEntity):
+    """Management-point entity that reads and replaces the Daikin schedules.
+
+    Schedules belong to the management point, so climate zones, domestic hot
+    water tanks and air purifiers share this code.
+    """
+
+    def get_schedule_data(self) -> dict[str, dict[str, Any]]:
+        """Return the complete schedule definitions for this management point."""
+        point = self._management_point
+        schedule = point.schedule if point is not None else None
+        if schedule is None:
+            self._raise_service_validation_error("schedule_data_unavailable")
+        return {
+            mode: deepcopy(mode_data.raw_schedules)
+            for mode, mode_data in schedule.value.modes.items()
+        }
+
+    def validate_schedule_data(self, schedule_data: dict[str, Any]) -> None:
+        """Validate schedule data against this point before any cloud write."""
+        point = self._management_point
+        schedule = point.schedule if point is not None else None
+        if schedule is None or not schedule.settable:
+            self._raise_service_validation_error("schedule_data_unavailable")
+
+        for mode, schedules in schedule_data.items():
+            mode_data = schedule.value.modes.get(mode)
+            if (
+                mode_data is None
+                or not isinstance(schedules, dict)
+                or any(
+                    not isinstance(definition, dict)
+                    for definition in schedules.values()
+                )
+            ):
+                self._raise_service_validation_error("schedule_data_invalid")
+            if not set(schedules) <= set(mode_data.schedules):
+                self._raise_service_validation_error("schedule_data_invalid")
+            # Daikin replaces every schedule of the mode, so a schedule left
+            # out would be deleted.
+            if set(schedules) != set(mode_data.schedules):
+                self._raise_service_validation_error("schedule_data_incomplete")
+            for schedule_id, definition in mode_data.schedules.items():
+                if definition.read_only and schedules[
+                    schedule_id
+                ] != mode_data.raw_schedules.get(schedule_id):
+                    self._raise_service_validation_error("schedule_data_unavailable")
+            for definition in schedules.values():
+                self._validate_schedule_actions(
+                    definition.get("actions", {}), mode_data.action_types
+                )
+
+    def _validate_schedule_actions(
+        self, actions: Any, action_types: list[str] | None
+    ) -> None:
+        """Check the actions of one schedule against the mode's action types."""
+        if not isinstance(actions, dict) or any(
+            not isinstance(moments, dict)
+            or any(not isinstance(action, dict) for action in moments.values())
+            for moments in actions.values()
+        ):
+            self._raise_service_validation_error("schedule_data_invalid")
+        if action_types is None:
+            return
+        for moments in actions.values():
+            for action in moments.values():
+                for action_type in action:
+                    if action_type not in action_types:
+                        raise ServiceValidationError(
+                            translation_domain=DOMAIN,
+                            translation_key="schedule_action_unsupported",
+                            translation_placeholders={
+                                "device": self._error_device_name,
+                                "action": str(action_type),
+                            },
+                        )
+
+    async def async_set_schedule_data(self, schedule_data: dict[str, Any]) -> None:
+        """Replace the schedules of each mode using Daikin's schedule PUT."""
+        self.validate_schedule_data(schedule_data)
+        for mode, schedules in schedule_data.items():
+            schedule_payload = deepcopy(schedules)
+
+            async def async_put_schedule_data(
+                client: OnectaClient,
+                *,
+                mode: str = mode,
+                schedule_payload: dict[str, Any] = schedule_payload,
+            ) -> None:
+                await client.put_management_point(
+                    self._device_id,
+                    self._embedded_id,
+                    f"schedule/{mode}/schedules",
+                    schedule_payload,
+                )
+
+            await self._async_execute_command(
+                async_put_schedule_data, "schedule_data_update_failed"
+            )
+            point = self._management_point
+            if point is not None and point.schedule is not None:
+                point.schedule.value.modes[mode].raw_schedules = schedule_payload
+            self.coordinator.schedule_post_write_refresh()
