@@ -1,9 +1,10 @@
 # Daikin Onecta integration
 
 Home Assistant custom integration for the Daikin ONECTA cloud. The API client
-and data models live in the separate `daikin-onecta` library
-(https://github.com/jwillemsen/daikin-onecta); the version is pinned in
-`custom_components/daikin_onecta/manifest.json` and `requirements_dev.txt`.
+and data models live in the separate
+[`daikin-onecta`](https://github.com/jwillemsen/daikin-onecta) library; the
+version is pinned in `custom_components/daikin_onecta/manifest.json` and
+`requirements_dev.txt`.
 
 ## Daikin API documentation
 

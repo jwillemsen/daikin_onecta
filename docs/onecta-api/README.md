@@ -1,10 +1,10 @@
 # Daikin ONECTA Cloud API documentation
 
 Markdown copies of the Daikin ONECTA Cloud API developer portal pages, saved on
-2026-10-01. The originals are at
-https://developer.cloud.daikineurope.com/docs/84e709f1-9d33-47e1-a93c-7f5cb8b8f12b.
-The content is © Daikin
-Europe N.V.; it is kept here as a reference for developing this integration.
+2026-10-01. The originals are on the
+[Daikin developer portal](https://developer.cloud.daikineurope.com/docs/84e709f1-9d33-47e1-a93c-7f5cb8b8f12b).
+The content is © Daikin Europe N.V.; it is kept here as a reference for
+developing this integration.
 The text is copied as published, including Daikin's own typos.
 
 | File                                                     | Covers                                                                                                                     |
