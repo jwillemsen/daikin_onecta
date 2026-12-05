@@ -1,8 +1,8 @@
 """Tests for importing Daikin's two-hour energy blocks as statistics."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from zoneinfo import ZoneInfo
 
 from daikin_onecta.models import Characteristic, GatewayDevice, ManagementPoint
@@ -98,11 +98,34 @@ async def test_installation_time_zone(
 
 
 def test_statistic_hour_in_half_hour_zone() -> None:
-    """Blocks start on whole UTC hours, also in half-hour time zones."""
-    # India is UTC+05:30, so local whole hours are UTC half hours.
+    """A block that does not start on a whole UTC hour is rounded up."""
+    # India is UTC+05:30, so local midnight is 18:30 UTC; 18:00 UTC would be
+    # 23:30 on the day before.
     assert _statistic_hour(
         datetime(2026, 11, 30, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
-    ) == datetime(2026, 11, 29, 18, tzinfo=dt_util.UTC)
+    ) == datetime(2026, 11, 29, 19, tzinfo=dt_util.UTC)
+    assert _statistic_hour(datetime(2026, 11, 30, 0, tzinfo=AMSTERDAM)) == datetime(
+        2026, 11, 29, 23, tzinfo=dt_util.UTC
+    )
+
+
+@pytest.mark.parametrize(
+    "time_zone", ["Asia/Kolkata", "Asia/Kathmandu", "America/St_Johns"]
+)
+def test_blocks_stay_on_their_local_day_in_offset_zones(time_zone: str) -> None:
+    """In half- and quarter-hour zones each block is booked on its own day."""
+    zone = ZoneInfo(time_zone)
+    now = datetime(2026, 11, 30, 15, 0, tzinfo=zone)
+    gateway = _gateway(time_zone=time_zone, updated_at=now)
+    _set_heating_series(gateway, [1] * 24, [0] * 7 + [1] + [None] * 6)
+
+    (statistics,) = build_block_statistics(
+        DaikinOnectaDevice(gateway), _heating_point(gateway), now
+    )
+
+    local_days = [start.astimezone(zone).date() for start, _ in statistics.blocks]
+    assert local_days == [date(2026, 11, 29)] * 12 + [date(2026, 11, 30)] * 12
+    assert statistics.window_start.astimezone(zone).date() == date(2026, 11, 29)
 
 
 def test_build_block_statistics_skips_data_not_updated_today() -> None:
@@ -154,13 +177,16 @@ def test_build_block_statistics() -> None:
 
 
 def test_build_block_statistics_skips_unusable_series() -> None:
-    """Series without blocks, with a short day or in another unit are skipped."""
+    """Series with a short day or in another unit are skipped."""
     gateway = _gateway()
     device = DaikinOnectaDevice(gateway)
     point = _heating_point(gateway)
 
+    # A valid day without any reported block still yields the series, so
+    # stored blocks can be zeroed.
     _set_heating_series(gateway, [None] * 24, None)
-    assert build_block_statistics(device, point, MONDAY_AFTERNOON) == []
+    (statistics,) = build_block_statistics(device, point, MONDAY_AFTERNOON)
+    assert statistics.blocks == []
 
     _set_heating_series(gateway, [1] * 12, None)
     assert build_block_statistics(device, point, MONDAY_AFTERNOON) == []
@@ -394,4 +420,144 @@ async def test_import_zeroes_a_block_that_is_no_longer_reported(
     assert rows[0] == (datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC), 0.0, 0.0)
     assert rows[1][2] == 1.0
     assert rows[-1][2] == 13.0
+    assert [row[2] for row in rows] == sorted(row[2] for row in rows)
+
+
+async def _async_setup_and_refresh(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    day: list[Any],
+) -> str:
+    """Import Monday's fixture, then refresh at once with another day array."""
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    freezer.move_to(MONDAY_AFTERNOON)
+    gateway = _gateway()
+    identifier = statistic_id(
+        DaikinOnectaDevice(gateway),
+        _heating_point(gateway),
+        "consumption",
+        "electrical",
+        "heating",
+    )
+    await _async_setup_fixture(
+        hass, config_entry, "altherma3m", gateway_devices=[gateway]
+    )
+    await hass.async_block_till_done()
+
+    later = _gateway(updated_at=MONDAY_AFTERNOON + timedelta(hours=1))
+    _set_heating_series(later, day, [13, 10, 8, 5, 4, 11, 10, 4, *[None] * 6])
+    freezer.move_to(MONDAY_AFTERNOON + timedelta(hours=1))
+    # The rows just written may still be in the recorder queue, so the second
+    # import must not depend on reading them back.
+    with (
+        patch(
+            "custom_components.daikin_onecta.coordinator.OnectaClient.get_gateway_devices",
+            return_value=[later],
+        ),
+        patch(
+            "custom_components.daikin_onecta.statistics._stored_window",
+            side_effect=AssertionError("read the recorder after a write"),
+        ),
+    ):
+        await config_entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    return identifier
+
+
+async def test_import_does_not_read_back_its_own_writes(
+    recorder_mock: Recorder,
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A rewrite right after a write uses the rows kept in memory."""
+    day = [None, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, *[None] * 5]
+    identifier = await _async_setup_and_refresh(hass, config_entry, freezer, day)
+
+    rows = await _async_statistic_rows(hass, identifier)
+    assert rows[0] == (datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC), 0.0, 0.0)
+    assert rows[-1][2] == 13.0
+
+
+async def test_import_zeroes_all_blocks_of_an_empty_window(
+    recorder_mock: Recorder,
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """When every block turns null, the stored blocks are rewritten as zero."""
+    identifier = await _async_setup_and_refresh(
+        hass, config_entry, freezer, [None] * 24
+    )
+
+    rows = await _async_statistic_rows(hass, identifier)
+    assert len(rows) == 19
+    assert {(state, total) for _, state, total in rows} == {(0.0, 0.0)}
+
+
+@pytest.mark.parametrize(
+    ("now", "day", "week", "expected_rows", "expected_sum"),
+    [
+        pytest.param(
+            TUESDAY_MORNING, TUESDAY_DAY, TUESDAY_WEEK, 29, 28.0, id="rows_in_window"
+        ),
+        pytest.param(
+            datetime(2026, 12, 3, 10, 0, tzinfo=AMSTERDAM),
+            [1] * 17 + [None] * 7,
+            [0] * 7 + [1, 1, 12, 5] + [None] * 3,
+            19 + 17,
+            31.0,
+            id="after_a_gap",
+        ),
+    ],
+)
+async def test_import_after_restart_reads_the_recorder(
+    recorder_mock: Recorder,
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    now: datetime,
+    day: list[Any],
+    week: list[Any],
+    expected_rows: int,
+    expected_sum: float,
+) -> None:
+    """A new importer continues from the rows the recorder has stored."""
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    freezer.move_to(MONDAY_AFTERNOON)
+    gateway = _gateway()
+    identifier = statistic_id(
+        DaikinOnectaDevice(gateway),
+        _heating_point(gateway),
+        "consumption",
+        "electrical",
+        "heating",
+    )
+    await _async_setup_fixture(
+        hass, config_entry, "altherma3m", gateway_devices=[gateway]
+    )
+    await hass.async_block_till_done()
+    await async_wait_recording_done(hass)
+
+    later = _gateway(updated_at=now)
+    _set_heating_series(later, day, week)
+    freezer.move_to(now)
+    with (
+        patch(
+            "homeassistant.helpers.config_entry_oauth2_flow."
+            "async_get_config_entry_implementation",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.daikin_onecta.coordinator.OnectaClient.get_gateway_devices",
+            return_value=[later],
+        ),
+    ):
+        assert await hass.config_entries.async_reload(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    rows = await _async_statistic_rows(hass, identifier)
+    assert len(rows) == expected_rows
+    assert rows[-1][2] == expected_sum
     assert [row[2] for row in rows] == sorted(row[2] for row in rows)

@@ -43,6 +43,24 @@ DATA_TYPES = {"consumption": "consumption", "output": "production"}
 
 
 @dataclass(frozen=True, slots=True)
+class WrittenWindow:
+    """The rows last written for one statistic."""
+
+    window_start: datetime
+    sum_before: float
+    rows: list[tuple[datetime, float]]
+    """(start, sum) of every written row, in order."""
+
+    def stored_window(self, window_start: datetime) -> tuple[float, set[datetime]]:
+        """Return the sum before a window and the rows written inside it."""
+        before = [total for start, total in self.rows if start < window_start]
+        return (
+            before[-1] if before else self.sum_before,
+            {start for start, _ in self.rows if start >= window_start},
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class BlockStatistics:
     """The statistic rows for one energy series."""
 
@@ -60,11 +78,16 @@ def installation_time_zone(device: DaikinOnectaDevice) -> tzinfo:
 
 
 def _statistic_hour(start: datetime) -> datetime:
-    """Return the whole UTC hour in which a local block starts.
+    """Return the whole UTC hour at which a local block is booked.
 
-    Statistics start on a whole UTC hour, also in half-hour time zones.
+    Statistics start on a whole UTC hour. In time zones with a half- or
+    quarter-hour offset the start is rounded up, which keeps a block inside its
+    own local day: rounding down would book the 00:00 block at 23:30 or 23:15
+    of the day before.
     """
-    return dt_util.as_utc(start).replace(minute=0, second=0, microsecond=0)
+    utc_start = dt_util.as_utc(start)
+    hour = utc_start.replace(minute=0, second=0, microsecond=0)
+    return hour if hour == utc_start else hour + timedelta(hours=1)
 
 
 def statistic_id(
@@ -174,7 +197,9 @@ def _series_statistics(
             day_blocks = energy_data.day_blocks(
                 source, operation_mode, local_now, observed_at=observed_at
             )
-            if today is None or not day_blocks:
+            # An empty list is a valid window without reported blocks; it still
+            # has to reach the rewrite so stored blocks are zeroed.
+            if today is None or day_blocks is None:
                 continue
             blocks = [
                 (_statistic_hour(block.start), block.value) for block in day_blocks
@@ -235,6 +260,11 @@ class EnergyStatisticsImporter:
         self._coordinator = coordinator
         self._lock = asyncio.Lock()
         self._imported: dict[str, tuple[object, ...]] = {}
+        # The recorder writes statistics from a queue, so reading them back
+        # right after a write can miss it. The written rows are therefore kept
+        # here, and the database is only read for the first import of a
+        # statistic after Home Assistant started.
+        self._written: dict[str, WrittenWindow] = {}
 
     @callback
     def async_schedule_import(self) -> None:
@@ -263,18 +293,29 @@ class EnergyStatisticsImporter:
         identifier = statistics.metadata["statistic_id"]
         if self._imported.get(identifier) == statistics.fingerprint:
             return
-        total, stored = await get_instance(self._hass).async_add_executor_job(
-            _stored_window, self._hass, identifier, statistics.window_start
-        )
+        written = self._written.get(identifier)
+        if written is not None and written.window_start <= statistics.window_start:
+            sum_before, stored = written.stored_window(statistics.window_start)
+        else:
+            sum_before, stored = await get_instance(self._hass).async_add_executor_job(
+                _stored_window, self._hass, identifier, statistics.window_start
+            )
         blocks = dict(statistics.blocks)
         # A stored block that Daikin no longer reports is rewritten as zero, so
         # the sums after it stay continuous.
         for start in stored - blocks.keys():
             blocks[start] = 0.0
+        total = sum_before
         rows: list[StatisticData] = []
+        written_rows: list[tuple[datetime, float]] = []
         for start, value in sorted(blocks.items()):
             total += value
             rows.append(StatisticData(start=start, state=value, sum=total))
-        async_add_external_statistics(self._hass, statistics.metadata, rows)
+            written_rows.append((start, total))
+        if rows:
+            async_add_external_statistics(self._hass, statistics.metadata, rows)
         self._imported[identifier] = statistics.fingerprint
+        self._written[identifier] = WrittenWindow(
+            statistics.window_start, sum_before, written_rows
+        )
         _LOGGER.debug("Imported %s energy blocks for %s", len(rows), identifier)
