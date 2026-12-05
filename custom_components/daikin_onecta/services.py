@@ -174,8 +174,10 @@ def _async_register_schedule_service(
 
     async def async_handle(call: ServiceCall) -> EntityServiceResponse | None:
         """Resolve the targets and run the action on the selected entities."""
+        # A group counts as an indirect target, like an area, so its
+        # members are not treated as explicitly named.
         explicit_entity_ids = target.async_extract_referenced_entity_ids(
-            hass, target.TargetSelection(call.data)
+            hass, target.TargetSelection(call.data), expand_group=False
         ).referenced
 
         async def async_run(

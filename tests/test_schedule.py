@@ -15,6 +15,7 @@ from homeassistant.helpers import (
     entity_registry as er,
 )
 from homeassistant.helpers.target import TargetKey
+from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -531,3 +532,36 @@ async def test_explicit_target_without_schedule_is_rejected(
             return_response=True,
         )
     assert err.value.translation_key == "schedule_data_unavailable"
+
+
+async def test_group_target_skips_entities_without_schedule(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Treat a group like an area: write only its member that has a schedule."""
+    await _async_setup(hass, config_entry, "altherma")
+    climate, point = _schedule_entity(hass, Platform.CLIMATE, "climateControl")
+    tank = next(
+        entity
+        for entity_id, entity in _schedule_entities(hass).items()
+        if entity_id.startswith(f"{Platform.WATER_HEATER}.")
+    )
+    assert isinstance(tank, DaikinScheduleEntity)
+    assert not tank.has_schedule
+    assert await async_setup_component(
+        hass,
+        "group",
+        {"group": {"utility_room": {"entities": [climate.entity_id, tank.entity_id]}}},
+    )
+    await hass.async_block_till_done()
+    schedules = _schedules(point, "heating")
+
+    await _async_set_schedule_data(hass, ["group.utility_room"], {"heating": schedules})
+
+    mock_onecta_client.put_management_point.assert_awaited_once_with(
+        climate.management_point_identity[0],
+        point.embedded_id,
+        "schedule/heating/schedules",
+        schedules,
+    )
