@@ -1,6 +1,6 @@
 """Tests for importing Daikin's two-hour energy blocks as statistics."""
 
-from datetime import date, datetime
+from datetime import datetime, timedelta
 from typing import Any
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
@@ -21,9 +21,8 @@ from pytest_homeassistant.typing import RecorderInstanceContextManager
 
 from custom_components.daikin_onecta.device import DaikinOnectaDevice
 from custom_components.daikin_onecta.statistics import (
-    _block_start,
+    _statistic_hour,
     build_block_statistics,
-    daikin_today,
     installation_time_zone,
     statistic_id,
 )
@@ -32,7 +31,6 @@ from .platform_helpers import _async_setup_fixture, _load_gateway_devices
 
 AMSTERDAM = ZoneInfo("Europe/Amsterdam")
 # Monday, matching the weekly arrays of the altherma3m fixture.
-MONDAY = date(2026, 11, 30)
 MONDAY_AFTERNOON = datetime(2026, 11, 30, 15, 0, tzinfo=AMSTERDAM)
 TUESDAY_MORNING = datetime(2026, 12, 1, 10, 0, tzinfo=AMSTERDAM)
 
@@ -49,9 +47,14 @@ def mock_recorder_before_hass(
     """Prepare the recorder database before Home Assistant starts."""
 
 
-def _gateway(*, time_zone: str | None = "Europe/Amsterdam") -> GatewayDevice:
-    """Return the altherma3m gateway, optionally with a time zone."""
+def _gateway(
+    *,
+    time_zone: str | None = "Europe/Amsterdam",
+    updated_at: datetime = MONDAY_AFTERNOON,
+) -> GatewayDevice:
+    """Return the altherma3m gateway, updated at a time and in a time zone."""
     gateway = _load_gateway_devices("altherma3m")[0]
+    gateway.timestamp = dt_util.as_utc(updated_at).isoformat()
     if time_zone is not None:
         point = gateway.gateway_management_point
         assert point is not None
@@ -78,32 +81,6 @@ def _set_heating_series(
 
 
 @pytest.mark.parametrize(
-    ("now", "week", "expected"),
-    [
-        pytest.param(MONDAY_AFTERNOON, None, MONDAY, id="no_week"),
-        pytest.param(MONDAY_AFTERNOON, [0] * 7 + [1] + [None] * 6, MONDAY, id="monday"),
-        pytest.param(
-            MONDAY_AFTERNOON.replace(hour=2),
-            [0] * 7 + [1] + [None] * 6,
-            None,
-            id="before_rollover_settled",
-        ),
-        pytest.param(MONDAY_AFTERNOON, [0] * 14, None, id="last_week_not_rolled_over"),
-        pytest.param(MONDAY_AFTERNOON, [0] * 7 + [None] * 7, None, id="no_days"),
-        pytest.param(MONDAY_AFTERNOON, [0] * 13, None, id="wrong_length"),
-        pytest.param(
-            TUESDAY_MORNING, [0] * 7 + [1] + [None] * 6, None, id="stale_monday"
-        ),
-    ],
-)
-def test_daikin_today(
-    now: datetime, week: list[int | float | None] | None, expected: date | None
-) -> None:
-    """Daikin's current day is only trusted once it matches the local date."""
-    assert daikin_today(week, now) == expected
-
-
-@pytest.mark.parametrize(
     ("time_zone", "expected"),
     [
         ("Europe/Amsterdam", "Europe/Amsterdam"),
@@ -120,22 +97,23 @@ async def test_installation_time_zone(
     assert str(installation_time_zone(device)) == expected
 
 
-def test_block_start_daylight_saving_and_half_hour_zones() -> None:
-    """Blocks start on whole UTC hours, also on clock-change days."""
-    # The 02:00 block does not exist on the spring-forward day.
-    spring = date(2027, 3, 28)
-    assert _block_start(spring, 0, AMSTERDAM) == datetime(
-        2027, 3, 27, 23, tzinfo=dt_util.UTC
-    )
-    assert _block_start(spring, 1, AMSTERDAM) == datetime(
-        2027, 3, 28, 1, tzinfo=dt_util.UTC
-    )
-    assert _block_start(spring, 2, AMSTERDAM) == datetime(
-        2027, 3, 28, 2, tzinfo=dt_util.UTC
-    )
+def test_statistic_hour_in_half_hour_zone() -> None:
+    """Blocks start on whole UTC hours, also in half-hour time zones."""
     # India is UTC+05:30, so local whole hours are UTC half hours.
-    assert _block_start(date(2026, 11, 30), 0, ZoneInfo("Asia/Kolkata")) == datetime(
-        2026, 11, 29, 18, tzinfo=dt_util.UTC
+    assert _statistic_hour(
+        datetime(2026, 11, 30, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+    ) == datetime(2026, 11, 29, 18, tzinfo=dt_util.UTC)
+
+
+def test_build_block_statistics_skips_data_not_updated_today() -> None:
+    """Data the cloud last received on another day is not imported."""
+    gateway = _gateway(updated_at=MONDAY_AFTERNOON - timedelta(days=7))
+
+    assert (
+        build_block_statistics(
+            DaikinOnectaDevice(gateway), _heating_point(gateway), MONDAY_AFTERNOON
+        )
+        == []
     )
 
 
@@ -258,7 +236,7 @@ async def test_import_rewrites_late_block_into_its_own_day(
     assert rows[11] == (datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC), 1.0, 10.0)
     assert rows[-1] == (datetime(2026, 11, 30, 11, tzinfo=dt_util.UTC), 0.0, 14.0)
 
-    tuesday = _gateway()
+    tuesday = _gateway(updated_at=TUESDAY_MORNING)
     _set_heating_series(tuesday, TUESDAY_DAY, TUESDAY_WEEK)
     freezer.move_to(TUESDAY_MORNING)
     with patch(
@@ -358,7 +336,7 @@ async def test_import_continues_the_sum_after_a_gap(
     await hass.async_block_till_done()
     assert (await _async_statistic_rows(hass, identifier))[-1][2] == 14.0
 
-    thursday = _gateway()
+    thursday = _gateway(updated_at=datetime(2026, 12, 3, 9, 0, tzinfo=AMSTERDAM))
     _set_heating_series(
         thursday, [1] * 17 + [None] * 7, [0] * 7 + [1, 1, 12, 5] + [None] * 3
     )
@@ -375,3 +353,45 @@ async def test_import_continues_the_sum_after_a_gap(
     # Wednesday 00:00 continues from Monday's last sum.
     assert rows[19] == (datetime(2026, 12, 1, 23, tzinfo=dt_util.UTC), 1.0, 15.0)
     assert rows[-1][2] == 31.0
+
+
+async def test_import_zeroes_a_block_that_is_no_longer_reported(
+    recorder_mock: Recorder,
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """A stored block that turns null is rewritten as zero to keep sums continuous."""
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    freezer.move_to(MONDAY_AFTERNOON)
+    gateway = _gateway()
+    identifier = statistic_id(
+        DaikinOnectaDevice(gateway),
+        _heating_point(gateway),
+        "consumption",
+        "electrical",
+        "heating",
+    )
+    await _async_setup_fixture(
+        hass, config_entry, "altherma3m", gateway_devices=[gateway]
+    )
+    await hass.async_block_till_done()
+
+    later = _gateway(updated_at=MONDAY_AFTERNOON + timedelta(hours=1))
+    # Sunday's first block (1 kWh) is no longer reported.
+    day = [None, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, *[None] * 5]
+    _set_heating_series(later, day, [13, 10, 8, 5, 4, 11, 10, 4, *[None] * 6])
+    freezer.move_to(MONDAY_AFTERNOON + timedelta(hours=1))
+    with patch(
+        "custom_components.daikin_onecta.coordinator.OnectaClient.get_gateway_devices",
+        return_value=[later],
+    ):
+        await config_entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+
+    rows = await _async_statistic_rows(hass, identifier)
+    assert len(rows) == 19
+    assert rows[0] == (datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC), 0.0, 0.0)
+    assert rows[1][2] == 1.0
+    assert rows[-1][2] == 13.0
+    assert [row[2] for row in rows] == sorted(row[2] for row in rows)

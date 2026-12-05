@@ -9,7 +9,7 @@ poll rewrites both days, so a late block lands in its own hour of its own day.
 
 import asyncio
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta, tzinfo
+from datetime import datetime, time, timedelta, tzinfo
 import logging
 
 from homeassistant.components.recorder import get_instance
@@ -37,14 +37,6 @@ from .entity import iter_management_points
 
 _LOGGER = logging.getLogger(__name__)
 
-BLOCKS_PER_DAY = 12
-BLOCK_HOURS = 2
-DAYS_PER_WEEK = 7
-
-# Daikin rolls its day over between about 00:30 and 01:30 local time. Before
-# this hour it is unknown whether the arrays still describe yesterday.
-ROLLOVER_SETTLED = time(3)
-
 ENERGY_SOURCES = ("electrical", "gas", "thermal")
 OPERATION_MODES = ("heating", "cooling")
 DATA_TYPES = {"consumption": "consumption", "output": "production"}
@@ -62,43 +54,17 @@ class BlockStatistics:
 
 def installation_time_zone(device: DaikinOnectaDevice) -> tzinfo:
     """Return the gateway's time zone, falling back to Home Assistant's."""
-    gateway = device.device.gateway_management_point
-    if gateway is not None and (characteristic := gateway.characteristic("timeZone")):
-        value = characteristic.value
-        if isinstance(value, str) and (zone := dt_util.get_time_zone(value)):
-            return zone
+    if (name := device.device.time_zone) and (zone := dt_util.get_time_zone(name)):
+        return zone
     return dt_util.get_default_time_zone()
 
 
-def daikin_today(week: list[int | float | None] | None, now: datetime) -> date | None:
-    """Return the local day that Daikin's current-day blocks describe.
+def _statistic_hour(start: datetime) -> datetime:
+    """Return the whole UTC hour in which a local block starts.
 
-    Returns None while that is uncertain: before Daikin's rollover has settled,
-    or when the weekly array shows that Daikin's current day is not today, for
-    example because the gateway stopped reporting.
+    Statistics start on a whole UTC hour, also in half-hour time zones.
     """
-    if now.time() < ROLLOVER_SETTLED:
-        return None
-    today = now.date()
-    if week is not None:
-        if len(week) != 2 * DAYS_PER_WEEK:
-            return None
-        # The second half is this week, Monday first, with null future days.
-        reported = [
-            index
-            for index, value in enumerate(week[DAYS_PER_WEEK:])
-            if value is not None
-        ]
-        if not reported or reported[-1] != today.weekday():
-            return None
-    return today
-
-
-def _block_start(day: date, block: int, zone: tzinfo) -> datetime:
-    """Return the UTC hour in which a local two-hour block starts."""
-    local_start = datetime.combine(day, time(block * BLOCK_HOURS), tzinfo=zone)
-    # Statistics start on a whole UTC hour, also in half-hour time zones.
-    return dt_util.as_utc(local_start).replace(minute=0, second=0, microsecond=0)
+    return dt_util.as_utc(start).replace(minute=0, second=0, microsecond=0)
 
 
 def statistic_id(
@@ -142,6 +108,7 @@ def build_block_statistics(
     """Return the statistic rows of yesterday and today for a management point."""
     zone = installation_time_zone(device)
     local_now = now.astimezone(zone)
+    observed_at = device.device.updated_at
     result: list[BlockStatistics] = []
     for data_type, energy_data in (
         ("consumption", point.consumption),
@@ -151,7 +118,13 @@ def build_block_statistics(
             continue
         result.extend(
             _series_statistics(
-                device, point, data_type, energy_data, zone=zone, local_now=local_now
+                device,
+                point,
+                data_type,
+                energy_data,
+                zone=zone,
+                local_now=local_now,
+                observed_at=observed_at,
             )
         )
     return result
@@ -165,6 +138,7 @@ def _series_statistics(
     *,
     zone: tzinfo,
     local_now: datetime,
+    observed_at: datetime | None,
 ) -> list[BlockStatistics]:
     """Return the statistic rows for every series of one energy data type."""
     result: list[BlockStatistics] = []
@@ -176,27 +150,17 @@ def _series_statistics(
         except ValueError:
             continue
         for operation_mode in OPERATION_MODES:
-            day = energy_data.values(source, operation_mode, "day")
-            if day is None or len(day) != 2 * BLOCKS_PER_DAY:
+            today = energy_data.current_day(
+                source, operation_mode, local_now, observed_at=observed_at
+            )
+            day_blocks = energy_data.day_blocks(
+                source, operation_mode, local_now, observed_at=observed_at
+            )
+            if today is None or not day_blocks:
                 continue
-            week = energy_data.values(source, operation_mode, "week")
-            if (today := daikin_today(week, local_now)) is None:
-                continue
-            yesterday = today - timedelta(days=1)
             blocks = [
-                (
-                    _block_start(
-                        yesterday if index < BLOCKS_PER_DAY else today,
-                        index % BLOCKS_PER_DAY,
-                        zone,
-                    ),
-                    float(value),
-                )
-                for index, value in enumerate(day)
-                if value is not None
+                (_statistic_hour(block.start), block.value) for block in day_blocks
             ]
-            if not blocks:
-                continue
             identifier = statistic_id(device, point, data_type, source, operation_mode)
             result.append(
                 BlockStatistics(
@@ -211,16 +175,22 @@ def _series_statistics(
                         unit_class=EnergyConverter.UNIT_CLASS,
                         unit_of_measurement=unit,
                     ),
-                    window_start=_block_start(yesterday, 0, zone),
+                    window_start=_statistic_hour(
+                        datetime.combine(
+                            today - timedelta(days=1), time(0), tzinfo=zone
+                        )
+                    ),
                     blocks=blocks,
-                    fingerprint=(today, unit, tuple(day)),
+                    fingerprint=(today, unit, tuple(blocks)),
                 )
             )
     return result
 
 
-def _sum_before(hass: HomeAssistant, identifier: str, window_start: datetime) -> float:
-    """Return the cumulative sum of a statistic before the rewritten window.
+def _stored_window(
+    hass: HomeAssistant, identifier: str, window_start: datetime
+) -> tuple[float, set[datetime]]:
+    """Return the sum before the rewritten window and the rows stored in it.
 
     Runs in the recorder executor.
     """
@@ -231,11 +201,14 @@ def _sum_before(hass: HomeAssistant, identifier: str, window_start: datetime) ->
         # Every row in the window was written by this module, which stores the
         # block energy as state, so the first row tells the sum before it.
         first = rows[0]
-        return (first.get("sum") or 0.0) - (first.get("state") or 0.0)
+        return (
+            (first.get("sum") or 0.0) - (first.get("state") or 0.0),
+            {dt_util.utc_from_timestamp(row["start"]) for row in rows},
+        )
     last = get_last_statistics(hass, 1, identifier, False, {"sum"}).get(identifier)
     if last:
-        return last[0].get("sum") or 0.0
-    return 0.0
+        return last[0].get("sum") or 0.0, set()
+    return 0.0, set()
 
 
 class EnergyStatisticsImporter:
@@ -269,7 +242,8 @@ class EnergyStatisticsImporter:
         """Write the blocks of every series that changed since the last import."""
         async with self._lock:
             now = dt_util.utcnow()
-            for device, point in iter_management_points(self._coordinator):
+            # A refresh can add gateways while the import awaits the recorder.
+            for device, point in list(iter_management_points(self._coordinator)):
                 if not device.gateway_online:
                     continue
                 for statistics in build_block_statistics(device, point, now):
@@ -280,11 +254,16 @@ class EnergyStatisticsImporter:
         identifier = statistics.metadata["statistic_id"]
         if self._imported.get(identifier) == statistics.fingerprint:
             return
-        total = await get_instance(self._hass).async_add_executor_job(
-            _sum_before, self._hass, identifier, statistics.window_start
+        total, stored = await get_instance(self._hass).async_add_executor_job(
+            _stored_window, self._hass, identifier, statistics.window_start
         )
+        blocks = dict(statistics.blocks)
+        # A stored block that Daikin no longer reports is rewritten as zero, so
+        # the sums after it stay continuous.
+        for start in stored - blocks.keys():
+            blocks[start] = 0.0
         rows: list[StatisticData] = []
-        for start, value in sorted(statistics.blocks):
+        for start, value in sorted(blocks.items()):
             total += value
             rows.append(StatisticData(start=start, state=value, sum=total))
         async_add_external_statistics(self._hass, statistics.metadata, rows)

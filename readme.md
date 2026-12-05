@@ -31,7 +31,7 @@ the proposed Core integration:
   needed to remain within Daikin's quota.
 
 Version 6 requires Home Assistant 2026.12 or newer and uses
-`daikin-onecta==0.7.8`.
+`daikin-onecta==0.7.9`.
 
 ### Upgrading from version 5
 
@@ -260,6 +260,7 @@ Some things to know:
 - Between midnight and 03:00 local time the import waits until Daikin's day rollover has settled, so the blocks of those hours show up a bit later.
 - Only yesterday and today are available from Daikin. When Home Assistant doesn't run for more than a day, the blocks of the days in between are missing.
 - The time zone of the gateway is used when Daikin reports it, otherwise the time zone of Home Assistant.
+- Nothing is imported for a gateway that is offline, or from which the Daikin cloud didn't receive data today.
 
 # Enable debug logging
 
