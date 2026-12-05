@@ -15,7 +15,12 @@ from homeassistant.core import (
     SupportsResponse,
     callback,
 )
-from homeassistant.helpers import config_validation as cv, entity_platform, service
+from homeassistant.helpers import (
+    config_validation as cv,
+    entity_platform,
+    service,
+    target,
+)
 from homeassistant.helpers.entity import Entity
 from homeassistant.util.json import JsonObjectType
 import probatio
@@ -96,10 +101,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
 
     async def async_get_schedule_data(
-        entities: list[DaikinScheduleEntity], _service_call: ServiceCall
+        entities: list[DaikinScheduleEntity],
+        _service_call: ServiceCall,
+        explicit_entity_ids: set[str],
     ) -> EntityServiceResponse:
         """Return the raw schedule definitions for each selected point."""
-        schedule_entities = _schedule_entities_by_management_point(entities)
+        schedule_entities = _schedule_entities_by_management_point(
+            entities, explicit_entity_ids
+        )
         return {
             entity.entity_id: cast(
                 JsonObjectType,
@@ -118,13 +127,17 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
 
     async def async_set_schedule_data(
-        entities: list[DaikinScheduleEntity], service_call: ServiceCall
+        entities: list[DaikinScheduleEntity],
+        service_call: ServiceCall,
+        explicit_entity_ids: set[str],
     ) -> None:
         """Replace the schedules on each selected point with supplied raw data."""
         schedule_data: dict[str, Any] = service_call.data[
             OnectaServiceArgument.SCHEDULES
         ]
-        schedule_entities = _schedule_entities_by_management_point(entities)
+        schedule_entities = _schedule_entities_by_management_point(
+            entities, explicit_entity_ids
+        )
         # Validate every point before issuing any cloud writes.
         for entity in schedule_entities.values():
             entity.validate_schedule_data(schedule_data)
@@ -143,29 +156,44 @@ def async_setup_services(hass: HomeAssistant) -> None:
 # Assistant's batched platform helper accepts one entity domain. The entities
 # come from this integration's entity platforms instead, and Home Assistant's
 # batched entity call still resolves the targets and checks permissions and
-# availability.
+# availability. That call drops the target from the service data, so the
+# explicitly named entity IDs are read first and passed on to the handler.
 @callback
 def _async_register_schedule_service(
     hass: HomeAssistant,
     service_name: str,
     *,
     func: Callable[
-        [list[DaikinScheduleEntity], ServiceCall],
+        [list[DaikinScheduleEntity], ServiceCall, set[str]],
         Coroutine[Any, Any, EntityServiceResponse | None],
     ],
     schema: dict[Any, Any],
     supports_response: SupportsResponse = SupportsResponse.NONE,
 ) -> None:
     """Register a batched action for every entity that carries a schedule."""
+
+    async def async_handle(call: ServiceCall) -> EntityServiceResponse | None:
+        """Resolve the targets and run the action on the selected entities."""
+        explicit_entity_ids = target.async_extract_referenced_entity_ids(
+            hass, target.TargetSelection(call.data)
+        ).referenced
+
+        async def async_run(
+            entities: list[DaikinScheduleEntity], batched_call: ServiceCall
+        ) -> EntityServiceResponse | None:
+            return await func(entities, batched_call, explicit_entity_ids)
+
+        return await service.batched_entity_service_call(
+            hass,
+            partial(_schedule_entities, hass),
+            async_run,  # type: ignore[arg-type]
+            call,
+        )
+
     hass.services.async_register(
         DOMAIN,
         service_name,
-        partial(
-            service.batched_entity_service_call,
-            hass,
-            partial(_schedule_entities, hass),
-            func,  # type: ignore[arg-type]
-        ),
+        async_handle,
         cv.make_entity_service_schema(schema),
         supports_response,
         job_type=HassJobType.Coroutinefunction,
@@ -183,13 +211,17 @@ def _schedule_entities(hass: HomeAssistant) -> dict[str, Entity]:
     }
 
 
-# An area or label can also match entities without a schedule, such as a tank
-# whose heat-up mode has no schedule. Those are skipped, unless none of the
-# targets has a schedule.
+# An area, device or label can also match entities without a schedule, such as
+# a tank whose heat-up mode has no schedule. Those are skipped, unless none of
+# the targets has a schedule. An entity named explicitly must have a schedule,
+# so a mixed list never applies only part of a change.
 def _schedule_entities_by_management_point(
-    entities: list[DaikinScheduleEntity],
+    entities: list[DaikinScheduleEntity], explicit_entity_ids: set[str]
 ) -> dict[tuple[str, str], DaikinScheduleEntity]:
     """Select one entity per management point that has a schedule."""
+    for entity in entities:
+        if entity.entity_id in explicit_entity_ids:
+            entity.ensure_schedule()
     selected = _entities_by_management_point(entities)
     with_schedule = {
         identity: entity for identity, entity in selected.items() if entity.has_schedule
