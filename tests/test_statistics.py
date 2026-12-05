@@ -187,18 +187,26 @@ def test_block_hours(
     assert sum(share for _, share in _block_hours(start, value)) == value
 
 
+TROLL = ZoneInfo("Antarctica/Troll")
+
+
 @pytest.mark.parametrize(
     ("now", "yesterday_hours"),
     [
         pytest.param(datetime(2026, 3, 30, 15, 0, tzinfo=AMSTERDAM), 23, id="spring"),
         pytest.param(datetime(2026, 10, 26, 15, 0, tzinfo=AMSTERDAM), 25, id="autumn"),
+        # Troll moves its clocks two hours forward, so the 02:00 and 04:00
+        # blocks share a UTC hour.
+        pytest.param(datetime(2026, 3, 30, 15, 0, tzinfo=TROLL), 22, id="two_hours"),
     ],
 )
 def test_blocks_cover_each_hour_once_on_clock_change_days(
     now: datetime, yesterday_hours: int
 ) -> None:
     """On a clock change day the blocks cover every hour once and keep the total."""
-    gateway = _gateway(updated_at=now)
+    zone = now.tzinfo
+    assert isinstance(zone, ZoneInfo)
+    gateway = _gateway(time_zone=zone.key, updated_at=now)
     _set_heating_series(gateway, [1] * 24, [0] * 7 + [1] + [None] * 6)
 
     (statistics,) = build_block_statistics(
@@ -214,7 +222,7 @@ def test_blocks_cover_each_hour_once_on_clock_change_days(
     yesterday = [
         value
         for start, value in statistics.blocks
-        if start.astimezone(AMSTERDAM).date() == now.date() - timedelta(days=1)
+        if start.astimezone(zone).date() == now.date() - timedelta(days=1)
     ]
     assert len(yesterday) == yesterday_hours
     assert sum(yesterday) == pytest.approx(12.0)

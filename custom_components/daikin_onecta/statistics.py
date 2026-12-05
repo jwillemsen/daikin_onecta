@@ -220,11 +220,13 @@ def _series_statistics(
             # has to reach the rewrite so stored blocks are zeroed.
             if today is None or day_blocks is None:
                 continue
-            blocks = [
-                hour
-                for block in day_blocks
-                for hour in _block_hours(block.start, block.value)
-            ]
+            # Around a clock change of two hours, two blocks can share a UTC
+            # hour; their shares are added up so no energy is lost.
+            hours: dict[datetime, float] = {}
+            for block in day_blocks:
+                for hour, share in _block_hours(block.start, block.value):
+                    hours[hour] = hours.get(hour, 0.0) + share
+            blocks = sorted(hours.items())
             result.append(
                 BlockStatistics(
                     metadata=_statistic_metadata(
