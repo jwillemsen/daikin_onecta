@@ -1,6 +1,7 @@
 {
   "domain": "daikin_onecta",
   "name": "Daikin Onecta",
+  "after_dependencies": ["recorder"],
   "categories": [
     "climate.air_purifiers_humidifiers",
     "climate.heat_pumps_air_conditioning",
