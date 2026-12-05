@@ -27,4 +27,5 @@ custom_components/xiaomi_gateway3/**
 custom_components/yandex_station/**
 deps/**
 custom_components/daikin_onecta/.vscode/**
-custom_components/daikin_onecta/__pycache__/**
+__pycache__/
+*.py[cod]
