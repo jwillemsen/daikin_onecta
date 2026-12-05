@@ -130,6 +130,24 @@ def build_block_statistics(
     return result
 
 
+def _statistic_metadata(
+    device: DaikinOnectaDevice,
+    point: ManagementPoint,
+    series: tuple[str, str, str],
+    unit: UnitOfEnergy,
+) -> StatisticMetaData:
+    """Return the metadata of one (data type, source, operation mode) series."""
+    return StatisticMetaData(
+        mean_type=StatisticMeanType.NONE,
+        has_sum=True,
+        name=_statistic_name(device, point, *series),
+        source=DOMAIN,
+        statistic_id=statistic_id(device, point, *series),
+        unit_class=EnergyConverter.UNIT_CLASS,
+        unit_of_measurement=unit,
+    )
+
+
 def _series_statistics(
     device: DaikinOnectaDevice,
     point: ManagementPoint,
@@ -161,19 +179,10 @@ def _series_statistics(
             blocks = [
                 (_statistic_hour(block.start), block.value) for block in day_blocks
             ]
-            identifier = statistic_id(device, point, data_type, source, operation_mode)
             result.append(
                 BlockStatistics(
-                    metadata=StatisticMetaData(
-                        mean_type=StatisticMeanType.NONE,
-                        has_sum=True,
-                        name=_statistic_name(
-                            device, point, data_type, source, operation_mode
-                        ),
-                        source=DOMAIN,
-                        statistic_id=identifier,
-                        unit_class=EnergyConverter.UNIT_CLASS,
-                        unit_of_measurement=unit,
+                    metadata=_statistic_metadata(
+                        device, point, (data_type, source, operation_mode), unit
                     ),
                     window_start=_statistic_hour(
                         datetime.combine(
