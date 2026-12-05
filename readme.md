@@ -192,11 +192,12 @@ the fan entity of an air purifier.
 - `daikin_onecta.set_schedule_data` replaces schedules with `schedules`, an edited
   copy of what `get_schedule_data` returned for that entity. Daikin replaces all
   schedules of an operation mode at once, so pass every schedule of each
-  operation mode that you change. Schedules that Daikin reports as not settable
-  must be passed unchanged, and each action may only set what the device lists
-  for that operation mode. Every target is checked before anything is written,
-  but the modes and targets are then written one after another: when a write
-  fails, the earlier writes stay in place.
+  operation mode that you change. Schedules that Daikin marks as read-only
+  (`meta.isReadOnly`) must be passed unchanged. When the device lists the action
+  types of an operation mode (`meta.actionTypes`), each action may only set
+  those; otherwise Daikin checks the actions. Every target is checked before
+  anything is written, but the modes and targets are then written one after
+  another: when a write fails, the earlier writes stay in place.
 - `daikin_onecta.set_operation_mode` sets the operation mode of a climate zone,
   for example `heating`, `cooling` or `fan_only`, without switching it on or off.
   The values are the states of the `Operation mode` sensor, and the device must
