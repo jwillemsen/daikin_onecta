@@ -21,7 +21,7 @@ from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
 from .discovery import has_water_heater_control
 from .entity import (
-    DaikinManagementPointEntity,
+    DaikinScheduleDataEntity,
     EntityIdChecker,
     add_entities_on_coordinator_update,
     iter_management_points,
@@ -68,7 +68,7 @@ def _create_water_tanks(
     ]
 
 
-class DaikinWaterTank(DaikinManagementPointEntity, WaterHeaterEntity):
+class DaikinWaterTank(DaikinScheduleDataEntity, WaterHeaterEntity):
     """Representation of a Daikin Water Tank."""
 
     _attr_name = None

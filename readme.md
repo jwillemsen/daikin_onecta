@@ -180,12 +180,14 @@ Current poll limits can be found under [system health](https://my.home-assistant
 
 # Actions
 
-All actions target climate entities of this integration.
+All actions target climate entities of this integration. The schedule data
+actions also target water heater entities, for the schedule of a domestic hot
+water tank.
 
 - `daikin_onecta.set_holiday_period` enables holiday mode from `start_date` up to
   and including `end_date`. The device must support holiday mode.
-- `daikin_onecta.get_schedule_data` returns the schedules of a climate zone as
-  Daikin provides them, grouped by operation mode.
+- `daikin_onecta.get_schedule_data` returns the schedules of a climate zone or a
+  domestic hot water tank as Daikin provides them, grouped by operation mode.
 - `daikin_onecta.set_schedule_data` replaces schedules with `schedules`, an edited
   copy of what `get_schedule_data` returned for that entity. Pass all schedules of
   each operation mode that you change. Schedules that Daikin reports as not

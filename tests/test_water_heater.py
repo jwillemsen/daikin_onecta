@@ -1,10 +1,12 @@
 """Tests for Daikin Onecta water heater entities."""
 
 from collections.abc import Callable
+from copy import deepcopy
 from unittest.mock import AsyncMock, MagicMock, call
 
 from daikin_onecta.exceptions import OnectaConnectionError
 from daikin_onecta.models import GatewayDevice, ManagementPoint
+from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN
 from homeassistant.components.water_heater import (
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_TEMP,
@@ -20,10 +22,10 @@ from homeassistant.components.water_heater import (
     WaterHeaterServiceArgument,
     WaterHeaterStateAttribute,
 )
-from homeassistant.const import ATTR_ENTITY_ID, UnitOfTemperature
+from homeassistant.const import ATTR_ENTITY_ID, TargetKey, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util.unit_conversion import TemperatureConverter
 from homeassistant.util.unit_system import (
     METRIC_SYSTEM,
@@ -34,6 +36,10 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.daikin_onecta.const import DOMAIN
+from custom_components.daikin_onecta.services import (
+    OnectaService,
+    OnectaServiceArgument,
+)
 from custom_components.daikin_onecta.water_heater import DaikinWaterTank
 
 from .conftest import MockOnectaClient
@@ -1188,3 +1194,172 @@ async def test_water_heater_selecting_heat_pump_disables_powerful_mode_when_off(
     ]
     assert point.on_off_mode.value == "on"
     assert point.domestic_hot_water.powerful_mode.value == "off"
+
+
+async def _async_setup_schedule_points(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> tuple[str, ManagementPoint, str, ManagementPoint, str]:
+    """Set up a gateway whose climate zone and tank both carry a schedule."""
+    await _async_setup_fixture(hass, config_entry, "nomodel_id")
+    coordinator = config_entry.runtime_data
+    gateway_id, device = next(iter(coordinator.data.items()))
+    tank = device.management_point("domesticHotWaterTank")
+    zone = device.management_point("climateControlMainZone")
+    assert tank is not None and tank.schedule is not None
+    assert zone is not None and zone.schedule is not None
+    entries = er.async_entries_for_config_entry(entity_registry, config_entry.entry_id)
+    tank_entity_id = next(
+        entry.entity_id
+        for entry in entries
+        if entry.domain == WATER_HEATER_DOMAIN
+        and entry.unique_id.startswith(f"{gateway_id}_{tank.embedded_id}")
+    )
+    zone_entity_id = next(
+        entry.entity_id
+        for entry in entries
+        if entry.domain == CLIMATE_DOMAIN
+        and entry.unique_id.startswith(f"{gateway_id}_{zone.embedded_id}_")
+    )
+    return tank_entity_id, tank, zone_entity_id, zone, gateway_id
+
+
+def _raw_schedules(point: ManagementPoint) -> dict[str, dict]:
+    """Return the raw schedule definitions per mode of a management point."""
+    assert point.schedule is not None
+    return {
+        mode: mode_data.raw_schedules
+        for mode, mode_data in point.schedule.value.modes.items()
+    }
+
+
+async def test_get_schedule_data_action_returns_tank_schedules(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Return the domestic hot water schedules for a water heater target."""
+    (
+        tank_entity_id,
+        tank,
+        _zone_entity_id,
+        _zone,
+        _gateway_id,
+    ) = await _async_setup_schedule_points(hass, config_entry, entity_registry)
+
+    response = await hass.services.async_call(
+        DOMAIN,
+        OnectaService.GET_SCHEDULE_DATA,
+        {TargetKey.ENTITY_ID: tank_entity_id},
+        blocking=True,
+        return_response=True,
+    )
+
+    assert response == {
+        tank_entity_id: {OnectaServiceArgument.SCHEDULES: _raw_schedules(tank)}
+    }
+    assert response[tank_entity_id][OnectaServiceArgument.SCHEDULES]["heating"]
+
+
+async def test_get_schedule_data_action_mixes_climate_and_tank_targets(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Return the schedules of each targeted management point separately."""
+    (
+        tank_entity_id,
+        tank,
+        zone_entity_id,
+        zone,
+        _gateway_id,
+    ) = await _async_setup_schedule_points(hass, config_entry, entity_registry)
+
+    response = await hass.services.async_call(
+        DOMAIN,
+        OnectaService.GET_SCHEDULE_DATA,
+        {TargetKey.ENTITY_ID: [tank_entity_id, zone_entity_id]},
+        blocking=True,
+        return_response=True,
+    )
+
+    assert response == {
+        tank_entity_id: {OnectaServiceArgument.SCHEDULES: _raw_schedules(tank)},
+        zone_entity_id: {OnectaServiceArgument.SCHEDULES: _raw_schedules(zone)},
+    }
+
+
+async def test_set_schedule_data_action_replaces_tank_schedules(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Write tank schedules with the schedule PUT on the tank point."""
+    (
+        tank_entity_id,
+        tank,
+        _zone_entity_id,
+        _zone,
+        gateway_id,
+    ) = await _async_setup_schedule_points(hass, config_entry, entity_registry)
+    assert tank.schedule is not None
+    mode_data = tank.schedule.value.modes["heating"]
+    schedule_id = next(iter(mode_data.schedules))
+    mode_data.schedules[schedule_id].settable = True
+    schedules = {"heating": deepcopy(mode_data.raw_schedules)}
+    schedules["heating"][schedule_id]["actions"]["monday"] = {
+        "03:00:00": {"domesticHotWaterTemperature": "comfort"}
+    }
+
+    await hass.services.async_call(
+        DOMAIN,
+        OnectaService.SET_SCHEDULE_DATA,
+        {
+            TargetKey.ENTITY_ID: tank_entity_id,
+            OnectaServiceArgument.SCHEDULES: schedules,
+        },
+        blocking=True,
+    )
+
+    mock_onecta_client.put_management_point.assert_awaited_once_with(
+        gateway_id,
+        tank.embedded_id,
+        "schedule/heating/schedules",
+        schedules["heating"],
+    )
+    assert mode_data.raw_schedules == schedules["heating"]
+
+
+async def test_set_schedule_data_action_keeps_read_only_tank_schedules(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Refuse edits to a read-only tank schedule before any cloud write."""
+    (
+        tank_entity_id,
+        tank,
+        _zone_entity_id,
+        _zone,
+        _gateway_id,
+    ) = await _async_setup_schedule_points(hass, config_entry, entity_registry)
+    schedules = deepcopy(_raw_schedules(tank))
+    schedule_id = next(iter(schedules["heating"]))
+    schedules["heating"][schedule_id]["actions"] = {}
+
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN,
+            OnectaService.SET_SCHEDULE_DATA,
+            {
+                TargetKey.ENTITY_ID: tank_entity_id,
+                OnectaServiceArgument.SCHEDULES: schedules,
+            },
+            blocking=True,
+        )
+
+    assert err.value.translation_key == "schedule_data_unavailable"
+    mock_onecta_client.put_management_point.assert_not_awaited()

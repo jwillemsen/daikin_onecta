@@ -699,7 +699,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Return the raw Daikin schedule definitions grouped by climate entity and operation mode.",
+      "description": "Return the raw Daikin schedule definitions grouped by climate or water heater entity and operation mode.",
       "name": "Get schedule data"
     },
     "set_holiday_period": {
