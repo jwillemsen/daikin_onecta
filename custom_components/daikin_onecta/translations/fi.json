@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "Daikin-laitteiden päivittäminen epäonnistui"
     },
+    "schedule_action_unsupported": {
+      "message": "Laitteen {device} aikataulut eivät voi asettaa kohdetta {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Anna jokainen aikataulu kustakin muuttamastasi käyttötilasta laitteelle {device}"
+    },
     "schedule_data_invalid": {
       "message": "Aikataulutiedot ovat virheelliset laitteelle {device}"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Palauttaa Daikinin raa'at aikataulumääritykset ryhmiteltyinä ilmastointientiteetin ja käyttötilan mukaan.",
+      "description": "Palauttaa Daikinin raa'at aikataulumääritykset ryhmiteltyinä entiteetin ja käyttötilan mukaan ilmastointivyöhykkeille, käyttövesivaraajille ja ilmanpuhdistimille.",
       "name": "Hae aikataulutiedot"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Aseta käyttötila"
     },
     "set_schedule_data": {
-      "description": "Korvaa aikataulut muokatuilla raakamäärityksillä, jotka Hae aikataulutiedot -toiminto palautti.",
+      "description": "Korvaa kunkin käyttötilan kaikki aikataulut muokatuilla raakamäärityksillä, jotka Hae aikataulutiedot -toiminto palautti.",
       "fields": {
         "schedules": {
           "description": "Kuvaus käyttötilasta aikataulutunnisteisiin ja täydellisiin aikataulumäärityksiin.",

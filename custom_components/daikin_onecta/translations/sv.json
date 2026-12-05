@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "Det gick inte att uppdatera Daikin-enheter"
     },
+    "schedule_action_unsupported": {
+      "message": "Schemana för {device} kan inte ställa in {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Ange alla scheman för varje driftläge som du ändrar för {device}"
+    },
     "schedule_data_invalid": {
       "message": "Schemadata är ogiltiga för {device}"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Returnerar de råa Daikin-schemadefinitionerna grupperade per klimatentitet och driftläge.",
+      "description": "Returnerar de råa Daikin-schemadefinitionerna grupperade per entitet och driftläge, för klimatzoner, varmvattenberedare och luftrenare.",
       "name": "Hämta schemadata"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Ange läge"
     },
     "set_schedule_data": {
-      "description": "Ersätter scheman med redigerade råa definitioner som returnerats av Hämta schemadata.",
+      "description": "Ersätter alla scheman för varje driftläge med redigerade råa definitioner som returnerats av Hämta schemadata.",
       "fields": {
         "schedules": {
           "description": "Mappning från driftläge till schema-ID:n och fullständiga schemadefinitioner.",

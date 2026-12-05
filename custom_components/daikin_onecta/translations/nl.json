@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "Vernieuwen van Daikin-apparaten mislukt"
     },
+    "schedule_action_unsupported": {
+      "message": "De schema's van {device} kunnen {action} niet instellen"
+    },
+    "schedule_data_incomplete": {
+      "message": "Geef voor {device} elk schema op van elke bedrijfsmodus die je wijzigt"
+    },
     "schedule_data_invalid": {
       "message": "De schemagegevens voor {device} zijn ongeldig"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Geeft de ruwe Daikin-schemadefinities terug, gegroepeerd per klimaatentiteit en bedrijfsmodus.",
+      "description": "Geeft de ruwe Daikin-schemadefinities terug, gegroepeerd per entiteit en bedrijfsmodus, voor klimaatzones, warmwatertanks en luchtreinigers.",
       "name": "Schemagegevens ophalen"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Bedrijfsmodus instellen"
     },
     "set_schedule_data": {
-      "description": "Vervangt schema's door bewerkte ruwe definities die door 'Schemagegevens ophalen' zijn teruggegeven.",
+      "description": "Vervangt alle schema's van elke bedrijfsmodus door bewerkte ruwe definities die door 'Schemagegevens ophalen' zijn teruggegeven.",
       "fields": {
         "schedules": {
           "description": "Koppeling van bedrijfsmodus naar schema-ID's en volledige schemadefinities.",

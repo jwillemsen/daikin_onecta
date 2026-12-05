@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "Impossible d'actualiser les appareils Daikin"
     },
+    "schedule_action_unsupported": {
+      "message": "Les plannings de {device} ne peuvent pas définir {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Indiquez tous les plannings de chaque mode de fonctionnement que vous modifiez pour {device}"
+    },
     "schedule_data_invalid": {
       "message": "Les données de planning pour {device} sont invalides"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Renvoie les définitions brutes des plannings Daikin, regroupées par entité climatique et mode de fonctionnement.",
+      "description": "Renvoie les définitions brutes des plannings Daikin, regroupées par entité et mode de fonctionnement, pour les zones climatiques, les ballons d'eau chaude sanitaire et les purificateurs d'air.",
       "name": "Obtenir les données de planning"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Définir le mode de fonctionnement"
     },
     "set_schedule_data": {
-      "description": "Remplace les plannings par des définitions brutes modifiées renvoyées par « Obtenir les données de planning ».",
+      "description": "Remplace tous les plannings de chaque mode de fonctionnement par des définitions brutes modifiées renvoyées par « Obtenir les données de planning ».",
       "fields": {
         "schedules": {
           "description": "Correspondance entre le mode de fonctionnement et les identifiants de planning avec leurs définitions complètes.",

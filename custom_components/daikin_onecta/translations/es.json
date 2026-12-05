@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "No se han podido actualizar los dispositivos Daikin"
     },
+    "schedule_action_unsupported": {
+      "message": "Las programaciones de {device} no pueden establecer {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Indica todas las programaciones de cada modo de funcionamiento que cambies para {device}"
+    },
     "schedule_data_invalid": {
       "message": "Los datos de programación no son válidos para {device}"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Devuelve las definiciones de programación sin procesar de Daikin agrupadas por entidad de climatización y modo de funcionamiento.",
+      "description": "Devuelve las definiciones de programación sin procesar de Daikin agrupadas por entidad y modo de funcionamiento, para zonas de climatización, depósitos de agua caliente sanitaria y purificadores de aire.",
       "name": "Obtener datos de programación"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Establecer modo de funcionamiento"
     },
     "set_schedule_data": {
-      "description": "Sustituye las programaciones por las definiciones sin procesar editadas devueltas por Obtener datos de programación.",
+      "description": "Sustituye todas las programaciones de cada modo de funcionamiento por las definiciones sin procesar editadas devueltas por Obtener datos de programación.",
       "fields": {
         "schedules": {
           "description": "Asignación del modo de funcionamiento a los ID de programación y a las definiciones completas de programación.",

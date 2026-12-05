@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "Osvežitev naprav Daikin ni uspela"
     },
+    "schedule_action_unsupported": {
+      "message": "Urniki za {device} ne morejo nastaviti {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Podajte vsak urnik vsakega načina delovanja, ki ga spreminjate, za {device}"
+    },
     "schedule_data_invalid": {
       "message": "Podatki urnika za {device} so neveljavni"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Vrne neobdelane definicije urnikov Daikin, združene po klimatski entiteti in načinu delovanja.",
+      "description": "Vrne neobdelane definicije urnikov Daikin, združene po entiteti in načinu delovanja, za klimatske cone, zalogovnike sanitarne tople vode in čistilnike zraka.",
       "name": "Pridobi podatke urnika"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Nastavi način delovanja"
     },
     "set_schedule_data": {
-      "description": "Zamenja urnike z urejenimi neobdelanimi definicijami, ki jih vrne Pridobi podatke urnika.",
+      "description": "Zamenja vse urnike vsakega načina delovanja z urejenimi neobdelanimi definicijami, ki jih vrne Pridobi podatke urnika.",
       "fields": {
         "schedules": {
           "description": "Preslikava načina delovanja v ID-je urnikov in celotne definicije urnikov.",
