@@ -297,12 +297,21 @@ class DaikinManagementPointEntity(DaikinOnectaEntity):
         return management_point_device_info(self._device, self._embedded_id)
 
 
+# Schedules belong to the management point, so climate zones, domestic hot
+# water tanks and air purifiers share this code.
 class DaikinScheduleEntity(DaikinManagementPointEntity):
-    """Management-point entity that reads and replaces the Daikin schedules.
+    """Management-point entity that reads and replaces the Daikin schedules."""
 
-    Schedules belong to the management point, so climate zones, domestic hot
-    water tanks and air purifiers share this code.
-    """
+    @property
+    def has_schedule(self) -> bool:
+        """Return whether the management point currently has a schedule."""
+        point = self._management_point
+        return point is not None and point.schedule is not None
+
+    def ensure_schedule(self) -> None:
+        """Raise a translated error when the management point has no schedule."""
+        if not self.has_schedule:
+            self._raise_service_validation_error("schedule_data_unavailable")
 
     def get_schedule_data(self) -> dict[str, dict[str, Any]]:
         """Return the complete schedule definitions for this management point."""
@@ -374,9 +383,9 @@ class DaikinScheduleEntity(DaikinManagementPointEntity):
                             },
                         )
 
-    async def async_set_schedule_data(self, schedule_data: dict[str, Any]) -> None:
+    # Callers run validate_schedule_data first, for every target of the action.
+    async def async_write_schedule_data(self, schedule_data: dict[str, Any]) -> None:
         """Replace the schedules of each mode using Daikin's schedule PUT."""
-        self.validate_schedule_data(schedule_data)
         for mode, schedules in schedule_data.items():
             schedule_payload = deepcopy(schedules)
 

@@ -99,7 +99,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entities: list[DaikinScheduleEntity], _service_call: ServiceCall
     ) -> EntityServiceResponse:
         """Return the raw schedule definitions for each selected point."""
-        schedule_entities = _entities_by_management_point(entities)
+        schedule_entities = _schedule_entities_by_management_point(entities)
         return {
             entity.entity_id: cast(
                 JsonObjectType,
@@ -124,12 +124,12 @@ def async_setup_services(hass: HomeAssistant) -> None:
         schedule_data: dict[str, Any] = service_call.data[
             OnectaServiceArgument.SCHEDULES
         ]
-        schedule_entities = _entities_by_management_point(entities)
+        schedule_entities = _schedule_entities_by_management_point(entities)
         # Validate every point before issuing any cloud writes.
         for entity in schedule_entities.values():
             entity.validate_schedule_data(schedule_data)
         for entity in schedule_entities.values():
-            await entity.async_set_schedule_data(schedule_data)
+            await entity.async_write_schedule_data(schedule_data)
 
     _async_register_schedule_service(
         hass,
@@ -139,6 +139,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
     )
 
 
+# Schedules exist on climate, water heater and fan entities, while Home
+# Assistant's batched platform helper accepts one entity domain. The entities
+# come from this integration's entity platforms instead, and Home Assistant's
+# batched entity call still resolves the targets and checks permissions and
+# availability.
 @callback
 def _async_register_schedule_service(
     hass: HomeAssistant,
@@ -151,14 +156,7 @@ def _async_register_schedule_service(
     schema: dict[Any, Any],
     supports_response: SupportsResponse = SupportsResponse.NONE,
 ) -> None:
-    """Register a batched action for every entity that carries a schedule.
-
-    Schedules exist on climate, water heater and fan entities, while Home
-    Assistant's batched platform helper accepts one entity domain. The
-    entities come from this integration's entity platforms instead, and
-    Home Assistant's batched entity call still resolves the targets and
-    checks permissions and availability.
-    """
+    """Register a batched action for every entity that carries a schedule."""
     hass.services.async_register(
         DOMAIN,
         service_name,
@@ -183,6 +181,23 @@ def _schedule_entities(hass: HomeAssistant) -> dict[str, Entity]:
         for entity_id, entity in platform.entities.items()
         if isinstance(entity, DaikinScheduleEntity)
     }
+
+
+# An area or label can also match entities without a schedule, such as a tank
+# whose heat-up mode has no schedule. Those are skipped, unless none of the
+# targets has a schedule.
+def _schedule_entities_by_management_point(
+    entities: list[DaikinScheduleEntity],
+) -> dict[tuple[str, str], DaikinScheduleEntity]:
+    """Select one entity per management point that has a schedule."""
+    selected = _entities_by_management_point(entities)
+    with_schedule = {
+        identity: entity for identity, entity in selected.items() if entity.has_schedule
+    }
+    if not with_schedule:
+        for entity in selected.values():
+            entity.ensure_schedule()
+    return with_schedule
 
 
 def _entities_by_management_point[_EntityT: DaikinManagementPointEntity](

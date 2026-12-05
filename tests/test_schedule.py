@@ -9,6 +9,11 @@ from daikin_onecta.models import GatewayDevice, ManagementPoint
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import (
+    area_registry as ar,
+    device_registry as dr,
+    entity_registry as er,
+)
 from homeassistant.helpers.target import TargetKey
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
@@ -223,11 +228,9 @@ async def test_set_schedule_data_rejects_action_from_another_device(
     config_entry: MockConfigEntry,
     mock_onecta_client: MockOnectaClient,
 ) -> None:
-    """Refuse an air conditioner schedule for an air purifier with the same IDs.
-
-    Both use the "any" mode with schedules "0" to "2", so only the action
-    types tell the two apart. Nothing is written to either device.
-    """
+    """Refuse an air conditioner schedule for an air purifier with the same IDs."""
+    # Both use the "any" mode with schedules "0" to "2", so only the action
+    # types tell the two apart. Nothing is written to either device.
     await _async_setup(hass, config_entry, "climate_floorheatingairflow", "mc80z")
     climate, climate_point = _schedule_entity(hass, Platform.CLIMATE, "climateControl")
     purifier, purifier_point = _schedule_entity(hass, Platform.FAN, "climateControl")
@@ -384,6 +387,9 @@ async def test_get_schedule_data_rejects_tank_without_schedule(
         )
 
     assert err.value.translation_key == "schedule_data_unavailable"
+    with pytest.raises(ServiceValidationError) as err:
+        tank.get_schedule_data()
+    assert err.value.translation_key == "schedule_data_unavailable"
 
 
 async def test_set_schedule_data_rejects_read_only_schedule_characteristic(
@@ -404,3 +410,89 @@ async def test_set_schedule_data_rejects_read_only_schedule_characteristic(
 
     assert err.value.translation_key == "schedule_data_unavailable"
     mock_onecta_client.put_management_point.assert_not_awaited()
+
+
+async def _async_put_in_area(
+    hass: HomeAssistant, entity_ids: list[str], area_name: str
+) -> str:
+    """Assign the devices of entities to a new area and return its ID."""
+    area = ar.async_get(hass).async_create(area_name)
+    entity_registry = er.async_get(hass)
+    device_registry = dr.async_get(hass)
+    for entity_id in entity_ids:
+        entry = entity_registry.async_get(entity_id)
+        assert entry is not None
+        assert entry.device_id is not None
+        device_registry.async_update_device(entry.device_id, area_id=area.id)
+    return area.id
+
+
+async def test_area_target_skips_entities_without_schedule(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Read and write the scheduled zone of an area that also holds a plain tank."""
+    await _async_setup(hass, config_entry, "altherma")
+    climate, point = _schedule_entity(hass, Platform.CLIMATE, "climateControl")
+    tank = next(
+        entity
+        for entity_id, entity in _schedule_entities(hass).items()
+        if entity_id.startswith(f"{Platform.WATER_HEATER}.")
+    )
+    assert isinstance(tank, DaikinScheduleEntity)
+    assert not tank.has_schedule
+    area_id = await _async_put_in_area(
+        hass, [climate.entity_id, tank.entity_id], "Utility room"
+    )
+
+    response = await hass.services.async_call(
+        DOMAIN,
+        OnectaService.GET_SCHEDULE_DATA,
+        {TargetKey.AREA_ID: area_id},
+        blocking=True,
+        return_response=True,
+    )
+    assert response is not None
+    assert list(response) == [climate.entity_id]
+
+    schedules = _schedules(point, "heating")
+    await hass.services.async_call(
+        DOMAIN,
+        OnectaService.SET_SCHEDULE_DATA,
+        {
+            TargetKey.AREA_ID: area_id,
+            OnectaServiceArgument.SCHEDULES: {"heating": schedules},
+        },
+        blocking=True,
+    )
+    mock_onecta_client.put_management_point.assert_awaited_once_with(
+        climate.management_point_identity[0],
+        point.embedded_id,
+        "schedule/heating/schedules",
+        schedules,
+    )
+
+
+async def test_area_target_without_any_schedule_is_reported(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> None:
+    """Report an area whose only schedule entity has no schedule."""
+    await _async_setup(hass, config_entry, "altherma")
+    tank = next(
+        entity
+        for entity_id, entity in _schedule_entities(hass).items()
+        if entity_id.startswith(f"{Platform.WATER_HEATER}.")
+    )
+    area_id = await _async_put_in_area(hass, [tank.entity_id], "Garage")
+
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            DOMAIN,
+            OnectaService.GET_SCHEDULE_DATA,
+            {TargetKey.AREA_ID: area_id},
+            blocking=True,
+            return_response=True,
+        )
+
+    assert err.value.translation_key == "schedule_data_unavailable"
