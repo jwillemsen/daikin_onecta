@@ -260,7 +260,7 @@
         "name": "Vertrekkende water-offset"
       },
       "leaving_water_temperature": {
-        "name": "Vertrekkende watertemperatuur"
+        "name": "Gewenste vertrekkende watertemperatuur"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Berekende vertrekkende water temperatuur"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Berekende vertrekkende watertemperatuur"
+        "name": "Berekende gewenste vertrekkende watertemperatuur"
       },
       "controlmode": {
         "name": "Regelmodus",

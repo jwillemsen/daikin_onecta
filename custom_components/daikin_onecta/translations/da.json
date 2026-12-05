@@ -260,7 +260,7 @@
         "name": "Fremløbsforskydning"
       },
       "leaving_water_temperature": {
-        "name": "Fremløbstemperatur"
+        "name": "Ønsket fremløbstemperatur"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Beregnet fremløbstemperatur"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Beregnet fremløbstemperatur"
+        "name": "Beregnet ønsket fremløbstemperatur"
       },
       "controlmode": {
         "name": "Styringstilstand",

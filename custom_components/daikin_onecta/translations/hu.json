@@ -260,7 +260,7 @@
         "name": "Előremenő víz eltolás"
       },
       "leaving_water_temperature": {
-        "name": "Előremenő víz hőmérséklete"
+        "name": "Előremenő víz célhőmérséklete"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Számított előremenő víz hőmérséklet"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Számított előremenő víz hőmérséklet"
+        "name": "Számított előremenő víz célhőmérséklet"
       },
       "controlmode": {
         "name": "Vezérlési mód",

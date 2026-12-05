@@ -260,7 +260,7 @@
         "name": "Avvik for utgåande vatn"
       },
       "leaving_water_temperature": {
-        "name": "Utgåande vanntemperatur"
+        "name": "Ønskt utgåande vanntemperatur"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Berekna utgåande vanntemperatur"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Berekna utgåande vanntemperatur"
+        "name": "Berekna ønskt utgåande vanntemperatur"
       },
       "controlmode": {
         "name": "Kontrollmodus",

@@ -260,7 +260,7 @@
         "name": "Leaving water offset"
       },
       "leaving_water_temperature": {
-        "name": "Leaving water temperature"
+        "name": "Leaving water target temperature"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Calculated leaving water temperature"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Calculated leaving water temperature"
+        "name": "Calculated leaving water target temperature"
       },
       "controlmode": {
         "name": "Control mode",

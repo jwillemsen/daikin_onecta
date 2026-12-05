@@ -260,7 +260,7 @@
         "name": "Desvio da água de saída"
       },
       "leaving_water_temperature": {
-        "name": "Temperatura da água de saída"
+        "name": "Temperatura alvo da água de saída"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Temperatura calculada da água de saída"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Temperatura calculada da água de saída"
+        "name": "Temperatura alvo calculada da água de saída"
       },
       "controlmode": {
         "name": "Modo de controlo",

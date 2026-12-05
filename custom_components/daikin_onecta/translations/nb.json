@@ -260,7 +260,7 @@
         "name": "Offset for utgående vann"
       },
       "leaving_water_temperature": {
-        "name": "Utgående vanntemperatur"
+        "name": "Ønsket utgående vanntemperatur"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Beregnet utgående vanntemperatur"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Beregnet utgående vanntemperatur"
+        "name": "Beregnet ønsket utgående vanntemperatur"
       },
       "controlmode": {
         "name": "Kontrollmodus",

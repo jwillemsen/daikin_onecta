@@ -260,7 +260,7 @@
         "name": "Compensación del agua de salida"
       },
       "leaving_water_temperature": {
-        "name": "Temperatura del agua de salida"
+        "name": "Temperatura objetivo del agua de salida"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Temperatura calculada del agua de salida"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Temperatura calculada del agua de salida"
+        "name": "Temperatura objetivo calculada del agua de salida"
       },
       "controlmode": {
         "name": "Modo de control",
