@@ -264,7 +264,8 @@ The integration also imports these blocks as long-term statistics, one statistic
 
 Some things to know:
 
-- Each block is booked in the hour it starts, as Daikin doesn't report how it is split over its two hours. Daikin rounds most blocks to whole kWh.
+- Daikin doesn't report how a block is spread over its two hours, so each block is split evenly over them. On the days the clocks change, the block around the change covers one or three hours and is split over those. The daily totals are exactly Daikin's.
+- Daikin rounds most blocks to whole kWh. When a device used most of a block's energy in one of its hours, the energy dashboard can still show some over-reported consumption against the house meter for that hour.
 - Between midnight and 03:00 local time the import waits until Daikin's day rollover has settled, so the blocks of those hours show up a bit later.
 - Only yesterday and today are available from Daikin. When Home Assistant doesn't run for more than a day, the blocks of the days in between are missing.
 - The time zone of the gateway is used when Daikin reports it, otherwise the time zone of Home Assistant.

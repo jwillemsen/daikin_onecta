@@ -4,7 +4,9 @@ Daikin publishes energy per two-hour block of the installation's local day,
 and only publishes the 22:00-24:00 block after its own day rollover, some time
 after midnight. Sensors that sum the current day never see that block, so the
 blocks of yesterday and today are written as external statistics instead. Each
-poll rewrites both days, so a late block lands in its own hour of its own day.
+poll rewrites both days, so a late block lands in its own hours of its own day.
+Daikin doesn't report how a block is spread over its hours, so it is split
+evenly over them, which keeps the hours in line with an hourly house meter.
 """
 
 import asyncio
@@ -67,6 +69,7 @@ class BlockStatistics:
     metadata: StatisticMetaData
     window_start: datetime
     blocks: list[tuple[datetime, float]]
+    """(hour, energy) of every hour covered by a reported block."""
     fingerprint: tuple[object, ...]
 
 
@@ -88,6 +91,22 @@ def _statistic_hour(start: datetime) -> datetime:
     utc_start = dt_util.as_utc(start)
     hour = utc_start.replace(minute=0, second=0, microsecond=0)
     return hour if hour == utc_start else hour + timedelta(hours=1)
+
+
+def _block_hours(start: datetime, value: float) -> list[tuple[datetime, float]]:
+    """Split one block evenly over the whole UTC hours it covers.
+
+    A block runs to the next block's local start, so on the days the clocks
+    change it covers one or three hours instead of two.
+    """
+    end = start.replace(fold=0) + timedelta(hours=2)
+    first = _statistic_hour(start)
+    count = max(1, (_statistic_hour(end) - first) // timedelta(hours=1))
+    share = value / count
+    # The last hour takes the remainder, so the hours add up to the block.
+    return [(first + timedelta(hours=index), share) for index in range(count - 1)] + [
+        (first + timedelta(hours=count - 1), value - share * (count - 1))
+    ]
 
 
 def statistic_id(
@@ -201,9 +220,13 @@ def _series_statistics(
             # has to reach the rewrite so stored blocks are zeroed.
             if today is None or day_blocks is None:
                 continue
-            blocks = [
-                (_statistic_hour(block.start), block.value) for block in day_blocks
-            ]
+            # Around a clock change of two hours, two blocks can share a UTC
+            # hour; their shares are added up so no energy is lost.
+            hours: dict[datetime, float] = {}
+            for block in day_blocks:
+                for hour, share in _block_hours(block.start, block.value):
+                    hours[hour] = hours.get(hour, 0.0) + share
+            blocks = sorted(hours.items())
             result.append(
                 BlockStatistics(
                     metadata=_statistic_metadata(

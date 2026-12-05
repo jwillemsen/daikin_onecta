@@ -1,6 +1,7 @@
 """Tests for importing Daikin's two-hour energy blocks as statistics."""
 
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 from typing import Any
 from unittest.mock import MagicMock, patch
 from zoneinfo import ZoneInfo
@@ -21,6 +22,7 @@ from pytest_homeassistant.typing import RecorderInstanceContextManager
 
 from custom_components.daikin_onecta.device import DaikinOnectaDevice
 from custom_components.daikin_onecta.statistics import (
+    _block_hours,
     _statistic_hour,
     build_block_statistics,
     installation_time_zone,
@@ -124,8 +126,106 @@ def test_blocks_stay_on_their_local_day_in_offset_zones(time_zone: str) -> None:
     )
 
     local_days = [start.astimezone(zone).date() for start, _ in statistics.blocks]
-    assert local_days == [date(2026, 11, 29)] * 12 + [date(2026, 11, 30)] * 12
+    # Every block is split over its two hours.
+    assert local_days == [date(2026, 11, 29)] * 24 + [date(2026, 11, 30)] * 24
     assert statistics.window_start.astimezone(zone).date() == date(2026, 11, 29)
+
+
+def _utc(*args: int) -> datetime:
+    """Return a UTC datetime."""
+    return datetime(*args, tzinfo=dt_util.UTC)
+
+
+@pytest.mark.parametrize(
+    ("start", "value", "expected"),
+    [
+        pytest.param(
+            datetime(2026, 11, 30, 8, tzinfo=AMSTERDAM),
+            3.0,
+            [(_utc(2026, 11, 30, 7), 1.5), (_utc(2026, 11, 30, 8), 1.5)],
+            id="two_hours",
+        ),
+        pytest.param(
+            # The clocks go from 02:00 to 03:00, so this block is one hour.
+            datetime(2026, 3, 29, 2, tzinfo=AMSTERDAM),
+            1.0,
+            [(_utc(2026, 3, 29, 1), 1.0)],
+            id="clocks_forward",
+        ),
+        pytest.param(
+            datetime(2026, 3, 29, 0, tzinfo=AMSTERDAM),
+            2.0,
+            [(_utc(2026, 3, 28, 23), 1.0), (_utc(2026, 3, 29, 0), 1.0)],
+            id="before_clocks_forward",
+        ),
+        pytest.param(
+            # The clocks go from 03:00 back to 02:00, so this block is three
+            # hours; the last hour takes the remainder of the split.
+            datetime(2026, 10, 25, 2, tzinfo=AMSTERDAM),
+            1.0,
+            [
+                (_utc(2026, 10, 25, 0), 1 / 3),
+                (_utc(2026, 10, 25, 1), 1 / 3),
+                (_utc(2026, 10, 25, 2), 1.0 - 2 * (1 / 3)),
+            ],
+            id="clocks_back",
+        ),
+        pytest.param(
+            # Local midnight is 18:30 UTC; both hours are rounded up.
+            datetime(2026, 11, 30, 0, tzinfo=ZoneInfo("Asia/Kolkata")),
+            1.0,
+            [(_utc(2026, 11, 29, 19), 0.5), (_utc(2026, 11, 29, 20), 0.5)],
+            id="half_hour_zone",
+        ),
+    ],
+)
+def test_block_hours(
+    start: datetime, value: float, expected: list[tuple[datetime, float]]
+) -> None:
+    """A block is split evenly over the whole UTC hours it covers."""
+    assert _block_hours(start, value) == expected
+    assert sum(share for _, share in _block_hours(start, value)) == value
+
+
+TROLL = ZoneInfo("Antarctica/Troll")
+
+
+@pytest.mark.parametrize(
+    ("now", "yesterday_hours"),
+    [
+        pytest.param(datetime(2026, 3, 30, 15, 0, tzinfo=AMSTERDAM), 23, id="spring"),
+        pytest.param(datetime(2026, 10, 26, 15, 0, tzinfo=AMSTERDAM), 25, id="autumn"),
+        # Troll moves its clocks two hours forward, so the 02:00 and 04:00
+        # blocks share a UTC hour.
+        pytest.param(datetime(2026, 3, 30, 15, 0, tzinfo=TROLL), 22, id="two_hours"),
+    ],
+)
+def test_blocks_cover_each_hour_once_on_clock_change_days(
+    now: datetime, yesterday_hours: int
+) -> None:
+    """On a clock change day the blocks cover every hour once and keep the total."""
+    zone = now.tzinfo
+    assert isinstance(zone, ZoneInfo)
+    gateway = _gateway(time_zone=zone.key, updated_at=now)
+    _set_heating_series(gateway, [1] * 24, [0] * 7 + [1] + [None] * 6)
+
+    (statistics,) = build_block_statistics(
+        DaikinOnectaDevice(gateway), _heating_point(gateway), now
+    )
+
+    hours = [start for start, _ in statistics.blocks]
+    assert hours[0] == statistics.window_start
+    assert all(
+        later - earlier == timedelta(hours=1) for earlier, later in pairwise(hours)
+    )
+    assert len(hours) == yesterday_hours + 24
+    yesterday = [
+        value
+        for start, value in statistics.blocks
+        if start.astimezone(zone).date() == now.date() - timedelta(days=1)
+    ]
+    assert len(yesterday) == yesterday_hours
+    assert sum(yesterday) == pytest.approx(12.0)
 
 
 def test_build_block_statistics_skips_data_not_updated_today() -> None:
@@ -160,17 +260,18 @@ def test_build_block_statistics() -> None:
     )
     assert statistics.metadata["unit_of_measurement"] == "kWh"
     assert statistics.window_start == datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC)
-    # Yesterday's twelve blocks and today's seven reported blocks.
-    assert len(statistics.blocks) == 19
-    assert statistics.blocks[0] == (
-        datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC),
-        1.0,
-    )
-    assert statistics.blocks[11] == (
-        datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC),
-        1.0,
-    )
-    assert statistics.blocks[12] == (
+    # Yesterday's twelve blocks and today's seven reported blocks, each split
+    # evenly over its two hours.
+    assert len(statistics.blocks) == 38
+    assert statistics.blocks[0:2] == [
+        (datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC), 0.5),
+        (datetime(2026, 11, 29, 0, tzinfo=dt_util.UTC), 0.5),
+    ]
+    assert statistics.blocks[22:24] == [
+        (datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC), 0.5),
+        (datetime(2026, 11, 29, 22, tzinfo=dt_util.UTC), 0.5),
+    ]
+    assert statistics.blocks[24] == (
         datetime(2026, 11, 29, 23, tzinfo=dt_util.UTC),
         0.0,
     )
@@ -257,10 +358,10 @@ async def test_import_rewrites_late_block_into_its_own_day(
     await hass.async_block_till_done()
 
     rows = await _async_statistic_rows(hass, identifier)
-    assert len(rows) == 19
+    assert len(rows) == 38
     # Sunday adds up to 10 kWh, Monday so far to 4 kWh.
-    assert rows[11] == (datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC), 1.0, 10.0)
-    assert rows[-1] == (datetime(2026, 11, 30, 11, tzinfo=dt_util.UTC), 0.0, 14.0)
+    assert rows[23] == (datetime(2026, 11, 29, 22, tzinfo=dt_util.UTC), 0.5, 10.0)
+    assert rows[-1] == (datetime(2026, 11, 30, 12, tzinfo=dt_util.UTC), 0.0, 14.0)
 
     tuesday = _gateway(updated_at=TUESDAY_MORNING)
     _set_heating_series(tuesday, TUESDAY_DAY, TUESDAY_WEEK)
@@ -274,11 +375,13 @@ async def test_import_rewrites_late_block_into_its_own_day(
 
     rows = await _async_statistic_rows(hass, identifier)
     # Sunday is left alone; Monday is rewritten with all twelve blocks.
-    assert rows[11] == (datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC), 1.0, 10.0)
-    monday_late_block = (datetime(2026, 11, 30, 21, tzinfo=dt_util.UTC), 2.0, 23.0)
-    assert rows[23] == monday_late_block
-    assert rows[-1] == (datetime(2026, 12, 1, 7, tzinfo=dt_util.UTC), 1.0, 28.0)
-    assert len(rows) == 29
+    assert rows[23] == (datetime(2026, 11, 29, 22, tzinfo=dt_util.UTC), 0.5, 10.0)
+    assert rows[46:48] == [
+        (datetime(2026, 11, 30, 21, tzinfo=dt_util.UTC), 1.0, 22.0),
+        (datetime(2026, 11, 30, 22, tzinfo=dt_util.UTC), 1.0, 23.0),
+    ]
+    assert rows[-1] == (datetime(2026, 12, 1, 8, tzinfo=dt_util.UTC), 0.5, 28.0)
+    assert len(rows) == 58
 
 
 async def test_import_skips_unchanged_series_and_offline_gateways(
@@ -375,9 +478,9 @@ async def test_import_continues_the_sum_after_a_gap(
         await hass.async_block_till_done()
 
     rows = await _async_statistic_rows(hass, identifier)
-    assert len(rows) == 19 + 17
+    assert len(rows) == 2 * (19 + 17)
     # Wednesday 00:00 continues from Monday's last sum.
-    assert rows[19] == (datetime(2026, 12, 1, 23, tzinfo=dt_util.UTC), 1.0, 15.0)
+    assert rows[38] == (datetime(2026, 12, 1, 23, tzinfo=dt_util.UTC), 0.5, 14.5)
     assert rows[-1][2] == 31.0
 
 
@@ -416,9 +519,12 @@ async def test_import_zeroes_a_block_that_is_no_longer_reported(
         await hass.async_block_till_done()
 
     rows = await _async_statistic_rows(hass, identifier)
-    assert len(rows) == 19
-    assert rows[0] == (datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC), 0.0, 0.0)
-    assert rows[1][2] == 1.0
+    assert len(rows) == 38
+    assert rows[0:2] == [
+        (datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC), 0.0, 0.0),
+        (datetime(2026, 11, 29, 0, tzinfo=dt_util.UTC), 0.0, 0.0),
+    ]
+    assert rows[3][2] == 1.0
     assert rows[-1][2] == 13.0
     assert [row[2] for row in rows] == sorted(row[2] for row in rows)
 
@@ -492,7 +598,7 @@ async def test_import_zeroes_all_blocks_of_an_empty_window(
     )
 
     rows = await _async_statistic_rows(hass, identifier)
-    assert len(rows) == 19
+    assert len(rows) == 38
     assert {(state, total) for _, state, total in rows} == {(0.0, 0.0)}
 
 
@@ -500,13 +606,13 @@ async def test_import_zeroes_all_blocks_of_an_empty_window(
     ("now", "day", "week", "expected_rows", "expected_sum"),
     [
         pytest.param(
-            TUESDAY_MORNING, TUESDAY_DAY, TUESDAY_WEEK, 29, 28.0, id="rows_in_window"
+            TUESDAY_MORNING, TUESDAY_DAY, TUESDAY_WEEK, 58, 28.0, id="rows_in_window"
         ),
         pytest.param(
             datetime(2026, 12, 3, 10, 0, tzinfo=AMSTERDAM),
             [1] * 17 + [None] * 7,
             [0] * 7 + [1, 1, 12, 5] + [None] * 3,
-            19 + 17,
+            2 * (19 + 17),
             31.0,
             id="after_a_gap",
         ),
