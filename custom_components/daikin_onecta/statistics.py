@@ -5,6 +5,8 @@ and only publishes the 22:00-24:00 block after its own day rollover, some time
 after midnight. Sensors that sum the current day never see that block, so the
 blocks of yesterday and today are written as external statistics instead. Each
 poll rewrites both days, so a late block lands in its own hour of its own day.
+Daikin does not report how a block splits over its two hours, so each block is
+spread evenly over the two hourly buckets it covers.
 """
 
 import asyncio
@@ -201,8 +203,18 @@ def _series_statistics(
             # has to reach the rewrite so stored blocks are zeroed.
             if today is None or day_blocks is None:
                 continue
+            # Daikin reports one value per two-hour block and does not say how
+            # it splits, so spread it evenly over the two hourly buckets the
+            # block covers. Booking it all at the start hour makes the energy
+            # dashboard compare two hours of device energy with one hour of the
+            # meter and report the difference as over-reported consumption.
             blocks = [
-                (_statistic_hour(block.start), block.value) for block in day_blocks
+                (hour, block.value / 2)
+                for block in day_blocks
+                for hour in (
+                    _statistic_hour(block.start),
+                    _statistic_hour(block.start) + timedelta(hours=1),
+                )
             ]
             result.append(
                 BlockStatistics(

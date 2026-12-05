@@ -1,6 +1,7 @@
 """Tests for importing Daikin's two-hour energy blocks as statistics."""
 
 from datetime import date, datetime, timedelta
+import itertools
 from typing import Any
 from unittest.mock import MagicMock, patch
 from zoneinfo import ZoneInfo
@@ -124,7 +125,8 @@ def test_blocks_stay_on_their_local_day_in_offset_zones(time_zone: str) -> None:
     )
 
     local_days = [start.astimezone(zone).date() for start, _ in statistics.blocks]
-    assert local_days == [date(2026, 11, 29)] * 12 + [date(2026, 11, 30)] * 12
+    # Two hourly buckets per block, both on the block's own local day.
+    assert local_days == [date(2026, 11, 29)] * 24 + [date(2026, 11, 30)] * 24
     assert statistics.window_start.astimezone(zone).date() == date(2026, 11, 29)
 
 
@@ -160,20 +162,53 @@ def test_build_block_statistics() -> None:
     )
     assert statistics.metadata["unit_of_measurement"] == "kWh"
     assert statistics.window_start == datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC)
-    # Yesterday's twelve blocks and today's seven reported blocks.
-    assert len(statistics.blocks) == 19
+    # Yesterday's twelve blocks and today's seven reported blocks, each split
+    # over the two hourly buckets it covers.
+    assert len(statistics.blocks) == 38
     assert statistics.blocks[0] == (
         datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC),
-        1.0,
+        0.5,
     )
-    assert statistics.blocks[11] == (
+    assert statistics.blocks[1] == (
+        datetime(2026, 11, 29, 0, tzinfo=dt_util.UTC),
+        0.5,
+    )
+    assert statistics.blocks[22] == (
         datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC),
-        1.0,
+        0.5,
     )
-    assert statistics.blocks[12] == (
+    assert statistics.blocks[23] == (
+        datetime(2026, 11, 29, 22, tzinfo=dt_util.UTC),
+        0.5,
+    )
+    assert statistics.blocks[24] == (
         datetime(2026, 11, 29, 23, tzinfo=dt_util.UTC),
         0.0,
     )
+    assert statistics.blocks[25] == (
+        datetime(2026, 11, 30, 0, tzinfo=dt_util.UTC),
+        0.0,
+    )
+
+
+def test_build_block_statistics_splits_each_block_over_two_hours() -> None:
+    """Each two-hour block becomes two rows of half its value."""
+    gateway = _gateway()
+    device = DaikinOnectaDevice(gateway)
+    point = _heating_point(gateway)
+
+    (statistics,) = build_block_statistics(device, point, MONDAY_AFTERNOON)
+
+    starts = [start for start, _ in statistics.blocks]
+    values = [value for _, value in statistics.blocks]
+    assert all(
+        later - earlier == timedelta(hours=1)
+        for earlier, later in itertools.pairwise(starts)
+    )
+    # Both halves of a block carry the same half value.
+    assert all(values[i] == values[i + 1] for i in range(0, len(values) - 1, 2))
+    # The first block of the fixture is 1 kWh.
+    assert values[0] == values[1] == 0.5
 
 
 def test_build_block_statistics_skips_unusable_series() -> None:
@@ -257,10 +292,11 @@ async def test_import_rewrites_late_block_into_its_own_day(
     await hass.async_block_till_done()
 
     rows = await _async_statistic_rows(hass, identifier)
-    assert len(rows) == 19
+    assert len(rows) == 38
     # Sunday adds up to 10 kWh, Monday so far to 4 kWh.
-    assert rows[11] == (datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC), 1.0, 10.0)
-    assert rows[-1] == (datetime(2026, 11, 30, 11, tzinfo=dt_util.UTC), 0.0, 14.0)
+    assert rows[22] == (datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC), 0.5, 9.5)
+    assert rows[23] == (datetime(2026, 11, 29, 22, tzinfo=dt_util.UTC), 0.5, 10.0)
+    assert rows[-1] == (datetime(2026, 11, 30, 12, tzinfo=dt_util.UTC), 0.0, 14.0)
 
     tuesday = _gateway(updated_at=TUESDAY_MORNING)
     _set_heating_series(tuesday, TUESDAY_DAY, TUESDAY_WEEK)
@@ -274,11 +310,12 @@ async def test_import_rewrites_late_block_into_its_own_day(
 
     rows = await _async_statistic_rows(hass, identifier)
     # Sunday is left alone; Monday is rewritten with all twelve blocks.
-    assert rows[11] == (datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC), 1.0, 10.0)
-    monday_late_block = (datetime(2026, 11, 30, 21, tzinfo=dt_util.UTC), 2.0, 23.0)
-    assert rows[23] == monday_late_block
-    assert rows[-1] == (datetime(2026, 12, 1, 7, tzinfo=dt_util.UTC), 1.0, 28.0)
-    assert len(rows) == 29
+    assert rows[22] == (datetime(2026, 11, 29, 21, tzinfo=dt_util.UTC), 0.5, 9.5)
+    assert rows[23] == (datetime(2026, 11, 29, 22, tzinfo=dt_util.UTC), 0.5, 10.0)
+    assert rows[46] == (datetime(2026, 11, 30, 21, tzinfo=dt_util.UTC), 1.0, 22.0)
+    assert rows[47] == (datetime(2026, 11, 30, 22, tzinfo=dt_util.UTC), 1.0, 23.0)
+    assert rows[-1] == (datetime(2026, 12, 1, 8, tzinfo=dt_util.UTC), 0.5, 28.0)
+    assert len(rows) == 58
 
 
 async def test_import_skips_unchanged_series_and_offline_gateways(
@@ -375,9 +412,10 @@ async def test_import_continues_the_sum_after_a_gap(
         await hass.async_block_till_done()
 
     rows = await _async_statistic_rows(hass, identifier)
-    assert len(rows) == 19 + 17
+    assert len(rows) == 38 + 34
     # Wednesday 00:00 continues from Monday's last sum.
-    assert rows[19] == (datetime(2026, 12, 1, 23, tzinfo=dt_util.UTC), 1.0, 15.0)
+    assert rows[38] == (datetime(2026, 12, 1, 23, tzinfo=dt_util.UTC), 0.5, 14.5)
+    assert rows[39] == (datetime(2026, 12, 2, 0, tzinfo=dt_util.UTC), 0.5, 15.0)
     assert rows[-1][2] == 31.0
 
 
@@ -416,9 +454,10 @@ async def test_import_zeroes_a_block_that_is_no_longer_reported(
         await hass.async_block_till_done()
 
     rows = await _async_statistic_rows(hass, identifier)
-    assert len(rows) == 19
+    assert len(rows) == 38
     assert rows[0] == (datetime(2026, 11, 28, 23, tzinfo=dt_util.UTC), 0.0, 0.0)
-    assert rows[1][2] == 1.0
+    assert rows[1] == (datetime(2026, 11, 29, 0, tzinfo=dt_util.UTC), 0.0, 0.0)
+    assert rows[3][2] == 1.0
     assert rows[-1][2] == 13.0
     assert [row[2] for row in rows] == sorted(row[2] for row in rows)
 
@@ -492,7 +531,7 @@ async def test_import_zeroes_all_blocks_of_an_empty_window(
     )
 
     rows = await _async_statistic_rows(hass, identifier)
-    assert len(rows) == 19
+    assert len(rows) == 38
     assert {(state, total) for _, state, total in rows} == {(0.0, 0.0)}
 
 
@@ -500,13 +539,13 @@ async def test_import_zeroes_all_blocks_of_an_empty_window(
     ("now", "day", "week", "expected_rows", "expected_sum"),
     [
         pytest.param(
-            TUESDAY_MORNING, TUESDAY_DAY, TUESDAY_WEEK, 29, 28.0, id="rows_in_window"
+            TUESDAY_MORNING, TUESDAY_DAY, TUESDAY_WEEK, 58, 28.0, id="rows_in_window"
         ),
         pytest.param(
             datetime(2026, 12, 3, 10, 0, tzinfo=AMSTERDAM),
             [1] * 17 + [None] * 7,
             [0] * 7 + [1, 1, 12, 5] + [None] * 3,
-            19 + 17,
+            38 + 34,
             31.0,
             id="after_a_gap",
         ),
