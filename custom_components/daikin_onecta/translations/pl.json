@@ -260,7 +260,7 @@
         "name": "Korekta temperatury wody na wyjściu"
       },
       "leaving_water_temperature": {
-        "name": "Temperatura wody na wyjściu"
+        "name": "Docelowa temperatura wody na wyjściu"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Obliczona temperatura wody na wyjściu"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Obliczona temperatura wody na wyjściu"
+        "name": "Obliczona docelowa temperatura wody na wyjściu"
       },
       "controlmode": {
         "name": "Tryb sterowania",

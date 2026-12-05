@@ -260,7 +260,7 @@
         "name": "Çıkış suyu sıcaklık ofseti"
       },
       "leaving_water_temperature": {
-        "name": "Çıkış suyu sıcaklığı"
+        "name": "Hedef çıkış suyu sıcaklığı"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Hesaplanan çıkış suyu sıcaklığı"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Hesaplanan çıkış suyu sıcaklığı"
+        "name": "Hesaplanan hedef çıkış suyu sıcaklığı"
       },
       "controlmode": {
         "name": "Kontrol modu",

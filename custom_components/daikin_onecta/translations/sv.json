@@ -260,7 +260,7 @@
         "name": "Framledningsjustering"
       },
       "leaving_water_temperature": {
-        "name": "Framledningstemperatur"
+        "name": "Önskad framledningstemperatur"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Beräknad framledningstemperatur"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Beräknad framledningstemperatur"
+        "name": "Beräknad önskad framledningstemperatur"
       },
       "controlmode": {
         "name": "Styrläge",

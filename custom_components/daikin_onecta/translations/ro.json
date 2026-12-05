@@ -260,7 +260,7 @@
         "name": "Offset-ul apei de ieșire"
       },
       "leaving_water_temperature": {
-        "name": "Temperatura apei de ieșire"
+        "name": "Temperatura țintă a apei de ieșire"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Temperatura calculată a apei la ieșire"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Temperatura calculată a apei la ieșire"
+        "name": "Temperatura țintă calculată a apei la ieșire"
       },
       "controlmode": {
         "name": "Modul de control",

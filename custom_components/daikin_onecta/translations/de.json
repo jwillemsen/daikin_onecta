@@ -260,7 +260,7 @@
         "name": "Austrittswasser-Offset"
       },
       "leaving_water_temperature": {
-        "name": "Austrittswasser-Temperatur"
+        "name": "Austrittswasser-Solltemperatur"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Berechnete Austrittswasser-Temperatur"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Berechnete Austrittswasser-Temperatur"
+        "name": "Berechnete Austrittswasser-Solltemperatur"
       },
       "controlmode": {
         "name": "Steuermodus",

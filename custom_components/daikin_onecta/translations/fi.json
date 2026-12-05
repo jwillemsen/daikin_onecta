@@ -260,7 +260,7 @@
         "name": "Lähtevän veden poikkeama"
       },
       "leaving_water_temperature": {
-        "name": "Lähtevän veden lämpötila"
+        "name": "Lähtevän veden tavoitelämpötila"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Laskettu lähtevän veden lämpötila"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Laskettu lähtevän veden lämpötila"
+        "name": "Lähtevän veden laskettu tavoitelämpötila"
       },
       "controlmode": {
         "name": "Ohjaustila",

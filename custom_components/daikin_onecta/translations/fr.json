@@ -260,7 +260,7 @@
         "name": "Décalage de l'eau en sortie"
       },
       "leaving_water_temperature": {
-        "name": "Température de l'eau en sortie"
+        "name": "Température de consigne de l'eau en sortie"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Température de l'eau en sortie calculée"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Température de l'eau en sortie calculée"
+        "name": "Température de consigne calculée de l'eau en sortie"
       },
       "controlmode": {
         "name": "Mode de régulation",

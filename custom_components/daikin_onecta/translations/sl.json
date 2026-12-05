@@ -260,7 +260,7 @@
         "name": "Zamik temperature izstopne vode"
       },
       "leaving_water_temperature": {
-        "name": "Temperatura izstopne vode"
+        "name": "Ciljna temperatura izstopne vode"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Izračunana temperatura izstopne vode"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Izračunana temperatura izstopne vode"
+        "name": "Izračunana ciljna temperatura izstopne vode"
       },
       "controlmode": {
         "name": "Način krmiljenja",

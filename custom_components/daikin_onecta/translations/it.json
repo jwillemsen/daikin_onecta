@@ -260,7 +260,7 @@
         "name": "Offset dell'acqua in uscita"
       },
       "leaving_water_temperature": {
-        "name": "Temperatura dell'acqua in uscita"
+        "name": "Temperatura desiderata dell'acqua in uscita"
       }
     },
     "select": {
@@ -289,7 +289,7 @@
         "name": "Temperatura calcolata dell'acqua in uscita"
       },
       "calculatedleavingwatertemperature_setpoint": {
-        "name": "Temperatura calcolata dell'acqua in uscita"
+        "name": "Temperatura desiderata calcolata dell'acqua in uscita"
       },
       "controlmode": {
         "name": "Modalità di controllo",
