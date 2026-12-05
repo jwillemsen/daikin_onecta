@@ -565,3 +565,40 @@ async def test_group_target_skips_entities_without_schedule(
         "schedule/heating/schedules",
         schedules,
     )
+
+
+async def test_set_schedule_data_requires_actions_in_every_mode(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Refuse a schedule without actions, even in a later mode, before any write."""
+    await _async_setup(hass, config_entry, "altherma")
+    climate, point = _schedule_entity(hass, Platform.CLIMATE, "climateControl")
+    heating = _schedules(point, "heating")
+    cooling = _schedules(point, "cooling")
+    del cooling[next(iter(cooling))]["actions"]
+
+    with pytest.raises(ServiceValidationError) as err:
+        await _async_set_schedule_data(
+            hass, [climate.entity_id], {"heating": heating, "cooling": cooling}
+        )
+
+    assert err.value.translation_key == "schedule_data_invalid"
+    mock_onecta_client.put_management_point.assert_not_awaited()
+
+
+async def test_set_schedule_data_accepts_empty_actions(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Accept an empty actions mapping, Daikin's form for an empty schedule."""
+    await _async_setup(hass, config_entry, "altherma")
+    climate, point = _schedule_entity(hass, Platform.CLIMATE, "climateControl")
+    cooling = _schedules(point, "cooling")
+    cooling[next(iter(cooling))]["actions"] = {}
+
+    await _async_set_schedule_data(hass, [climate.entity_id], {"cooling": cooling})
+
+    mock_onecta_client.put_management_point.assert_awaited_once()

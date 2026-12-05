@@ -354,8 +354,12 @@ class DaikinScheduleEntity(DaikinManagementPointEntity):
                 ] != mode_data.raw_schedules.get(schedule_id):
                     self._raise_service_validation_error("schedule_data_unavailable")
             for definition in schedules.values():
+                # Every schedule carries its actions; Daikin uses an empty
+                # mapping for an empty schedule.
+                if "actions" not in definition:
+                    self._raise_service_validation_error("schedule_data_invalid")
                 self._validate_schedule_actions(
-                    definition.get("actions", {}), mode_data.action_types
+                    definition["actions"], mode_data.action_types
                 )
 
     def _validate_schedule_actions(
