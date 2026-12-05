@@ -4,5 +4,5 @@ mypy==2.4.1
 pylint==4.1.4
 pylint-home-assistant @ git+https://github.com/home-assistant/core.git@2026.12.0#subdirectory=packages/pylint-home-assistant
 homeassistant==2026.12.0
-daikin-onecta==0.7.9
+daikin-onecta==0.7.11
 pytest

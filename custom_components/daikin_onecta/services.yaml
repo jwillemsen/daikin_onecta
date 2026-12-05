@@ -17,14 +17,20 @@ get_schedule_data:
   target:
     entity:
       integration: daikin_onecta
-      domain: climate
+      domain:
+        - climate
+        - fan
+        - water_heater
   fields: {}
 
 set_schedule_data:
   target:
     entity:
       integration: daikin_onecta
-      domain: climate
+      domain:
+        - climate
+        - fan
+        - water_heater
   fields:
     schedules:
       required: true

@@ -1426,14 +1426,11 @@ async def test_set_schedule_data_action_replaces_schedules_once_per_zone(
     )
     assert point.schedule is not None
     mode_data = point.schedule.value.modes["heating"]
-    definition = mode_data.schedules["scheduleHeatingRT1"]
-    definition.settable = True
     schedules = {
         "heating": deepcopy(mode_data.raw_schedules),
     }
-    schedules["heating"]["scheduleHeatingRT1"]["settable"] = True
     schedules["heating"]["scheduleHeatingRT1"]["actions"]["monday"]["12:00:00"] = {
-        "operationMode": "off"
+        "roomTemperature": 19
     }
 
     await hass.services.async_call(
@@ -1490,9 +1487,10 @@ async def test_set_schedule_data_action_keeps_read_only_schedules(
         hass, config_entry, entity_registry
     )
     assert point.schedule is not None
-    read_only_definition = deepcopy(
-        point.schedule.value.modes["heating"].raw_schedules["scheduleHeatingRT1"]
-    )
+    mode_data = point.schedule.value.modes["heating"]
+    mode_data.schedules["scheduleHeatingRT1"].read_only = True
+    schedules = deepcopy(mode_data.raw_schedules)
+    schedules["scheduleHeatingRT1"]["actions"] = {}
 
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
@@ -1500,9 +1498,7 @@ async def test_set_schedule_data_action_keeps_read_only_schedules(
             OnectaService.SET_SCHEDULE_DATA,
             {
                 TargetKey.ENTITY_ID: entity_ids,
-                OnectaServiceArgument.SCHEDULES: {
-                    "heating": {"scheduleHeatingRT1": read_only_definition}
-                },
+                OnectaServiceArgument.SCHEDULES: {"heating": schedules},
             },
             blocking=True,
         )

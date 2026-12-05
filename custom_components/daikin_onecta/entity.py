@@ -1,7 +1,7 @@
 """Base entities for the Daikin Onecta integration."""
 
 from collections.abc import Awaitable, Callable, Iterable, Iterator
-from typing import Never, override
+from typing import Any, Never, override
 
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
@@ -17,7 +17,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from daikin_onecta.client import OnectaClient
-from daikin_onecta.models import Characteristic, ManagementPoint
+from daikin_onecta.exceptions import ScheduleValidationError, ScheduleValidationReason
+from daikin_onecta.models import Characteristic, ManagementPoint, ScheduleState
+from daikin_onecta.schedule import ScheduleClient
 
 from .const import DOMAIN
 from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
@@ -294,3 +296,89 @@ class DaikinManagementPointEntity(DaikinOnectaEntity):
     def device_info(self) -> DeviceInfo | ChildDeviceInfo:
         """Return consistent device info for the source management point."""
         return management_point_device_info(self._device, self._embedded_id)
+
+
+# A read-only schedule that was changed is reported as unavailable for editing,
+# like a schedule that cannot be changed at all.
+_SCHEDULE_VALIDATION_TRANSLATION_KEYS = {
+    ScheduleValidationReason.UNAVAILABLE: "schedule_data_unavailable",
+    ScheduleValidationReason.READ_ONLY: "schedule_data_unavailable",
+    ScheduleValidationReason.INVALID: "schedule_data_invalid",
+    ScheduleValidationReason.INCOMPLETE: "schedule_data_incomplete",
+    ScheduleValidationReason.UNSUPPORTED_ACTION: "schedule_action_unsupported",
+}
+
+
+# Schedules belong to the management point, so climate zones, domestic hot
+# water tanks and air purifiers share this code.
+class DaikinScheduleEntity(DaikinManagementPointEntity):
+    """Management-point entity that reads and replaces the Daikin schedules."""
+
+    @property
+    def has_schedule(self) -> bool:
+        """Return whether the management point currently has a schedule."""
+        point = self._management_point
+        return point is not None and point.schedule is not None
+
+    def ensure_schedule(self) -> None:
+        """Raise a translated error when the management point has no schedule."""
+        if not self.has_schedule:
+            self._raise_service_validation_error("schedule_data_unavailable")
+
+    def get_schedule_data(self) -> dict[str, dict[str, Any]]:
+        """Return the complete schedule definitions for this management point."""
+        return self._schedule_state().schedule_data
+
+    def validate_schedule_data(self, schedule_data: dict[str, Any]) -> None:
+        """Validate schedule data against this point before any cloud write."""
+        try:
+            self._schedule_state().validate_replacement(schedule_data)
+        except ScheduleValidationError as err:
+            if err.reason is ScheduleValidationReason.UNSUPPORTED_ACTION:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="schedule_action_unsupported",
+                    translation_placeholders={
+                        "device": self._error_device_name,
+                        "action": str(err.action_type),
+                    },
+                ) from err
+            self._raise_service_validation_error(
+                _SCHEDULE_VALIDATION_TRANSLATION_KEYS[err.reason]
+            )
+
+    # Callers run validate_schedule_data first, for every target of the action.
+    async def async_write_schedule_data(self, schedule_data: dict[str, Any]) -> None:
+        """Replace the schedules of each mode using Daikin's schedule PUT."""
+        for mode, schedules in schedule_data.items():
+
+            async def async_replace_schedules(
+                schedule_client: ScheduleClient,
+                *,
+                mode: str = mode,
+                schedules: dict[str, Any] = schedules,
+            ) -> None:
+                await schedule_client.replace_schedules(mode, schedules)
+
+            await self._async_execute_sub_client_command(
+                OnectaClient.schedule,
+                async_replace_schedules,
+                "schedule_data_update_failed",
+            )
+            if (state := self._schedule_state_or_none()) is not None:
+                state.apply_replacement(mode, schedules)
+            # Show each written mode right away, for example renamed schedules
+            # in the schedule select, also when a later mode fails.
+            self._publish_write_update()
+            self.coordinator.schedule_post_write_refresh()
+
+    def _schedule_state_or_none(self) -> ScheduleState | None:
+        """Return the schedule state of the management point, if any."""
+        point = self._management_point
+        return point.schedule_state if point is not None else None
+
+    def _schedule_state(self) -> ScheduleState:
+        """Return the schedule state, or raise when there is no schedule."""
+        if (state := self._schedule_state_or_none()) is None:
+            self._raise_service_validation_error("schedule_data_unavailable")
+        return state

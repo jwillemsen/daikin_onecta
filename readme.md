@@ -31,7 +31,7 @@ the proposed Core integration:
   needed to remain within Daikin's quota.
 
 Version 6 requires Home Assistant 2026.12 or newer and uses
-`daikin-onecta==0.7.9`.
+`daikin-onecta==0.7.11`.
 
 ### Upgrading from version 5
 
@@ -180,16 +180,24 @@ Current poll limits can be found under [system health](https://my.home-assistant
 
 # Actions
 
-All actions target climate entities of this integration.
+All actions target climate entities of this integration. The schedule data
+actions also target the water heater entity of a domestic hot water tank and
+the fan entity of an air purifier.
 
 - `daikin_onecta.set_holiday_period` enables holiday mode from `start_date` up to
   and including `end_date`. The device must support holiday mode.
-- `daikin_onecta.get_schedule_data` returns the schedules of a climate zone as
-  Daikin provides them, grouped by operation mode.
+- `daikin_onecta.get_schedule_data` returns the schedules of a climate zone,
+  domestic hot water tank or air purifier as Daikin provides them, grouped by
+  operation mode.
 - `daikin_onecta.set_schedule_data` replaces schedules with `schedules`, an edited
-  copy of what `get_schedule_data` returned for that entity. Pass all schedules of
-  each operation mode that you change. Schedules that Daikin reports as not
-  settable must be passed unchanged.
+  copy of what `get_schedule_data` returned for that entity. Daikin replaces all
+  schedules of an operation mode at once, so pass every schedule of each
+  operation mode that you change. Schedules that Daikin marks as read-only
+  (`meta.isReadOnly`) must be passed unchanged. When the device lists the action
+  types of an operation mode (`meta.actionTypes`), each action may only set
+  those; otherwise Daikin checks the actions. Every target is checked before
+  anything is written, but the modes and targets are then written one after
+  another: when a write fails, the earlier writes stay in place.
 - `daikin_onecta.set_operation_mode` sets the operation mode of a climate zone,
   for example `heating`, `cooling` or `fan_only`, without switching it on or off.
   The values are the states of the `Operation mode` sensor, and the device must

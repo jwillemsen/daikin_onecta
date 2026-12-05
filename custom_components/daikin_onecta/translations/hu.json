@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "Nem sikerült frissíteni a Daikin eszközöket"
     },
+    "schedule_action_unsupported": {
+      "message": "A(z) {device} ütemezései nem állíthatják be ezt: {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Adja meg minden módosított üzemmód összes ütemezését a következőnél: {device}"
+    },
     "schedule_data_invalid": {
       "message": "Az ütemezési adatok érvénytelenek a következőnél: {device}"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Visszaadja a nyers Daikin ütemezési definíciókat klíma entitás és üzemmód szerint csoportosítva.",
+      "description": "Visszaadja a nyers Daikin ütemezési definíciókat entitás és üzemmód szerint csoportosítva, klímazónákhoz, használati melegvíz-tartályokhoz és légtisztítókhoz.",
       "name": "Ütemezési adatok lekérése"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Üzemmód beállítása"
     },
     "set_schedule_data": {
-      "description": "Az ütemezések lecserélése az Ütemezési adatok lekérése által visszaadott, szerkesztett nyers definíciókra.",
+      "description": "Minden üzemmód összes ütemezésének lecserélése az Ütemezési adatok lekérése által visszaadott, szerkesztett nyers definíciókra.",
       "fields": {
         "schedules": {
           "description": "Hozzárendelés az üzemmódtól az ütemezés-azonosítókhoz és a teljes ütemezési definíciókhoz.",

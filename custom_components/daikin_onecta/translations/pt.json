@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "Não foi possível atualizar os dispositivos Daikin"
     },
+    "schedule_action_unsupported": {
+      "message": "As programações de {device} não podem definir {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Indique todas as programações de cada modo de funcionamento que alterar para {device}"
+    },
     "schedule_data_invalid": {
       "message": "Os dados de programação são inválidos para {device}"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Devolve as definições de programação Daikin em bruto, agrupadas por entidade de climatização e modo de funcionamento.",
+      "description": "Devolve as definições de programação Daikin em bruto, agrupadas por entidade e modo de funcionamento, para zonas de climatização, depósitos de água quente sanitária e purificadores de ar.",
       "name": "Obter dados de programação"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Definir modo de funcionamento"
     },
     "set_schedule_data": {
-      "description": "Substitui as programações pelas definições em bruto editadas devolvidas por Obter dados de programação.",
+      "description": "Substitui todas as programações de cada modo de funcionamento pelas definições em bruto editadas devolvidas por Obter dados de programação.",
       "fields": {
         "schedules": {
           "description": "Correspondência entre o modo de funcionamento, os ID de programação e as definições completas de programação.",

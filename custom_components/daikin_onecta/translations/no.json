@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "Kunne ikke oppdatere Daikin-enheter"
     },
+    "schedule_action_unsupported": {
+      "message": "Tidsplanene for {device} kan ikke angi {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Oppgi alle tidsplaner for hver driftsmodus du endrer, for {device}"
+    },
     "schedule_data_invalid": {
       "message": "Tidsplandataene er ugyldige for {device}"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Returnerer de rå Daikin-tidsplandefinisjonene gruppert etter klimaentitet og driftsmodus.",
+      "description": "Returnerer de rå Daikin-tidsplandefinisjonene gruppert etter entitet og driftsmodus, for klimasoner, varmtvannsberedere og luftrensere.",
       "name": "Hent tidsplandata"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Angi driftsmodus"
     },
     "set_schedule_data": {
-      "description": "Erstatter tidsplaner med redigerte rådefinisjoner returnert av Hent tidsplandata.",
+      "description": "Erstatter alle tidsplaner for hver driftsmodus med redigerte rådefinisjoner returnert av Hent tidsplandata.",
       "fields": {
         "schedules": {
           "description": "Tilordning fra driftsmodus til tidsplan-ID-er og fullstendige tidsplandefinisjoner.",

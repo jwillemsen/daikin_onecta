@@ -588,6 +588,12 @@
     "refresh_failed": {
       "message": "Nepodarilo sa obnoviť zariadenia Daikin"
     },
+    "schedule_action_unsupported": {
+      "message": "Rozvrhy pre {device} nemôžu nastaviť {action}"
+    },
+    "schedule_data_incomplete": {
+      "message": "Zadajte každý rozvrh každého prevádzkového režimu, ktorý meníte, pre {device}"
+    },
     "schedule_data_invalid": {
       "message": "Údaje rozvrhu pre {device} sú neplatné"
     },
@@ -699,7 +705,7 @@
   },
   "services": {
     "get_schedule_data": {
-      "description": "Vráti nespracované definície rozvrhov Daikin zoskupené podľa entity klímy a prevádzkového režimu.",
+      "description": "Vráti nespracované definície rozvrhov Daikin zoskupené podľa entity a prevádzkového režimu, pre klimatizačné zóny, zásobníky teplej úžitkovej vody a čističky vzduchu.",
       "name": "Získať údaje rozvrhu"
     },
     "set_holiday_period": {
@@ -727,7 +733,7 @@
       "name": "Nastaviť prevádzkový režim"
     },
     "set_schedule_data": {
-      "description": "Nahradí rozvrhy upravenými nespracovanými definíciami, ktoré vrátila akcia Získať údaje rozvrhu.",
+      "description": "Nahradí všetky rozvrhy každého prevádzkového režimu upravenými nespracovanými definíciami, ktoré vrátila akcia Získať údaje rozvrhu.",
       "fields": {
         "schedules": {
           "description": "Mapovanie prevádzkového režimu na ID rozvrhov a úplné definície rozvrhov.",
