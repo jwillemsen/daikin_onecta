@@ -15,7 +15,7 @@ repos:
           - --skip="./.*,*.csv,*.json,*.ambr"
           - --quiet-level=2
         exclude_types: [csv, json, html]
-        exclude: ^tests/fixtures/|tests/snapshots/
+        exclude: ^tests/fixtures/|tests/snapshots/|^docs/onecta-api/
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: v1.30.1
     hooks:
