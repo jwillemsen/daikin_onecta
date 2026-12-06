@@ -66,14 +66,13 @@ from .utils import management_point_unique_id
 
 _LOGGER = logging.getLogger(__name__)
 
+# The defaults keep scheduled polling within about 55% of Daikin's 200 calls a
+# day. Intervals the user configures are used as they are.
 _HIGH_SCAN_INTERVAL = timedelta(minutes=10)
 _LOW_SCAN_INTERVAL = timedelta(minutes=30)
 _HIGH_SCAN_START = time(7)
 _LOW_SCAN_START = time(22)
 _SITES_DIAGNOSTICS_CACHE_DURATION = timedelta(hours=6)
-_DEFAULT_DAILY_CALL_LIMIT = 200
-_POLLING_BUDGET_FRACTION = 0.55
-_MINIMUM_POLL_INTERVAL = timedelta(minutes=3)
 _POLLING_SCHEDULE_OPTION_KEYS = (
     "high_scan_interval",
     "low_scan_interval",
@@ -136,9 +135,6 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         self._manual_refresh_previous_sequences: list[int] = []
         self._unsub_post_write_refresh: CALLBACK_TYPE | None = None
         self._sites_cache: tuple[datetime, list[Site]] | None = None
-        self._last_budget_adjustment: (
-            tuple[timedelta, timedelta, timedelta, timedelta, int] | None
-        ) = None
         self._polling_schedule_options = self._polling_schedule_settings(config_entry)
 
         super().__init__(
@@ -895,7 +891,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         return timedelta(seconds=scan_interval)
 
     def _polling_intervals(self) -> tuple[timedelta, timedelta]:
-        """Return polling intervals within the available daily API-call budget."""
+        """Return the configured polling intervals, or the defaults."""
         configured_high = self.config_entry.options.get("high_scan_interval")
         configured_low = self.config_entry.options.get("low_scan_interval")
         requested_high = (
@@ -908,77 +904,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
             if configured_low is not None
             else _LOW_SCAN_INTERVAL
         )
-        rate_limit = self.client.rate_limit.day_limit
-        daily_limit = (
-            rate_limit
-            if isinstance(rate_limit, int) and rate_limit > 0
-            else _DEFAULT_DAILY_CALL_LIMIT
-        )
-        daily_budget = max(2, int(daily_limit * _POLLING_BUDGET_FRACTION))
-
-        day_seconds = timedelta(days=1).total_seconds()
-        high_start, low_start = self._polling_window_starts()
-        high_window_seconds = (
-            0
-            if high_start == low_start
-            else (
-                datetime.combine(datetime.min, low_start)
-                - datetime.combine(datetime.min, high_start)
-            ).total_seconds()
-            % day_seconds
-        )
-        low_window_seconds = day_seconds - high_window_seconds
-        interval_ratio = requested_low / requested_high
-        minimum_interval = int(_MINIMUM_POLL_INTERVAL.total_seconds())
-        high_interval = max(
-            minimum_interval,
-            int(requested_high.total_seconds()),
-            ceil(
-                (high_window_seconds + low_window_seconds / interval_ratio)
-                / daily_budget
-            ),
-        )
-        low_interval = max(
-            minimum_interval,
-            int(requested_low.total_seconds()),
-            ceil(high_interval * interval_ratio),
-        )
-
-        while (
-            ceil(high_window_seconds / high_interval)
-            + ceil(low_window_seconds / low_interval)
-            > daily_budget
-        ):
-            high_interval += 1
-            low_interval = max(
-                minimum_interval,
-                int(requested_low.total_seconds()),
-                ceil(high_interval * interval_ratio),
-            )
-
-        result = timedelta(seconds=high_interval), timedelta(seconds=low_interval)
-        budget_adjustment = (
-            requested_high,
-            requested_low,
-            result[0],
-            result[1],
-            daily_budget,
-        )
-        if result[0] > requested_high or result[1] > requested_low:
-            if budget_adjustment != self._last_budget_adjustment:
-                _LOGGER.info(
-                    "Increasing Daikin polling intervals from %s/%s to %s/%s "
-                    "to keep scheduled polling within %s calls per day",
-                    requested_high,
-                    requested_low,
-                    result[0],
-                    result[1],
-                    daily_budget,
-                )
-            self._last_budget_adjustment = budget_adjustment
-        else:
-            self._last_budget_adjustment = None
-        return result
+        return requested_high, requested_low
 
     def _polling_window_starts(self) -> tuple[time, time]:
         """Return the configured high- and low-frequency window starts."""

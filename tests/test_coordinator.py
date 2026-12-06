@@ -511,71 +511,40 @@ class TestOnectaDataUpdateCoordinator:
         assert coordinator._determine_update_interval() == timedelta(minutes=10)
         mock_random.randint.assert_not_called()
 
-    @pytest.mark.parametrize(
-        ("high_start", "low_start", "expected_high_window_hours"),
-        [
-            pytest.param("00:00:00", "23:00:00", 23, id="configured-window"),
-            pytest.param("07:00:00", "07:00:00", 0, id="equal-start-times"),
-        ],
-    )
-    async def test_polling_budget_uses_configured_windows(
+    async def test_default_polling_intervals_fit_daily_limit(
+        self, coordinator: OnectaDataUpdateCoordinator
+    ) -> None:
+        """Keep the default schedule within 55% of Daikin's daily limit."""
+        high_interval, low_interval = coordinator._polling_intervals()
+
+        assert (high_interval, low_interval) == (
+            timedelta(minutes=10),
+            timedelta(minutes=30),
+        )
+        assert ceil(15 * 3600 / 600) + ceil(9 * 3600 / 1800) <= 0.55 * 200
+
+    async def test_configured_polling_intervals_are_not_lengthened(
         self,
         hass: HomeAssistant,
         config_entry: MockConfigEntry,
         coordinator: OnectaDataUpdateCoordinator,
-        high_start: str,
-        low_start: str,
-        expected_high_window_hours: int,
     ) -> None:
-        """Budget calls using the same windows as the polling scheduler."""
+        """Use the intervals the user configured, even beyond the daily limit."""
+        coordinator.client.rate_limit = RateLimit(day_limit=100)
         hass.config_entries.async_update_entry(
             config_entry,
             options={
-                "high_scan_interval": 10,
-                "low_scan_interval": 240,
-                "high_scan_start": high_start,
-                "low_scan_start": low_start,
+                "high_scan_interval": 5,
+                "low_scan_interval": 10,
+                "high_scan_start": "00:00:00",
+                "low_scan_start": "23:00:00",
             },
         )
 
-        high_interval, low_interval = coordinator._polling_intervals()
-        high_window_seconds = expected_high_window_hours * 3600
-        low_window_seconds = 24 * 3600 - high_window_seconds
-
-        assert (
-            ceil(high_window_seconds / high_interval.total_seconds())
-            + ceil(low_window_seconds / low_interval.total_seconds())
-            <= 110
+        assert coordinator._polling_intervals() == (
+            timedelta(minutes=5),
+            timedelta(minutes=10),
         )
-
-    async def test_polling_intervals_use_default_daily_limit(
-        self, coordinator: OnectaDataUpdateCoordinator
-    ) -> None:
-        """Use no more than 55% of the conservative default daily limit."""
-        coordinator.client.rate_limit = RateLimit(day_limit=None)
-
-        high_interval, low_interval = coordinator._polling_intervals()
-
-        assert high_interval == timedelta(minutes=10)
-        assert low_interval == timedelta(minutes=30)
-        assert ceil(15 * 3600 / 600) + ceil(9 * 3600 / 1800) <= 110
-
-    async def test_budget_adjusted_polling_intervals_are_logged_once(
-        self,
-        coordinator: OnectaDataUpdateCoordinator,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """Explain when the daily budget raises configured polling intervals."""
-        coordinator.client.rate_limit = RateLimit(day_limit=100)
-        caplog.set_level(logging.INFO, logger=coordinator_module._LOGGER.name)
-
-        first = coordinator._polling_intervals()
-        second = coordinator._polling_intervals()
-
-        assert first == second
-        assert first[0] > timedelta(minutes=10)
-        assert first[1] > timedelta(minutes=30)
-        assert caplog.text.count("Increasing Daikin polling intervals") == 1
 
     async def test_transient_command_token_failure_returns_failure(
         self,
@@ -680,44 +649,6 @@ class TestOnectaDataUpdateCoordinator:
         )
         assert coordinator.hass.config_entries.flow.async_progress() == []
         mock_onecta_client.patch_characteristic.assert_awaited_once()
-
-    async def test_polling_intervals_use_reported_daily_limit(
-        self, coordinator: OnectaDataUpdateCoordinator
-    ) -> None:
-        """Adapt the polling budget when Daikin reports a different limit."""
-        coordinator.client.rate_limit = RateLimit(day_limit=400)
-
-        assert coordinator._polling_intervals() == (
-            timedelta(minutes=10),
-            timedelta(minutes=30),
-        )
-
-    async def test_polling_intervals_cap_a_1000_daily_limit(
-        self, coordinator: OnectaDataUpdateCoordinator
-    ) -> None:
-        """Keep defaults from polling faster when Daikin allows more calls."""
-        coordinator.client.rate_limit = RateLimit(day_limit=1000)
-
-        assert coordinator._polling_intervals() == (
-            timedelta(minutes=10),
-            timedelta(minutes=30),
-        )
-
-    async def test_cloud_response_updates_polling_interval_from_daily_limit(
-        self,
-        hass: HomeAssistant,
-        coordinator: OnectaDataUpdateCoordinator,
-        freezer: FrozenDateTimeFactory,
-        mock_onecta_client: MockOnectaClient,
-    ) -> None:
-        """Apply Daikin's reported daily limit after a cloud refresh."""
-        _move_to_local_time(freezer, datetime(2023, 1, 1, 10, 0))
-        coordinator.client.rate_limit = RateLimit(day_limit=400)
-        mock_onecta_client.get_gateway_devices.return_value = []
-
-        await _async_fire_coordinator_update(hass, coordinator, freezer)
-
-        assert coordinator.update_interval == timedelta(minutes=10)
 
     @pytest.mark.parametrize(
         ("now", "expected"),

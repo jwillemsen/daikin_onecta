@@ -26,9 +26,9 @@ the proposed Core integration:
 - an account refresh button that safely respects Daikin Retry-After and
   post-write cooldown deadlines;
 - configurable high- and low-frequency polling periods, their start times, and
-  the post-write cooldown. User-selected intervals remain subject to the
-  integration's daily API-budget protection and can therefore be increased when
-  needed to remain within Daikin's quota.
+  the post-write cooldown. The defaults keep scheduled polling within about
+  55% of Daikin's daily quota. Intervals you configure are used as they are;
+  shorter ones can use up the quota.
 
 Version 6 requires Home Assistant 2026.12 or newer and uses
 `daikin-onecta==0.7.11`.
@@ -81,9 +81,10 @@ intentional changes after upgrading:
   automations that refer to the old devices.
 - Firmware versions are device metadata. An update entity is created only when
   Daikin actually offers firmware-update capability for that management point.
-- Polling intervals can be raised in the integration options to reduce cloud
-  requests and fit the account's daily API-call budget. The integration can
-  still lengthen a configured interval when its budget protection requires it.
+- Polling intervals can be changed in the integration options. The defaults
+  keep scheduled polling within about 55% of the daily API-call quota, leaving
+  the rest for commands. Configured intervals are used as they are, so shorter
+  ones can use up the quota.
 - Version 5's rate-limit repair issues are no longer created. Current quota,
   remaining calls, Retry-After, and reset information remain available through
   System Health. The account device also has disabled-by-default diagnostic
