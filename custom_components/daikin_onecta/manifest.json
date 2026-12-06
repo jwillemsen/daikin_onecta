@@ -18,7 +18,7 @@
   "loggers": ["daikin_onecta"],
   "quality_scale": "bronze",
   "requirements": ["daikin-onecta==0.7.11"],
-  "version": "6.2.1",
+  "version": "6.2.2",
   "zeroconf": [
     {
       "name": "altherma4-*._https._tcp.local.",
