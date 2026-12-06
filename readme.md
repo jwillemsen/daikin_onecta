@@ -10,7 +10,54 @@
 
 Home Assistant Integration for Daikin devices using the Daikin Onecta API.
 
-## Version 6
+# Prerequisites
+
+Visit https://developer.cloud.daikineurope.com and sign up for a developer account. Use the same login method and email address as you use with the Onecta app. Using a different login method and/or email address will result in no devices shown in Home Assistant.
+
+> [!IMPORTANT]
+> In order to use this integration you need to create an account on the Daikin Developer Portal at https://developer.cloud.daikineurope.com/login. The status of the Daikin Cloud can be found online at https://daikincloudsolutions.statuspage.io.
+
+> [!WARNING]
+> Sharing, selling, or distribution access and refresh tokens is strictly prohibited according to the Daikin developer terms of use. Sharing them could case serious issues for you as user!
+
+<!---
+# Installation using HACS:
+
+Install with [HACS](https://hacs.xyz): Search for "Daikin Onecta" in the default repository,
+-->
+
+# Installation
+
+When using [HACS](https://hacs.xyz/), select `HACS`, search for the `daikin_onecta` integration, select it, and press the `Download` button to install to download the integration. Now continue the installation as described at [Using config flow](https://github.com/jwillemsen/daikin_onecta/blob/master/readme.md#using-config-flow)
+
+You can install the code manually by copying the `daikin_onecta` folder and all of its contents into your Home Assistant's `custom_components` folder. This is often located inside of your `/config` folder. If you are running Hass.io, use SAMBA to copy the folder over. If you are running Home Assistant Supervised, the `custom_components` folder might be located at `/usr/share/hassio/homeassistant`. It is possible that your `custom_components` folder does not exist. If that is the case, create the folder in the proper location, and then copy the `daikin_onecta` folder and all of its contents inside the newly created `custom_components` folder. Then you have to restart Home Assistant for the component to be loaded properly.
+
+# Using config flow
+
+First create an account at https://developer.cloud.daikineurope.com, after that create an application at the Daikin Developer website, see the Getting started page at the Daikin Developer portal for more information. As `redirect uri` always first use `https://my.home-assistant.io/redirect/oauth`. Copy and save the provided client id and secret, you need to enter these in the next step.
+
+When you want to setup with a single Daikin Onecta account you can use [My Home Assistant](https://my.home-assistant.io/redirect/config_flow_start/?domain=daikin_onecta) or manually go within Home Assistant to Settings - Devices & Services and pressing the `ADD INTEGRATION` button to add a new Integration, select `Daikin Onecta` in the drop-down menu or use . In the `Add credentials` form enter a user-defined name (for example `daikin_onecta`), and enter the `OAuth Client ID` and `OAuth Client Secret` as you obtained from the Daikin website, and finish by pressing the `ADD` button. When you want to setup a second or more Daikin Onecta accounts follow these [steps](https://www.home-assistant.io/integrations/application_credentials/#manual-setup) to first add the additional credentials, and after that setup the integration using [My Home Assistant](https://my.home-assistant.io/redirect/config_flow_start/?domain=daikin_onecta).
+
+You will be redirected to the Daikin website where you have to authorize the application. First check the checkbox in the permission form that you give this 3rd party integration information and control for your devices, after that select the `I agree` button to give the application permissions, after that you will be redirected back to the `redirect uri` as you provided as part of the application on the Daikin website, there you have to link Home Assistant by pressing the `Link account` button. In case the provided instance URL is not correct you can edit it by pressing the pencil behind the URL. When you have pressed `Link account` the integration will be added and the Daikin devices connected to your Daikin cloud account should now be visible within Home Assistant.
+
+Only when the redirect back to your Home Assistant doesn't work first try to install/enable [My Home Assistant](https://www.home-assistant.io/integrations/my/). When that also doesn't work you can try `<HOME_ASSISTANT_URL>/auth/external/callback` as the redirect URI instead. The `<HOME_ASSISTANT_URL>` must exactly match the base URL you use to access Home Assistant, including the scheme (`http` or `https`) and only including a port when your Home Assistant instance is actually served on that port. For example, use `http://homeassistant.local/auth/external/callback` when you access Home Assistant as `http://homeassistant.local`, or `http://192.168.0.2:8123/auth/external/callback` when you access it as `http://192.168.0.2:8123`.
+
+This integration supports the following configuration settings to reduce the amount of polling to Daikin
+
+- High frequency period update interval (minutes)
+- Low frequency period update interval (minutes)
+- High frequency period start time
+- Low frequency period start time
+- Number of seconds that a data refresh is ignored after a command
+
+The option `Expose HomeKit compatible fan speed aliases` shows the fan modes of
+climate entities under names that HomeKit understands: `low` for `quiet`, and
+`middle`, `medium` and `high` for the fixed speeds 2, 3 and 5. Only speeds that
+the unit supports get an alias. The option is off by default.
+
+Current poll limits can be found under [system health](https://my.home-assistant.io/redirect/system_health).
+
+# Version 6
 
 Version 6 brings the complete Daikin Onecta implementation prepared for Home
 Assistant Core to this custom integration. It adds automatic discovery of all
@@ -33,7 +80,7 @@ the proposed Core integration:
 Version 6 requires Home Assistant 2026.12 or newer and uses
 `daikin-onecta==0.7.11`.
 
-### Upgrading from version 5
+## Upgrading from version 5
 
 Version 6 migrates existing account, gateway, management-point, and entity
 registry entries where possible. Because entities now follow Home Assistant's
@@ -99,13 +146,7 @@ registry entries for gateways that are present. Gateways that are temporarily
 offline remain queued for cleanup until they return, so their entities are not
 removed based on incomplete cloud data.
 
-> [!IMPORTANT]
-> In order to use this integration you need to create an account on the Daikin Developer Portal at https://developer.cloud.daikineurope.com/login. The status of the Daikin Cloud can be found online at https://daikincloudsolutions.statuspage.io.
-
-> [!WARNING]
-> Sharing, selling, or distribution access and refresh tokens is strictly prohibited according to the Daikin developer terms of use. Sharing them could case serious issues for you as user!
-
-### Climate zones and leaving-water targets
+## Climate zones and leaving-water targets
 
 A Daikin climate zone, such as the main zone of an Altherma, can advertise more
 than one target: the room temperature, the leaving-water temperature, and the
@@ -136,47 +177,6 @@ Versions 6.0.0 and 6.0.1 created a climate entity for every target of a zone.
 Later versions remove the extra ones once, for example
 `climate.<device>_leaving_water_temperature` of a room-controlled Altherma.
 Update automations to use the climate entity of the zone or the new number.
-
-<!---
-# Installation using HACS:
-
-Install with [HACS](https://hacs.xyz): Search for "Daikin Onecta" in the default repository,
--->
-
-# Installation
-
-When using [HACS](https://hacs.xyz/), select `HACS`, search for the `daikin_onecta` integration, select it, and press the `Download` button to install to download the integration. Now continue the installation as described at [Using config flow](https://github.com/jwillemsen/daikin_onecta/blob/master/readme.md#using-config-flow)
-
-You can install the code manually by copying the `daikin_onecta` folder and all of its contents into your Home Assistant's `custom_components` folder. This is often located inside of your `/config` folder. If you are running Hass.io, use SAMBA to copy the folder over. If you are running Home Assistant Supervised, the `custom_components` folder might be located at `/usr/share/hassio/homeassistant`. It is possible that your `custom_components` folder does not exist. If that is the case, create the folder in the proper location, and then copy the `daikin_onecta` folder and all of its contents inside the newly created `custom_components` folder. Then you have to restart Home Assistant for the component to be loaded properly.
-
-# Prerequisites
-
-Visit https://developer.cloud.daikineurope.com and sign up for a developer account. Use the same login method and email address as you use with the Onecta app. Using a different login method and/or email address will result in no devices shown in Home Assistant.
-
-# Using config flow
-
-First create an account at https://developer.cloud.daikineurope.com, after that create an application at the Daikin Developer website, see the Getting started page at the Daikin Developer portal for more information. As `redirect uri` always first use `https://my.home-assistant.io/redirect/oauth`. Copy and save the provided client id and secret, you need to enter these in the next step.
-
-When you want to setup with a single Daikin Onecta account you can use [My Home Assistant](https://my.home-assistant.io/redirect/config_flow_start/?domain=daikin_onecta) or manually go within Home Assistant to Settings - Devices & Services and pressing the `ADD INTEGRATION` button to add a new Integration, select `Daikin Onecta` in the drop-down menu or use . In the `Add credentials` form enter a user-defined name (for example `daikin_onecta`), and enter the `OAuth Client ID` and `OAuth Client Secret` as you obtained from the Daikin website, and finish by pressing the `ADD` button. When you want to setup a second or more Daikin Onecta accounts follow these [steps](https://www.home-assistant.io/integrations/application_credentials/#manual-setup) to first add the additional credentials, and after that setup the integration using [My Home Assistant](https://my.home-assistant.io/redirect/config_flow_start/?domain=daikin_onecta).
-
-You will be redirected to the Daikin website where you have to authorize the application. First check the checkbox in the permission form that you give this 3rd party integration information and control for your devices, after that select the `I agree` button to give the application permissions, after that you will be redirected back to the `redirect uri` as you provided as part of the application on the Daikin website, there you have to link Home Assistant by pressing the `Link account` button. In case the provided instance URL is not correct you can edit it by pressing the pencil behind the URL. When you have pressed `Link account` the integration will be added and the Daikin devices connected to your Daikin cloud account should now be visible within Home Assistant.
-
-Only when the redirect back to your Home Assistant doesn't work first try to install/enable [My Home Assistant](https://www.home-assistant.io/integrations/my/). When that also doesn't work you can try `<HOME_ASSISTANT_URL>/auth/external/callback` as the redirect URI instead. The `<HOME_ASSISTANT_URL>` must exactly match the base URL you use to access Home Assistant, including the scheme (`http` or `https`) and only including a port when your Home Assistant instance is actually served on that port. For example, use `http://homeassistant.local/auth/external/callback` when you access Home Assistant as `http://homeassistant.local`, or `http://192.168.0.2:8123/auth/external/callback` when you access it as `http://192.168.0.2:8123`.
-
-This integration supports the following configuration settings to reduce the amount of polling to Daikin
-
-- High frequency period update interval (minutes)
-- Low frequency period update interval (minutes)
-- High frequency period start time
-- Low frequency period start time
-- Number of seconds that a data refresh is ignored after a command
-
-The option `Expose HomeKit compatible fan speed aliases` shows the fan modes of
-climate entities under names that HomeKit understands: `low` for `quiet`, and
-`middle`, `medium` and `high` for the fixed speeds 2, 3 and 5. Only speeds that
-the unit supports get an alias. The option is off by default.
-
-Current poll limits can be found under [system health](https://my.home-assistant.io/redirect/system_health).
 
 # Actions
 
