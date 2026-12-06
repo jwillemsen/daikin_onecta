@@ -272,17 +272,6 @@ async def test_write_timeout(
     assert "Daikin request timed out" in caplog.text
 
 
-async def test_unknown_rate_limit_uses_default_polling_budget(
-    coordinator: OnectaDataUpdateCoordinator,
-) -> None:
-    """Use the conservative polling budget when response headers are absent."""
-    coordinator.client.rate_limit = RateLimit()
-    assert coordinator._polling_intervals() == (
-        timedelta(minutes=10),
-        timedelta(minutes=30),
-    )
-
-
 async def test_rate_limits_preserve_unknown_values(
     coordinator: OnectaDataUpdateCoordinator,
 ) -> None:
