@@ -232,18 +232,20 @@ def _series_statistics(
                 for hour, share in _block_hours(block.start, block.value):
                     hours[hour] = hours.get(hour, 0.0) + share
             blocks = sorted(hours.items())
+            metadata = _statistic_metadata(
+                device, point, (data_type, source, operation_mode), unit
+            )
             result.append(
                 BlockStatistics(
-                    metadata=_statistic_metadata(
-                        device, point, (data_type, source, operation_mode), unit
-                    ),
+                    metadata=metadata,
                     window_start=_statistic_hour(
                         datetime.combine(
                             today - timedelta(days=1), time(0), tzinfo=zone
                         )
                     ),
                     blocks=blocks,
-                    fingerprint=(today, unit, tuple(blocks)),
+                    # A renamed point is imported again so its name updates.
+                    fingerprint=(today, unit, tuple(blocks), metadata["name"]),
                 )
             )
     return result

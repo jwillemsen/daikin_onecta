@@ -342,6 +342,20 @@ def test_build_block_statistics_unnamed_gateway_keeps_the_embedded_id() -> None:
     )
 
 
+def test_build_block_statistics_fingerprint_follows_the_name() -> None:
+    """Renaming a point changes the fingerprint, so the new name is imported."""
+    gateway = _gateway()
+    device = DaikinOnectaDevice(gateway)
+    point = _heating_point(gateway)
+
+    (before,) = build_block_statistics(device, point, MONDAY_AFTERNOON)
+    point.name = Characteristic(value=f"{device.name}: Floor heating")
+    (after,) = build_block_statistics(device, point, MONDAY_AFTERNOON)
+
+    assert after.blocks == before.blocks
+    assert after.fingerprint != before.fingerprint
+
+
 async def _async_statistic_rows(
     hass: HomeAssistant, identifier: str
 ) -> list[tuple[datetime, float | None, float | None]]:
