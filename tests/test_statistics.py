@@ -327,6 +327,21 @@ def test_build_block_statistics_skips_the_gateway_name() -> None:
     )
 
 
+def test_build_block_statistics_unnamed_gateway_keeps_the_embedded_id() -> None:
+    """An unnamed point on an unnamed gateway keeps its embedded ID."""
+    gateway = _gateway()
+    device = DaikinOnectaDevice(gateway)
+    device.name = ""
+    point = _heating_point(gateway)
+    point.name = None
+
+    (statistics,) = build_block_statistics(device, point, MONDAY_AFTERNOON)
+
+    assert statistics.metadata["name"] == (
+        " climateControlMainZone heating electrical consumption"
+    )
+
+
 async def _async_statistic_rows(
     hass: HomeAssistant, identifier: str
 ) -> list[tuple[datetime, float | None, float | None]]:
