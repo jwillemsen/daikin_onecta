@@ -313,6 +313,20 @@ def test_build_block_statistics_names_the_management_point() -> None:
     )
 
 
+def test_build_block_statistics_skips_the_gateway_name() -> None:
+    """A management point named like its gateway is not repeated."""
+    gateway = _gateway()
+    device = DaikinOnectaDevice(gateway)
+    point = _heating_point(gateway)
+    point.name = Characteristic(value=device.name)
+
+    (statistics,) = build_block_statistics(device, point, MONDAY_AFTERNOON)
+
+    assert statistics.metadata["name"] == (
+        f"{device.name} heating electrical consumption"
+    )
+
+
 async def _async_statistic_rows(
     hass: HomeAssistant, identifier: str
 ) -> list[tuple[datetime, float | None, float | None]]:

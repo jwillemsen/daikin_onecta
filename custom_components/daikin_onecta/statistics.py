@@ -135,9 +135,12 @@ def _statistic_name(
     point_name = ""
     if point.name is not None and isinstance(point.name.value, str):
         point_name = point.name.value.removeprefix(f"{device.name}: ")
-    # Unnamed points, such as a hot-water tank next to a climate zone, are
-    # told apart by their embedded ID.
-    parts = [device.name, point_name or point.embedded_id]
+    # The gateway takes its name from its first named climate zone, so that
+    # zone adds nothing. Unnamed points, such as a hot-water tank next to a
+    # climate zone, are told apart by their embedded ID.
+    parts = [device.name]
+    if point_name != device.name:
+        parts.append(point_name or point.embedded_id)
     parts.extend((operation_mode, source, DATA_TYPES[data_type]))
     return " ".join(parts)
 
