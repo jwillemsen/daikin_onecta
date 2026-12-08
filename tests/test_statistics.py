@@ -338,7 +338,7 @@ def test_build_block_statistics_unnamed_gateway_keeps_the_embedded_id() -> None:
     (statistics,) = build_block_statistics(device, point, MONDAY_AFTERNOON)
 
     assert statistics.metadata["name"] == (
-        " climateControlMainZone heating electrical consumption"
+        "climateControlMainZone heating electrical consumption"
     )
 
 
