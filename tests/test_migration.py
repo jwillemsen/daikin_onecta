@@ -1,6 +1,7 @@
 """Test migrations from earlier Daikin Onecta custom releases."""
 
 from copy import deepcopy
+import json
 from unittest.mock import MagicMock, patch
 
 from daikin_onecta.models import GatewayDevice
@@ -31,7 +32,11 @@ from custom_components.daikin_onecta.migration import (
 from custom_components.daikin_onecta.utils import management_point_unique_id
 
 from .conftest import FAKE_ACCESS_TOKEN, MockOnectaClient
-from .platform_helpers import _async_setup_fixture, _load_gateway_devices
+from .platform_helpers import (
+    _FIXTURE_PATH as FIXTURE_PATH,
+    _async_setup_fixture,
+    _load_gateway_devices,
+)
 
 
 async def test_migrate_account_entities_to_shared_unique_ids(
@@ -288,6 +293,23 @@ async def test_upgrade_hands_over_used_climate_entity_id(
                     "target": {"entity_id": used.entity_id},
                     "data": {"temperature": 2},
                 },
+            },
+        },
+    )
+    assert await async_setup_component(
+        hass,
+        "script",
+        {
+            "script": {
+                # Targets the entity by its registry ID
+                "heat_pump_off": {
+                    "alias": "Heat pump off",
+                    "sequence": {
+                        "action": "climate.set_hvac_mode",
+                        "target": {"entity_id": used.id},
+                        "data": {"hvac_mode": "off"},
+                    },
+                }
             }
         },
     )
@@ -300,6 +322,9 @@ async def test_upgrade_hands_over_used_climate_entity_id(
     assert moved is not None
     assert moved.unique_id == room_unique_id
     assert moved.disabled_by is None
+    # The registry ID is kept, so actions that target it still resolve
+    assert moved.id == used.id
+    assert er.async_resolve_entity_id(entity_registry, used.id) == used.entity_id
     assert hass.states.get(used.entity_id) is not None
     assert entity_registry.async_get_entity_id(
         Platform.NUMBER, DOMAIN, offset_unique_id
@@ -312,7 +337,10 @@ async def test_upgrade_hands_over_used_climate_entity_id(
     assert issue.is_persistent
     assert issue.translation_placeholders == {
         "entity_id": "climate.altherma",
-        "items": "- [Offset up](/config/automation/edit/offset_up)",
+        "items": (
+            "- [Offset up](/config/automation/edit/offset_up)\n"
+            "- [Heat pump off](/config/script/edit/heat_pump_off)"
+        ),
     }
 
 
@@ -397,53 +425,6 @@ async def test_upgrade_enables_recreated_zone_climate_with_used_entity_id(
     assert zone.unique_id == room_unique_id
     assert zone.disabled_by is None
     assert entity_registry.async_get(deleted.entity_id) is None
-
-
-async def test_upgrade_reports_removal_when_entity_id_is_taken(
-    hass: HomeAssistant,
-    config_entry: MockConfigEntry,
-    entity_registry: er.EntityRegistry,
-    issue_registry: ir.IssueRegistry,
-) -> None:
-    """Keep the zone as it is when its new entity ID is already in use."""
-    gateway = _load_gateway_devices("altherma")[0]
-    climate_point = gateway.management_point("climateControlMainZone")
-    assert climate_point is not None
-    room_unique_id = management_point_unique_id(
-        gateway.id, climate_point.embedded_id, "roomTemperature"
-    )
-    offset_unique_id = management_point_unique_id(
-        gateway.id, climate_point.embedded_id, LEAVING_WATER_OFFSET
-    )
-    zone = entity_registry.async_get_or_create(
-        Platform.CLIMATE,
-        DOMAIN,
-        room_unique_id,
-        config_entry=config_entry,
-        disabled_by=er.RegistryEntryDisabler.USER,
-    )
-    entity_registry.async_get_or_create(
-        Platform.CLIMATE,
-        DOMAIN,
-        offset_unique_id,
-        config_entry=config_entry,
-        suggested_object_id="altherma",
-    )
-    # A state without a registry entry still claims the entity ID
-    hass.states.async_set("climate.altherma", "heat")
-    hass.config_entries.async_update_entry(config_entry, minor_version=5)
-
-    await _async_setup_fixture(hass, config_entry, "altherma")
-
-    kept = entity_registry.async_get(zone.entity_id)
-    assert kept is not None
-    assert kept.disabled_by is er.RegistryEntryDisabler.USER
-    assert entity_registry.async_get("climate.altherma") is None
-    issue = issue_registry.async_get_issue(
-        DOMAIN, f"v5_removed_climate_{offset_unique_id}"
-    )
-    assert issue is not None
-    assert issue.translation_key == "climate_target_removed"
 
 
 async def test_upgrade_does_not_report_disabled_removed_entities(
@@ -617,6 +598,49 @@ async def test_upgrade_removes_unsupported_climate_and_water_heater(
     )
     assert issue is not None
     assert issue.translation_key == "climate_entity_moved"
+
+
+async def test_upgrade_reports_calculated_climate_of_zone_without_climate(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Report a removed climate entity even when its zone keeps none."""
+    fixture = json.loads((FIXTURE_PATH / "gas.json").read_text())
+    for point in fixture[0]["managementPoints"]:
+        if point["managementPointType"] == "climateControl":
+            for mode in point["temperatureControl"]["value"]["operationModes"].values():
+                for setpoint_type in ("roomTemperature", "leavingWaterTemperature"):
+                    mode["setpoints"].pop(setpoint_type, None)
+    gateway_devices = [GatewayDevice.from_dict(device) for device in fixture]
+    climate_point = gateway_devices[0].management_points_by_type("climateControl")[0]
+    assert climate_point.climate_control is not None
+    assert list(climate_point.climate_control.setpoint_types) == [
+        "calculatedLeavingWaterTemperature"
+    ]
+    removed = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        management_point_unique_id(
+            gateway_devices[0].id,
+            climate_point.embedded_id,
+            "calculatedLeavingWaterTemperature",
+        ),
+        config_entry=config_entry,
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(
+        hass, config_entry, "gas", gateway_devices=gateway_devices
+    )
+
+    assert entity_registry.async_get(removed.entity_id) is None
+    issue = issue_registry.async_get_issue(
+        DOMAIN, f"v5_removed_climate_{removed.unique_id}"
+    )
+    assert issue is not None
+    assert issue.translation_key == "climate_calculated_removed"
 
 
 async def test_upgrade_reports_removed_entity_used_by_script(

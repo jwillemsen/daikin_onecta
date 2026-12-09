@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} a fost eliminată",
+      "description": "Versiunea 6 nu are o entitate de climatizare pentru un punct de referință calculat, de aceea `{entity_id}` a fost eliminată. Temperatura calculată este acum un senzor al aceluiași dispozitiv. Verifică automatizările, scripturile și tablourile de bord care o folosesc."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} a fost eliminată",
+      "description": "Versiunea 6 nu are o entitate de climatizare pentru un punct de referință calculat, de aceea `{entity_id}` a fost eliminată. Temperatura calculată este acum un senzor al aceluiași dispozitiv. Aceste automatizări și scripturi o folosesc:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} este acum entitatea de climatizare a zonei",
       "description": "Versiunea 6 are o singură entitate de climatizare pe zonă. Entitatea de climatizare separată `{entity_id}` a fost eliminată, iar ID-ul ei de entitate a fost mutat la entitatea de climatizare a zonei, care a fost activată. Modul HVAC și pornire/oprire funcționează în continuare. Verifică automatizările, scripturile și tablourile de bord care o folosesc."

@@ -150,11 +150,14 @@ removed based on incomplete cloud data.
 A removed climate entity that was enabled, such as the leaving-water offset,
 gets a repair issue under **Settings → Repairs**. It says what replaces the
 entity and lists the automations and scripts that use it. Other removed entities
-only get a repair issue when an automation or script uses them. When the zone's climate entity was disabled while you used
-another climate entity of the zone, for example the leaving-water offset, the
-zone's climate entity is enabled and takes over that entity ID. HVAC mode and
-on/off keep working through it; the offset is set with `number.set_value` on
-the offset number entity.
+only get a repair issue when an automation or script uses them.
+
+When the zone's climate entity was disabled while you used another climate
+entity of the zone, for example the leaving-water offset, the one you used
+becomes the zone's climate entity. It keeps its entity ID, registry ID, name,
+area and labels, so HVAC mode and on/off keep working in automations and
+dashboards. The offset itself is set with `number.set_value` on the offset
+number entity.
 
 ## Climate zones and leaving-water targets
 

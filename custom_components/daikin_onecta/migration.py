@@ -8,7 +8,7 @@ from homeassistant.components.automation import automations_with_entity
 from homeassistant.components.script import scripts_with_entity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, split_entity_id
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers import (
     device_registry as dr,
     entity_registry as er,
@@ -218,7 +218,8 @@ def migrate_legacy_registry_entries(
 class _ClimateTarget:
     """A climate target of a zone that no longer has its own climate entity."""
 
-    zone_unique_id: str
+    # None when the zone has no climate entity left
+    zone_unique_id: str | None
     setpoint_type: str
     is_number: bool
 
@@ -233,10 +234,9 @@ def remove_obsolete_v5_entities(
     A removed climate entity that was enabled gets a repair issue, so its user
     learns what replaced it and which automations and scripts use it. Other
     removed entities only get one when an automation or script uses them. When
-    the zone's
-    climate entity is missing or disabled, it takes over the entity ID of the
-    removed climate entity the user had enabled, so its HVAC mode and power
-    keep working under that ID.
+    the zone's climate entity is missing or disabled, the climate entity the
+    user had enabled becomes the zone's climate entity instead of being
+    removed, so its HVAC mode and power keep working.
     """
     obsolete: dict[tuple[str, str], _ClimateTarget | None] = {}
     scalar_domains = {
@@ -294,16 +294,10 @@ def remove_obsolete_v5_entities(
                                 device.id, point.embedded_id, setpoint_type
                             ),
                         )
-                    ] = (
-                        _ClimateTarget(
-                            zone_unique_id=zone_unique_id,
-                            setpoint_type=setpoint_type,
-                            is_number=has_setpoint_number(
-                                climate_control, setpoint_type
-                            ),
-                        )
-                        if zone_unique_id is not None
-                        else None
+                    ] = _ClimateTarget(
+                        zone_unique_id=zone_unique_id,
+                        setpoint_type=setpoint_type,
+                        is_number=has_setpoint_number(climate_control, setpoint_type),
                     )
 
             for name in point.scalar_characteristics():
@@ -326,86 +320,75 @@ def remove_obsolete_v5_entities(
         for entry in er.async_entries_for_config_entry(registry, config_entry.entry_id)
         if entry.platform == DOMAIN and (entry.domain, entry.unique_id) in obsolete
     ]
-    for entry in removed:
-        registry.async_remove(entry.entity_id)
-
     used = [entry for entry in removed if entry.disabled_by is None]
-    taken_over = _hand_over_climate_entity_ids(hass, config_entry, used, obsolete)
+    taken_over = _hand_over_climate_entries(registry, used, obsolete)
+    for entry in removed:
+        if entry.entity_id not in taken_over:
+            registry.async_remove(entry.entity_id)
+
     for entry in used:
         target = obsolete[(entry.domain, entry.unique_id)]
         if target is None:
             # Other removals only matter where something still refers to them
-            _create_removed_entity_issue(
-                hass, config_entry, entry, "entity_removed", only_when_used=True
-            )
-            continue
-        kind = "target" if target.is_number else "entity"
-        change = "moved" if entry.entity_id in taken_over else "removed"
+            translation_key = "entity_removed"
+        elif entry.entity_id in taken_over:
+            kind = "target" if target.is_number else "entity"
+            translation_key = f"climate_{kind}_moved"
+        elif target.zone_unique_id is None:
+            # Only calculated targets are removed from a zone without a climate
+            translation_key = "climate_calculated_removed"
+        else:
+            kind = "target" if target.is_number else "entity"
+            translation_key = f"climate_{kind}_removed"
         _create_removed_entity_issue(
             hass,
             config_entry,
             entry,
-            f"climate_{kind}_{change}",
-            only_when_used=False,
+            translation_key,
+            # A removed climate entity is always reported
+            only_when_used=target is None,
         )
 
 
-def _hand_over_climate_entity_ids(
-    hass: HomeAssistant,
-    config_entry: ConfigEntry,
-    removed: list[er.RegistryEntry],
+def _hand_over_climate_entries(
+    registry: er.EntityRegistry,
+    used: list[er.RegistryEntry],
     obsolete: dict[tuple[str, str], _ClimateTarget | None],
 ) -> set[str]:
-    """Give a removed, enabled climate entity ID to its zone's climate entity.
+    """Make a used climate entry of a zone the zone's climate entity.
 
     Only when the zone's climate entity is missing or disabled, because the user
-    then used the removed one to control the zone. Return the moved entity IDs.
+    then used the other one to control the zone. The entry gets the zone's
+    unique ID, so it keeps its entity ID and registry ID, which automations can
+    refer to, and its name, area and labels. Return the entity IDs kept.
     """
-    registry = er.async_get(hass)
     priority = {
         setpoint_type: index
         for index, setpoint_type in enumerate(CLIMATE_SETPOINT_PRIORITY)
     }
     candidates: dict[str, tuple[int, er.RegistryEntry]] = {}
-    for entry in removed:
+    for entry in used:
         target = obsolete[(entry.domain, entry.unique_id)]
-        if target is None:
+        if target is None or target.zone_unique_id is None:
             continue
         rank = priority.get(target.setpoint_type, len(priority))
         current = candidates.get(target.zone_unique_id)
         if current is None or rank < current[0]:
             candidates[target.zone_unique_id] = (rank, entry)
 
-    moved: set[str] = set()
+    kept: set[str] = set()
     for zone_unique_id, (_, entry) in candidates.items():
         zone_entity_id = registry.async_get_entity_id(
             Platform.CLIMATE.value, DOMAIN, zone_unique_id
         )
-        if zone_entity_id is None:
-            # Recreating a deleted entry restores its old entity ID and
-            # disabled state, and new entries can be disabled by preference,
-            # so set both after creating it.
-            zone_entity_id = registry.async_get_or_create(
-                Platform.CLIMATE.value,
-                DOMAIN,
-                zone_unique_id,
-                config_entry=config_entry,
-                device_id=entry.device_id,
-                suggested_object_id=split_entity_id(entry.entity_id)[1],
-            ).entity_id
-        elif (
-            zone_entry := registry.async_get(zone_entity_id)
-        ) is None or zone_entry.disabled_by is None:
-            continue
-        try:
-            registry.async_update_entity(
-                zone_entity_id, new_entity_id=entry.entity_id, disabled_by=None
-            )
-        except ValueError:
-            # Another entity took the ID meanwhile; report a plain removal
-            continue
-        moved.add(entry.entity_id)
-    return moved
+        if zone_entity_id is not None:
+            zone_entry = registry.async_get(zone_entity_id)
+            if zone_entry is None or zone_entry.disabled_by is None:
+                continue
+            registry.async_remove(zone_entity_id)
+        registry.async_update_entity(entry.entity_id, new_unique_id=zone_unique_id)
+        kept.add(entry.entity_id)
+    return kept
 
 
 def _create_removed_entity_issue(

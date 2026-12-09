@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 nima klimatske entitete za izračunano nastavljeno vrednost, zato je bila `{entity_id}` odstranjena. Izračunana temperatura je zdaj senzor iste naprave. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 nima klimatske entitete za izračunano nastavljeno vrednost, zato je bila `{entity_id}` odstranjena. Izračunana temperatura je zdaj senzor iste naprave. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} je zdaj klimatska entiteta cone",
       "description": "Različica 6 ima eno klimatsko entiteto na cono. Ločena klimatska entiteta `{entity_id}` je bila odstranjena, njen ID entitete pa je bil prenesen na klimatsko entiteto cone, ki je bila omogočena. Način HVAC ter vklop/izklop še naprej delujeta. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo."

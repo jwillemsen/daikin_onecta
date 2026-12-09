@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} kaldırıldı",
+      "description": "Sürüm 6'da hesaplanan bir ayar noktası için iklim varlığı yoktur, bu nedenle `{entity_id}` kaldırıldı. Hesaplanan sıcaklık artık aynı cihazın bir sensörüdür. Bunu kullanan otomasyonları, betikleri ve panoları kontrol edin."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} kaldırıldı",
+      "description": "Sürüm 6'da hesaplanan bir ayar noktası için iklim varlığı yoktur, bu nedenle `{entity_id}` kaldırıldı. Hesaplanan sıcaklık artık aynı cihazın bir sensörüdür. Bu otomasyonlar ve betikler bunu kullanıyor:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} artık bölgenin iklim varlığı",
       "description": "Sürüm 6'da her bölge için bir iklim varlığı vardır. Ayrı iklim varlığı `{entity_id}` kaldırıldı ve varlık kimliği, etkinleştirilen bölge iklim varlığına taşındı. HVAC modu ve açma/kapama çalışmaya devam eder. Bunu kullanan otomasyonları, betikleri ve panoları kontrol edin."

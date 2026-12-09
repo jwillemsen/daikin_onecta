@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} er fjernet",
+      "description": "Version 6 har ingen klimaenhed for et beregnet sætpunkt, derfor er `{entity_id}` fjernet. Den beregnede temperatur er nu en sensor på samme enhed. Kontrollér de automatiseringer, scripts og dashboards, der bruger den."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} er fjernet",
+      "description": "Version 6 har ingen klimaenhed for et beregnet sætpunkt, derfor er `{entity_id}` fjernet. Den beregnede temperatur er nu en sensor på samme enhed. Disse automatiseringer og scripts bruger den:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} er nu zonens klimaenhed",
       "description": "Version 6 har én klimaenhed pr. zone. Den separate klimaenhed `{entity_id}` er fjernet, og dens enheds-ID er flyttet til zonens klimaenhed, som er aktiveret. HVAC-tilstand og tænd/sluk virker fortsat. Kontrollér de automatiseringer, scripts og dashboards, der bruger den."

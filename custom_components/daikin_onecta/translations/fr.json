@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} a été supprimée",
+      "description": "La version 6 n'a pas d'entité climat pour une consigne calculée, `{entity_id}` a donc été supprimée. La température calculée est désormais un capteur du même appareil. Vérifiez les automatisations, scripts et tableaux de bord qui l'utilisent."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} a été supprimée",
+      "description": "La version 6 n'a pas d'entité climat pour une consigne calculée, `{entity_id}` a donc été supprimée. La température calculée est désormais un capteur du même appareil. Ces automatisations et scripts l'utilisent :\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} est désormais l'entité climat de la zone",
       "description": "La version 6 a une entité climat par zone. L'entité climat distincte `{entity_id}` a été supprimée et son ID d'entité a été transféré à l'entité climat de la zone, qui a été activée. Le mode CVC et marche/arrêt continuent de fonctionner. Vérifiez les automatisations, scripts et tableaux de bord qui l'utilisent."

@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har ingen klimatentitet för ett beräknat börvärde, därför har `{entity_id}` tagits bort. Den beräknade temperaturen är nu en sensor på samma enhet. Kontrollera automationer, skript och instrumentpaneler som använder den."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har ingen klimatentitet för ett beräknat börvärde, därför har `{entity_id}` tagits bort. Den beräknade temperaturen är nu en sensor på samma enhet. Dessa automationer och skript använder den:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} är nu zonens klimatentitet",
       "description": "Version 6 har en klimatentitet per zon. Den separata klimatentiteten `{entity_id}` har tagits bort och dess entitets-ID har flyttats till zonens klimatentitet, som har aktiverats. HVAC-läge och på/av fungerar som förut. Kontrollera automationer, skript och instrumentpaneler som använder den."

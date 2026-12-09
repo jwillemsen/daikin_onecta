@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} se ha eliminado",
+      "description": "La versión 6 no tiene entidad de clima para una consigna calculada, por eso se ha eliminado `{entity_id}`. La temperatura calculada es ahora un sensor del mismo dispositivo. Revisa las automatizaciones, scripts y paneles que la usan."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} se ha eliminado",
+      "description": "La versión 6 no tiene entidad de clima para una consigna calculada, por eso se ha eliminado `{entity_id}`. La temperatura calculada es ahora un sensor del mismo dispositivo. Estas automatizaciones y scripts la usan:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} es ahora la entidad de clima de la zona",
       "description": "La versión 6 tiene una entidad de clima por zona. La entidad de clima independiente `{entity_id}` se ha eliminado y su ID de entidad se ha trasladado a la entidad de clima de la zona, que se ha habilitado. El modo HVAC y el encendido/apagado siguen funcionando. Revisa las automatizaciones, scripts y paneles que la usan."

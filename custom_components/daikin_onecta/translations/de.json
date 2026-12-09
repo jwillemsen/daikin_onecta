@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} wurde entfernt",
+      "description": "Version 6 hat keine Klima-Entität für einen berechneten Sollwert, daher wurde `{entity_id}` entfernt. Die berechnete Temperatur ist jetzt ein Sensor desselben Geräts. Prüfe die Automationen, Skripte und Dashboards, die sie verwenden."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} wurde entfernt",
+      "description": "Version 6 hat keine Klima-Entität für einen berechneten Sollwert, daher wurde `{entity_id}` entfernt. Die berechnete Temperatur ist jetzt ein Sensor desselben Geräts. Diese Automationen und Skripte verwenden sie:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} ist jetzt die Klima-Entität der Zone",
       "description": "Version 6 hat eine Klima-Entität pro Zone. Die separate Klima-Entität `{entity_id}` wurde entfernt und ihre Entitäts-ID auf die Klima-Entität der Zone übertragen, die aktiviert wurde. HVAC-Modus und Ein/Aus funktionieren weiter. Prüfe die Automationen, Skripte und Dashboards, die sie verwenden."

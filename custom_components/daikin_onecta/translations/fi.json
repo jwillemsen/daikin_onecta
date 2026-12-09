@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} poistettiin",
+      "description": "Versiossa 6 ei ole ilmastointientiteettiä lasketulle asetusarvolle, joten `{entity_id}` poistettiin. Laskettu lämpötila on nyt saman laitteen anturi. Tarkista sitä käyttävät automaatiot, skriptit ja kojelaudat."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} poistettiin",
+      "description": "Versiossa 6 ei ole ilmastointientiteettiä lasketulle asetusarvolle, joten `{entity_id}` poistettiin. Laskettu lämpötila on nyt saman laitteen anturi. Nämä automaatiot ja skriptit käyttävät sitä:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} on nyt vyöhykkeen ilmastointientiteetti",
       "description": "Versiossa 6 on yksi ilmastointientiteetti vyöhykettä kohden. Erillinen ilmastointientiteetti `{entity_id}` poistettiin ja sen entiteettitunnus siirrettiin vyöhykkeen ilmastointientiteetille, joka otettiin käyttöön. HVAC-tila ja päälle/pois toimivat edelleen. Tarkista sitä käyttävät automaatiot, skriptit ja kojelaudat."

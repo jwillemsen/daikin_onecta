@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} was removed",
+      "description": "Version 6 has no climate entity for a calculated setpoint, so `{entity_id}` was removed. The calculated temperature is now a sensor of the same device. Check the automations, scripts and dashboards that use it."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} was removed",
+      "description": "Version 6 has no climate entity for a calculated setpoint, so `{entity_id}` was removed. The calculated temperature is now a sensor of the same device. These automations and scripts use it:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} is now the zone's climate entity",
       "description": "Version 6 has one climate entity per zone. The separate climate entity `{entity_id}` was removed and its entity ID moved to the zone's climate entity, which was enabled. HVAC mode and on/off keep working. Check the automations, scripts and dashboards that use it."

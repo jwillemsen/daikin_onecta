@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har ingen klimaentitet for eit berekna settpunkt, difor er `{entity_id}` fjerna. Den berekna temperaturen er no ein sensor på same eininga. Kontroller automasjonar, skript og dashbord som brukar han."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har ingen klimaentitet for eit berekna settpunkt, difor er `{entity_id}` fjerna. Den berekna temperaturen er no ein sensor på same eininga. Desse automasjonane og skripta brukar han:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} er no klimaentiteten til sona",
       "description": "Versjon 6 har éin klimaentitet per sone. Den separate klimaentiteten `{entity_id}` er fjerna, og entitets-ID-en er flytt til klimaentiteten til sona, som er slått på. HVAC-modus og av/på fungerer framleis. Kontroller automasjonar, skript og dashbord som brukar han."

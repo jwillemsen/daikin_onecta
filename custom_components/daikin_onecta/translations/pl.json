@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 nie ma encji klimatu dla obliczanej nastawy, dlatego `{entity_id}` została usunięta. Obliczana temperatura jest teraz czujnikiem tego samego urządzenia. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."
+    },
+    "climate_calculated_removed_used": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 nie ma encji klimatu dla obliczanej nastawy, dlatego `{entity_id}` została usunięta. Obliczana temperatura jest teraz czujnikiem tego samego urządzenia. Tych automatyzacji i skryptów jej używają:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} jest teraz encją klimatu strefy",
       "description": "Wersja 6 ma jedną encję klimatu na strefę. Osobna encja klimatu `{entity_id}` została usunięta, a jej identyfikator encji przeniesiono do encji klimatu strefy, która została włączona. Tryb HVAC oraz włączanie/wyłączanie nadal działają. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."

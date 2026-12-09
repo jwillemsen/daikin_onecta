@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "A(z) {entity_id} eltávolításra került",
+      "description": "A 6-os verzióban nincs klímaentitás a számított alapjelhez, ezért a(z) `{entity_id}` eltávolításra került. A számított hőmérséklet mostantól ugyanannak az eszköznek egy érzékelője. Ellenőrizd az ezt használó automatizálásokat, szkripteket és irányítópultokat."
+    },
+    "climate_calculated_removed_used": {
+      "title": "A(z) {entity_id} eltávolításra került",
+      "description": "A 6-os verzióban nincs klímaentitás a számított alapjelhez, ezért a(z) `{entity_id}` eltávolításra került. A számított hőmérséklet mostantól ugyanannak az eszköznek egy érzékelője. Ezek az automatizálások és szkriptek használják:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "A(z) {entity_id} mostantól a zóna klímaentitása",
       "description": "A 6-os verzióban zónánként egy klímaentitás van. A különálló `{entity_id}` klímaentitás eltávolításra került, az entitásazonosítója pedig átkerült a zóna klímaentitására, amely engedélyezve lett. A HVAC mód és a be/ki kapcsolás továbbra is működik. Ellenőrizd az ezt használó automatizálásokat, szkripteket és irányítópultokat."

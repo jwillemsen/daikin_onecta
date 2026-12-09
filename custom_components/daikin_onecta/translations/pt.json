@@ -674,6 +674,14 @@
     }
   },
   "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} foi removida",
+      "description": "A versão 6 não tem entidade de clima para um ponto de ajuste calculado, por isso `{entity_id}` foi removida. A temperatura calculada é agora um sensor do mesmo dispositivo. Verifique as automatizações, scripts e painéis que a utilizam."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} foi removida",
+      "description": "A versão 6 não tem entidade de clima para um ponto de ajuste calculado, por isso `{entity_id}` foi removida. A temperatura calculada é agora um sensor do mesmo dispositivo. Estas automatizações e scripts utilizam-na:\n\n{items}"
+    },
     "climate_entity_moved": {
       "title": "{entity_id} é agora a entidade de clima da zona",
       "description": "A versão 6 tem uma entidade de clima por zona. A entidade de clima separada `{entity_id}` foi removida e o seu ID de entidade passou para a entidade de clima da zona, que foi ativada. O modo HVAC e ligar/desligar continuam a funcionar. Verifique as automatizações, scripts e painéis que a utilizam."
