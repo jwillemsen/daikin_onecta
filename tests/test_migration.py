@@ -694,6 +694,43 @@ async def test_upgrade_reports_calculated_climate_of_zone_without_climate(
     assert issue.translation_key == "climate_calculated_removed"
 
 
+async def test_upgrade_reports_calculated_climate_as_sensor(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Point to the sensor when the zone keeps its own climate entity."""
+    gateway = _load_gateway_devices("gas")[0]
+    climate_point = gateway.management_points_by_type("climateControl")[0]
+    entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        management_point_unique_id(
+            gateway.id, climate_point.embedded_id, "roomTemperature"
+        ),
+        config_entry=config_entry,
+    )
+    calculated = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        management_point_unique_id(
+            gateway.id, climate_point.embedded_id, "calculatedLeavingWaterTemperature"
+        ),
+        config_entry=config_entry,
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "gas")
+
+    assert entity_registry.async_get(calculated.entity_id) is None
+    issue = issue_registry.async_get_issue(
+        DOMAIN, f"v5_removed_climate_{calculated.unique_id}"
+    )
+    assert issue is not None
+    assert issue.translation_key == "climate_calculated_removed"
+
+
 async def test_upgrade_reports_removed_entity_used_by_script(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
@@ -743,7 +780,7 @@ async def test_upgrade_reports_removed_entity_used_by_script(
         "automation",
         {
             "automation": {
-                "alias": "Hot water at night",
+                "alias": "Hot water [night]",
                 "triggers": {"trigger": "event", "event_type": "test"},
                 "actions": {
                     "action": "water_heater.turn_on",
@@ -765,7 +802,7 @@ async def test_upgrade_reports_removed_entity_used_by_script(
     assert issue.translation_placeholders == {
         "entity_id": removed.entity_id,
         "items": (
-            "- Hot water at night\n"
+            "- Hot water \\[night\\]\n"
             "- [Both](/config/script/edit/both)\n"
             "- [Hot water off](/config/script/edit/hot_water_off)\n"
             "- [Hot water on](/config/script/edit/hot_water_on)"
@@ -1123,6 +1160,68 @@ async def test_destructive_cleanup_waits_for_offline_gateway(
     assert entity_registry.async_get(obsolete.entity_id) is None
     # The gateway's entities appear in the same poll.
     assert hass.states.async_entity_ids(Platform.CLIMATE)
+
+
+async def test_handover_waits_for_offline_gateway(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    device_registry: dr.DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
+    mock_onecta_client: MockOnectaClient,
+) -> None:
+    """Hand over the used climate entity once an offline gateway returns."""
+    gateway = _load_gateway_devices("altherma")[0]
+    climate_point = gateway.management_point("climateControlMainZone")
+    assert climate_point is not None
+    room_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "roomTemperature"
+    )
+    offset_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, LEAVING_WATER_OFFSET
+    )
+    device_registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id,
+        identifiers={(DOMAIN, gateway.id)},
+    )
+    # The user deleted the zone's climate entity in v5 and used the offset one
+    used = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        offset_unique_id,
+        config_entry=config_entry,
+        suggested_object_id="altherma",
+    )
+    offline_gateway = deepcopy(gateway)
+    assert offline_gateway.cloud_connection is not None
+    offline_gateway.cloud_connection.value = False
+
+    await _async_setup_fixture(
+        hass, config_entry, "altherma", gateway_devices=[offline_gateway]
+    )
+
+    assert config_entry.data["pending_v5_cleanup_gateway_ids"] == [gateway.id]
+    assert (
+        entity_registry.async_get_entity_id(Platform.CLIMATE, DOMAIN, room_unique_id)
+        is None
+    )
+
+    mock_onecta_client.get_gateway_devices.return_value = [gateway]
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert "pending_v5_cleanup_gateway_ids" not in config_entry.data
+    zone = entity_registry.async_get(used.entity_id)
+    assert zone is not None
+    assert zone.id == used.id
+    assert zone.unique_id == room_unique_id
+    # The zone's climate entity appears in the same poll
+    assert hass.states.get(used.entity_id) is not None
+    issue = issue_registry.async_get_issue(
+        DOMAIN, f"v5_removed_climate_{offset_unique_id}"
+    )
+    assert issue is not None
+    assert issue.translation_key == "climate_target_moved"
 
 
 async def _assert_destructive_cleanup_waits_for_gateway(

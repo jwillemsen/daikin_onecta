@@ -3,6 +3,7 @@
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
+import re
 
 from homeassistant.components.automation import automations_with_entity
 from homeassistant.components.script import scripts_with_entity
@@ -334,8 +335,9 @@ def remove_obsolete_v5_entities(
         elif entry.entity_id in taken_over:
             kind = "target" if target.is_number else "entity"
             translation_key = f"climate_{kind}_moved"
-        elif target.zone_unique_id is None:
-            # Only calculated targets are removed from a zone without a climate
+        elif target.setpoint_type not in CLIMATE_SETPOINT_TYPES:
+            # A calculated target is now a sensor. A zone without a climate
+            # entity only loses calculated targets.
             translation_key = "climate_calculated_removed"
         else:
             kind = "target" if target.is_number else "entity"
@@ -425,6 +427,11 @@ def _create_removed_entity_issue(
     )
 
 
+def _escape_markdown(text: str) -> str:
+    """Escape the characters that would break a Markdown link text."""
+    return re.sub(r"([\\`*_\[\]])", r"\\\1", text)
+
+
 def _references(hass: HomeAssistant, entry: er.RegistryEntry) -> list[str]:
     """Return Markdown links to the automations and scripts using an entity.
 
@@ -440,7 +447,7 @@ def _references(hass: HomeAssistant, entry: er.RegistryEntry) -> list[str]:
         references = {*find(hass, entry.entity_id), *find(hass, entry.id)}
         for reference in sorted(references):
             state = hass.states.get(reference)
-            name = state.name if state is not None else reference
+            name = _escape_markdown(state.name if state is not None else reference)
             reference_entry = registry.async_get(reference)
             if reference_entry is not None and reference_entry.unique_id:
                 items.append(
