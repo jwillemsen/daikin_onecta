@@ -690,10 +690,6 @@
       "title": "A(z) {entity_id} eltávolításra került",
       "description": "A 6-os verzióban zónánként egy klímaentitás van, ezért a különálló `{entity_id}` klímaentitás eltávolításra került. Az általa beállított hőmérséklet mostantól ugyanannak az eszköznek egy szám entitása; a `number.set_value` szolgáltatással módosítsd. A HVAC mód és a be/ki kapcsolás a zóna klímaentitásán érhető el. Ezek az automatizálások és szkriptek használják:\n\n{items}"
     },
-    "entity_removed": {
-      "title": "A(z) {entity_id} eltávolításra került",
-      "description": "A 6-os verzió eltávolította a(z) `{entity_id}` entitást: mostantól ugyanannak az eszköznek egy másik entitása biztosítja, vagy már nem támogatott. Ellenőrizd az ezt használó automatizálásokat, szkripteket és irányítópultokat."
-    },
     "entity_removed_used": {
       "title": "A(z) {entity_id} eltávolításra került",
       "description": "A 6-os verzió eltávolította a(z) `{entity_id}` entitást: mostantól ugyanannak az eszköznek egy másik entitása biztosítja, vagy már nem támogatott. Ezek az automatizálások és szkriptek használják:\n\n{items}"

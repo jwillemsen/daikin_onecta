@@ -690,10 +690,6 @@
       "title": "{entity_id} er fjernet",
       "description": "Version 6 har én klimaenhed pr. zone, derfor er den separate klimaenhed `{entity_id}` fjernet. Temperaturen, den indstillede, er nu en talenhed på samme enhed; ændr den med `number.set_value`. HVAC-tilstand og tænd/sluk findes på zonens klimaenhed. Disse automatiseringer og scripts bruger den:\n\n{items}"
     },
-    "entity_removed": {
-      "title": "{entity_id} er fjernet",
-      "description": "Version 6 har fjernet `{entity_id}`: en anden enhed på samme enhed leverer den nu, eller den understøttes ikke længere. Kontrollér de automatiseringer, scripts og dashboards, der bruger den."
-    },
     "entity_removed_used": {
       "title": "{entity_id} er fjernet",
       "description": "Version 6 har fjernet `{entity_id}`: en anden enhed på samme enhed leverer den nu, eller den understøttes ikke længere. Disse automatiseringer og scripts bruger den:\n\n{items}"

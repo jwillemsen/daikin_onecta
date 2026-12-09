@@ -235,11 +235,13 @@ async def test_upgrade_removes_obsolete_firmware_and_offset_entities(
     assert offset_issue.translation_placeholders == {
         "entity_id": obsolete_offset.entity_id
     }
-    firmware_issue = issue_registry.async_get_issue(
-        DOMAIN, f"v5_removed_update_{firmware_unique_id}"
+    # Nothing uses the removed firmware entity, so it is not reported
+    assert (
+        issue_registry.async_get_issue(
+            DOMAIN, f"v5_removed_update_{firmware_unique_id}"
+        )
+        is None
     )
-    assert firmware_issue is not None
-    assert firmware_issue.translation_key == "entity_removed"
 
 
 async def test_upgrade_hands_over_used_climate_entity_id(
@@ -513,6 +515,50 @@ async def test_upgrade_removes_unsupported_climate_and_water_heater(
 
     for entry in obsolete:
         assert entity_registry.async_get(entry.entity_id) is None
+
+
+async def test_upgrade_reports_removed_entity_used_by_script(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Report another removed entity only where a script still uses it."""
+    gateway = _load_gateway_devices("gas")[0]
+    tank_point = gateway.management_points_by_type("domesticHotWaterTank")[0]
+    tank_unique_id = management_point_unique_id(gateway.id, tank_point.embedded_id)
+    removed = entity_registry.async_get_or_create(
+        Platform.WATER_HEATER, DOMAIN, tank_unique_id, config_entry=config_entry
+    )
+    assert await async_setup_component(
+        hass,
+        "script",
+        {
+            "script": {
+                "hot_water_off": {
+                    "alias": "Hot water off",
+                    "sequence": {
+                        "action": "water_heater.turn_off",
+                        "target": {"entity_id": removed.entity_id},
+                    },
+                }
+            }
+        },
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=3)
+
+    await _async_setup_fixture(hass, config_entry, "gas")
+
+    assert entity_registry.async_get(removed.entity_id) is None
+    issue = issue_registry.async_get_issue(
+        DOMAIN, f"v5_removed_water_heater_{tank_unique_id}"
+    )
+    assert issue is not None
+    assert issue.translation_key == "entity_removed_used"
+    assert issue.translation_placeholders == {
+        "entity_id": removed.entity_id,
+        "items": "- [Hot water off](/config/script/edit/hot_water_off)",
+    }
 
 
 async def test_upgrade_preserves_controllable_water_heater(

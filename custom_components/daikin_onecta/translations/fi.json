@@ -690,10 +690,6 @@
       "title": "{entity_id} poistettiin",
       "description": "Versiossa 6 on yksi ilmastointientiteetti vyöhykettä kohden, joten erillinen ilmastointientiteetti `{entity_id}` poistettiin. Sen asettama lämpötila on nyt saman laitteen numeroentiteetti; muuta sitä palvelulla `number.set_value`. HVAC-tila ja päälle/pois ovat vyöhykkeen ilmastointientiteetissä. Nämä automaatiot ja skriptit käyttävät sitä:\n\n{items}"
     },
-    "entity_removed": {
-      "title": "{entity_id} poistettiin",
-      "description": "Versio 6 poisti entiteetin `{entity_id}`: saman laitteen toinen entiteetti tarjoaa sen nyt, tai sitä ei enää tueta. Tarkista sitä käyttävät automaatiot, skriptit ja kojelaudat."
-    },
     "entity_removed_used": {
       "title": "{entity_id} poistettiin",
       "description": "Versio 6 poisti entiteetin `{entity_id}`: saman laitteen toinen entiteetti tarjoaa sen nyt, tai sitä ei enää tueta. Nämä automaatiot ja skriptit käyttävät sitä:\n\n{items}"

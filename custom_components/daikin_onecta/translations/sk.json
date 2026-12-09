@@ -690,10 +690,6 @@
       "title": "{entity_id} bola odstránená",
       "description": "Verzia 6 má jednu klimatizačnú entitu na zónu, preto bola samostatná klimatizačná entita `{entity_id}` odstránená. Teplota, ktorú nastavovala, je teraz číselná entita toho istého zariadenia; mení sa pomocou `number.set_value`. Režim HVAC a zapnutie/vypnutie sú na klimatizačnej entite zóny. Tieto automatizácie a skripty ju používajú:\n\n{items}"
     },
-    "entity_removed": {
-      "title": "{entity_id} bola odstránená",
-      "description": "Verzia 6 odstránila `{entity_id}`: teraz ju poskytuje iná entita toho istého zariadenia alebo už nie je podporovaná. Skontrolujte automatizácie, skripty a dashboardy, ktoré ju používajú."
-    },
     "entity_removed_used": {
       "title": "{entity_id} bola odstránená",
       "description": "Verzia 6 odstránila `{entity_id}`: teraz ju poskytuje iná entita toho istého zariadenia alebo už nie je podporovaná. Tieto automatizácie a skripty ju používajú:\n\n{items}"

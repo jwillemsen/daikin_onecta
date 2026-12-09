@@ -690,10 +690,6 @@
       "title": "{entity_id} is verwijderd",
       "description": "Versie 6 heeft één klimaatentiteit per zone, daarom is de aparte klimaatentiteit `{entity_id}` verwijderd. De temperatuur die ze instelde is nu een getalentiteit van hetzelfde apparaat; wijzig die met `number.set_value`. HVAC-modus en aan/uit zitten op de klimaatentiteit van de zone. Deze automatiseringen en scripts gebruiken haar:\n\n{items}"
     },
-    "entity_removed": {
-      "title": "{entity_id} is verwijderd",
-      "description": "Versie 6 heeft `{entity_id}` verwijderd: een andere entiteit van hetzelfde apparaat levert dit nu, of het wordt niet meer ondersteund. Controleer de automatiseringen, scripts en dashboards die haar gebruiken."
-    },
     "entity_removed_used": {
       "title": "{entity_id} is verwijderd",
       "description": "Versie 6 heeft `{entity_id}` verwijderd: een andere entiteit van hetzelfde apparaat levert dit nu, of het wordt niet meer ondersteund. Deze automatiseringen en scripts gebruiken haar:\n\n{items}"

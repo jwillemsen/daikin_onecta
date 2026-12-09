@@ -690,10 +690,6 @@
       "title": "Usunięto {entity_id}",
       "description": "Wersja 6 ma jedną encję klimatu na strefę, dlatego osobna encja klimatu `{entity_id}` została usunięta. Temperatura, którą ustawiała, jest teraz encją liczbową tego samego urządzenia; zmieniaj ją za pomocą `number.set_value`. Tryb HVAC oraz włączanie/wyłączanie są w encji klimatu strefy. Tych automatyzacji i skryptów jej używają:\n\n{items}"
     },
-    "entity_removed": {
-      "title": "Usunięto {entity_id}",
-      "description": "Wersja 6 usunęła `{entity_id}`: zapewnia to teraz inna encja tego samego urządzenia albo nie jest to już obsługiwane. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."
-    },
     "entity_removed_used": {
       "title": "Usunięto {entity_id}",
       "description": "Wersja 6 usunęła `{entity_id}`: zapewnia to teraz inna encja tego samego urządzenia albo nie jest to już obsługiwane. Tych automatyzacji i skryptów jej używają:\n\n{items}"

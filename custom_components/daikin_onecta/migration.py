@@ -230,8 +230,10 @@ def remove_obsolete_v5_entities(
 ) -> None:
     """Remove entries of earlier releases that are now exposed differently, once.
 
-    A removed entity that was enabled gets a repair issue, so its user learns
-    what replaced it and which automations and scripts use it. When the zone's
+    A removed climate target that was enabled gets a repair issue, so its user
+    learns what replaced it and which automations and scripts use it. Other
+    removed entities only get one when an automation or script uses them. When
+    the zone's
     climate entity is missing or disabled, it takes over the entity ID of the
     removed climate entity the user had enabled, so its HVAC mode and power
     keep working under that ID.
@@ -339,8 +341,15 @@ def remove_obsolete_v5_entities(
         elif target is not None and target.is_number:
             translation_key = "climate_target_removed"
         else:
+            # Other removals only matter where something still refers to them
             translation_key = "entity_removed"
-        _create_removed_entity_issue(hass, config_entry, entry, translation_key)
+        _create_removed_entity_issue(
+            hass,
+            config_entry,
+            entry,
+            translation_key,
+            only_when_used=translation_key == "entity_removed",
+        )
 
 
 def _hand_over_climate_entity_ids(
@@ -399,12 +408,16 @@ def _create_removed_entity_issue(
     config_entry: ConfigEntry,
     entry: er.RegistryEntry,
     translation_key: str,
+    *,
+    only_when_used: bool,
 ) -> None:
     """Tell the user an enabled entity was removed, and where it was used."""
     placeholders = {"entity_id": entry.entity_id}
     if items := _references(hass, entry.entity_id):
         translation_key = f"{translation_key}_used"
         placeholders["items"] = "\n".join(items)
+    elif only_when_used:
+        return
     ir.async_create_issue(
         hass,
         DOMAIN,

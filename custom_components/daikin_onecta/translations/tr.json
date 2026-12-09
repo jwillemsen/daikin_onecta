@@ -690,10 +690,6 @@
       "title": "{entity_id} kaldırıldı",
       "description": "Sürüm 6'da her bölge için bir iklim varlığı vardır, bu nedenle ayrı iklim varlığı `{entity_id}` kaldırıldı. Ayarladığı sıcaklık artık aynı cihazın bir sayı varlığıdır; `number.set_value` ile değiştirin. HVAC modu ve açma/kapama bölgenin iklim varlığındadır. Bu otomasyonlar ve betikler bunu kullanıyor:\n\n{items}"
     },
-    "entity_removed": {
-      "title": "{entity_id} kaldırıldı",
-      "description": "Sürüm 6, `{entity_id}` varlığını kaldırdı: artık aynı cihazın başka bir varlığı bunu sağlıyor veya artık desteklenmiyor. Bunu kullanan otomasyonları, betikleri ve panoları kontrol edin."
-    },
     "entity_removed_used": {
       "title": "{entity_id} kaldırıldı",
       "description": "Sürüm 6, `{entity_id}` varlığını kaldırdı: artık aynı cihazın başka bir varlığı bunu sağlıyor veya artık desteklenmiyor. Bu otomasyonlar ve betikler bunu kullanıyor:\n\n{items}"
