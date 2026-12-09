@@ -680,43 +680,27 @@
     },
     "climate_calculated_removed_used": {
       "title": "{entity_id} a fost eliminată",
-      "description": "Versiunea 6 nu are o entitate de climatizare pentru un punct de referință calculat, de aceea `{entity_id}` a fost eliminată. Temperatura calculată este acum un senzor al aceluiași dispozitiv. Aceste automatizări și scripturi o folosesc:\n\n{items}"
-    },
-    "climate_entity_moved": {
-      "title": "{entity_id} este acum entitatea de climatizare a zonei",
-      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă. Entitatea de climatizare separată `{entity_id}` a fost eliminată, iar ID-ul ei de entitate a fost mutat la entitatea de climatizare a zonei, care a fost activată. Modul HVAC și pornire/oprire funcționează în continuare. Verifică automatizările, scripturile și tablourile de bord care o folosesc."
-    },
-    "climate_entity_moved_used": {
-      "title": "{entity_id} este acum entitatea de climatizare a zonei",
-      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă. Entitatea de climatizare separată `{entity_id}` a fost eliminată, iar ID-ul ei de entitate a fost mutat la entitatea de climatizare a zonei, care a fost activată. Modul HVAC și pornire/oprire funcționează în continuare. Aceste automatizări și scripturi o folosesc:\n\n{items}"
+      "description": "Versiunea 6 nu are o entitate de climatizare pentru un punct de referință calculat, de aceea `{entity_id}` a fost eliminată. Temperatura calculată este acum un senzor al aceluiași dispozitiv. Verifică automatizările, scripturile și tablourile de bord care o folosesc. Aceste automatizări și scripturi o folosesc:\n\n{items}"
     },
     "climate_entity_removed": {
       "title": "{entity_id} a fost eliminată",
-      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă, de aceea entitatea de climatizare separată `{entity_id}` a fost eliminată. Modul HVAC și pornire/oprire sunt pe entitatea de climatizare a zonei. Verifică automatizările, scripturile și tablourile de bord care o folosesc."
+      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă, de aceea entitatea de climatizare separată `{entity_id}` a fost eliminată. Modul HVAC și pornire/oprire sunt pe entitatea de climatizare a zonei. Activează acea entitate dacă este dezactivată. Verifică automatizările, scripturile și tablourile de bord care o folosesc."
     },
     "climate_entity_removed_used": {
       "title": "{entity_id} a fost eliminată",
-      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă, de aceea entitatea de climatizare separată `{entity_id}` a fost eliminată. Modul HVAC și pornire/oprire sunt pe entitatea de climatizare a zonei. Aceste automatizări și scripturi o folosesc:\n\n{items}"
-    },
-    "climate_target_moved": {
-      "title": "{entity_id} este acum entitatea de climatizare a zonei",
-      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă. Entitatea de climatizare separată `{entity_id}` a fost eliminată, iar ID-ul ei de entitate a fost mutat la entitatea de climatizare a zonei, care a fost activată. Modul HVAC și pornire/oprire funcționează în continuare. Temperatura pe care o seta este acum o entitate numerică a aceluiași dispozitiv; modific-o cu `number.set_value` în loc de `climate.set_temperature`. Verifică automatizările, scripturile și tablourile de bord care o folosesc."
-    },
-    "climate_target_moved_used": {
-      "title": "{entity_id} este acum entitatea de climatizare a zonei",
-      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă. Entitatea de climatizare separată `{entity_id}` a fost eliminată, iar ID-ul ei de entitate a fost mutat la entitatea de climatizare a zonei, care a fost activată. Modul HVAC și pornire/oprire funcționează în continuare. Temperatura pe care o seta este acum o entitate numerică a aceluiași dispozitiv; modific-o cu `number.set_value` în loc de `climate.set_temperature`. Aceste automatizări și scripturi o folosesc:\n\n{items}"
+      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă, de aceea entitatea de climatizare separată `{entity_id}` a fost eliminată. Modul HVAC și pornire/oprire sunt pe entitatea de climatizare a zonei. Activează acea entitate dacă este dezactivată. Verifică automatizările, scripturile și tablourile de bord care o folosesc. Aceste automatizări și scripturi o folosesc:\n\n{items}"
     },
     "climate_target_removed": {
       "title": "{entity_id} a fost eliminată",
-      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă, de aceea entitatea de climatizare separată `{entity_id}` a fost eliminată. Temperatura pe care o seta este acum o entitate numerică a aceluiași dispozitiv; modific-o cu `number.set_value`. Modul HVAC și pornire/oprire sunt pe entitatea de climatizare a zonei. Verifică automatizările, scripturile și tablourile de bord care o folosesc."
+      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă, de aceea entitatea de climatizare separată `{entity_id}` a fost eliminată. Temperatura pe care o seta este acum o entitate numerică a aceluiași dispozitiv; modific-o cu `number.set_value`. Modul HVAC și pornire/oprire sunt pe entitatea de climatizare a zonei. Activează acea entitate dacă este dezactivată. Verifică automatizările, scripturile și tablourile de bord care o folosesc."
     },
     "climate_target_removed_used": {
       "title": "{entity_id} a fost eliminată",
-      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă, de aceea entitatea de climatizare separată `{entity_id}` a fost eliminată. Temperatura pe care o seta este acum o entitate numerică a aceluiași dispozitiv; modific-o cu `number.set_value`. Modul HVAC și pornire/oprire sunt pe entitatea de climatizare a zonei. Aceste automatizări și scripturi o folosesc:\n\n{items}"
+      "description": "Versiunea 6 are o singură entitate de climatizare pe zonă, de aceea entitatea de climatizare separată `{entity_id}` a fost eliminată. Temperatura pe care o seta este acum o entitate numerică a aceluiași dispozitiv; modific-o cu `number.set_value`. Modul HVAC și pornire/oprire sunt pe entitatea de climatizare a zonei. Activează acea entitate dacă este dezactivată. Verifică automatizările, scripturile și tablourile de bord care o folosesc. Aceste automatizări și scripturi o folosesc:\n\n{items}"
     },
     "entity_removed_used": {
       "title": "{entity_id} a fost eliminată",
-      "description": "Versiunea 6 a eliminat `{entity_id}`: acum o furnizează o altă entitate a aceluiași dispozitiv sau nu mai este acceptată. Aceste automatizări și scripturi o folosesc:\n\n{items}"
+      "description": "Versiunea 6 a eliminat `{entity_id}`: acum o furnizează o altă entitate a aceluiași dispozitiv sau nu mai este acceptată. Verifică automatizările, scripturile și tablourile de bord care o folosesc. Aceste automatizări și scripturi o folosesc:\n\n{items}"
     }
   },
   "options": {

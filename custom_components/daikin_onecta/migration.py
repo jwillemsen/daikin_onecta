@@ -4,6 +4,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 import re
+from urllib.parse import quote
 
 from homeassistant.components.automation import automations_with_entity
 from homeassistant.components.script import scripts_with_entity
@@ -24,7 +25,6 @@ from homeassistant.helpers.device_registry import (
 from daikin_onecta.models import GatewayDevice
 
 from .const import (
-    CLIMATE_SETPOINT_PRIORITY,
     CLIMATE_SETPOINT_TYPES,
     DOMAIN,
     ENERGY_AGGREGATE_PERIODS,
@@ -219,8 +219,6 @@ def migrate_legacy_registry_entries(
 class _ClimateTarget:
     """A climate target of a zone that no longer has its own climate entity."""
 
-    # None when the zone has no climate entity left
-    zone_unique_id: str | None
     setpoint_type: str
     is_number: bool
 
@@ -234,10 +232,7 @@ def remove_obsolete_v5_entities(
 
     A removed climate entity that was enabled gets a repair issue, so its user
     learns what replaced it and which automations and scripts use it. Other
-    removed entities only get one when an automation or script uses them. When
-    the zone's climate entity is missing or disabled, the climate entity the
-    user had enabled becomes the zone's climate entity instead of being
-    removed, so its HVAC mode and power keep working.
+    removed entities only get one when an automation or script uses them.
     """
     obsolete: dict[tuple[str, str], _ClimateTarget | None] = {}
     scalar_domains = {
@@ -274,11 +269,6 @@ def remove_obsolete_v5_entities(
                 # that Daikin no longer advertises, for example after the
                 # installer changed the control mode.
                 primary = primary_climate_setpoint(climate_control)
-                zone_unique_id = (
-                    management_point_unique_id(device.id, point.embedded_id, primary)
-                    if primary is not None
-                    else None
-                )
                 calculated = {
                     setpoint_type
                     for setpoint_type in climate_control.setpoint_types
@@ -296,7 +286,6 @@ def remove_obsolete_v5_entities(
                             ),
                         )
                     ] = _ClimateTarget(
-                        zone_unique_id=zone_unique_id,
                         setpoint_type=setpoint_type,
                         is_number=has_setpoint_number(climate_control, setpoint_type),
                     )
@@ -321,20 +310,14 @@ def remove_obsolete_v5_entities(
         for entry in er.async_entries_for_config_entry(registry, config_entry.entry_id)
         if entry.platform == DOMAIN and (entry.domain, entry.unique_id) in obsolete
     ]
-    used = [entry for entry in removed if entry.disabled_by is None]
-    taken_over = _hand_over_climate_entries(registry, used, obsolete)
     for entry in removed:
-        if entry.entity_id not in taken_over:
-            registry.async_remove(entry.entity_id)
-
-    for entry in used:
+        registry.async_remove(entry.entity_id)
+        if entry.disabled_by is not None:
+            continue
         target = obsolete[(entry.domain, entry.unique_id)]
         if target is None:
             # Other removals only matter where something still refers to them
             translation_key = "entity_removed"
-        elif entry.entity_id in taken_over:
-            kind = "target" if target.is_number else "entity"
-            translation_key = f"climate_{kind}_moved"
         elif target.setpoint_type not in CLIMATE_SETPOINT_TYPES:
             # A calculated target is now a sensor. A zone without a climate
             # entity only loses calculated targets.
@@ -350,52 +333,6 @@ def remove_obsolete_v5_entities(
             # A removed climate entity is always reported
             only_when_used=target is None,
         )
-
-
-def _hand_over_climate_entries(
-    registry: er.EntityRegistry,
-    used: list[er.RegistryEntry],
-    obsolete: dict[tuple[str, str], _ClimateTarget | None],
-) -> set[str]:
-    """Make a used climate entry of a zone the zone's climate entity.
-
-    Only when the zone's climate entity is missing or disabled, because the user
-    then used the other one to control the zone. The entry gets the zone's
-    unique ID, so it keeps its entity ID and registry ID, which automations can
-    refer to, and its name, area and labels. Return the entity IDs kept.
-    """
-    priority = {
-        setpoint_type: index
-        for index, setpoint_type in enumerate(CLIMATE_SETPOINT_PRIORITY)
-    }
-    candidates: dict[str, tuple[int, er.RegistryEntry]] = {}
-    for entry in used:
-        target = obsolete[(entry.domain, entry.unique_id)]
-        if target is None or target.zone_unique_id is None:
-            continue
-        rank = priority.get(target.setpoint_type, len(priority))
-        current = candidates.get(target.zone_unique_id)
-        if current is None or rank < current[0]:
-            candidates[target.zone_unique_id] = (rank, entry)
-
-    kept: set[str] = set()
-    for zone_unique_id, (_, entry) in candidates.items():
-        zone_entity_id = registry.async_get_entity_id(
-            Platform.CLIMATE.value, DOMAIN, zone_unique_id
-        )
-        if zone_entity_id is not None:
-            zone_entry = registry.async_get(zone_entity_id)
-            if (
-                zone_entry is None
-                or zone_entry.disabled_by is None
-                # Another account that shares the gateway owns it
-                or zone_entry.config_entry_id != entry.config_entry_id
-            ):
-                continue
-            registry.async_remove(zone_entity_id)
-        registry.async_update_entity(entry.entity_id, new_unique_id=zone_unique_id)
-        kept.add(entry.entity_id)
-    return kept
 
 
 def _create_removed_entity_issue(
@@ -451,7 +388,8 @@ def _references(hass: HomeAssistant, entry: er.RegistryEntry) -> list[str]:
             reference_entry = registry.async_get(reference)
             if reference_entry is not None and reference_entry.unique_id:
                 items.append(
-                    f"- [{name}](/config/{domain}/edit/{reference_entry.unique_id})"
+                    f"- [{name}](/config/{domain}/edit/"
+                    f"{quote(reference_entry.unique_id, safe='')})"
                 )
             else:
                 items.append(f"- {name}")

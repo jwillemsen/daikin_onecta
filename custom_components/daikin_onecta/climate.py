@@ -24,7 +24,6 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
@@ -42,12 +41,9 @@ from daikin_onecta.models import (
 
 from .const import (
     CLIMATE_ENTITY_DESCRIPTIONS,
-    CLIMATE_SETPOINT_TYPES,
     CONF_HOMEKIT_FAN_MODE_ALIASES,
-    DOMAIN,
     FANMODE_FIXED,
     LEAVING_WATER_OFFSET,
-    PENDING_V5_CLEANUP_GATEWAY_IDS,
 )
 from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
@@ -118,13 +114,7 @@ async def async_setup_entry(
         lambda is_known: [
             entity
             for device in present_devices(coordinator)
-            for entity in _create_climate_entities(
-                device,
-                coordinator,
-                is_known,
-                awaits_v5_cleanup=device.id
-                in config_entry.data.get(PENDING_V5_CLEANUP_GATEWAY_IDS, ()),
-            )
+            for entity in _create_climate_entities(device, coordinator, is_known)
         ],
     )
 
@@ -133,8 +123,6 @@ def _create_climate_entities(
     device: DaikinOnectaDevice,
     coordinator: OnectaDataUpdateCoordinator,
     is_known: EntityIdChecker,
-    *,
-    awaits_v5_cleanup: bool = False,
 ) -> list[DaikinClimate]:
     """Create one climate entity for each Daikin zone.
 
@@ -144,10 +132,6 @@ def _create_climate_entities(
     water temperature, or leaving-water offset. These target types are control
     strategies, not additional zones. The zone's climate entity uses the primary
     target type; the other writable targets are number entities.
-
-    While the v5 cleanup of a gateway waits for it to come online, a zone
-    climate entity is not created when the cleanup will make the v5 climate
-    entity the user used the zone's one.
     """
     entities: list[DaikinClimate] = []
     for management_point in device.device.management_points_by_type("climateControl"):
@@ -160,12 +144,7 @@ def _create_climate_entities(
         unique_id = management_point_unique_id(
             device.id, management_point.embedded_id, setpoint_type
         )
-        if is_known(Platform.CLIMATE, unique_id) or (
-            awaits_v5_cleanup
-            and _awaits_v5_handover(
-                coordinator, device, management_point.embedded_id, unique_id
-            )
-        ):
+        if is_known(Platform.CLIMATE, unique_id):
             continue
         entities.append(
             DaikinClimate(
@@ -177,44 +156,6 @@ def _create_climate_entities(
             )
         )
     return entities
-
-
-def _awaits_v5_handover(
-    coordinator: OnectaDataUpdateCoordinator,
-    device: DaikinOnectaDevice,
-    embedded_id: str,
-    unique_id: str,
-) -> bool:
-    """Return whether a v5 climate entity of the zone will become its own.
-
-    That is the case when the zone has no climate entry yet and the account
-    has another climate entity of the zone enabled; see the v5 cleanup.
-    """
-    registry = er.async_get(coordinator.hass)
-    if registry.async_get_entity_id(Platform.CLIMATE.value, DOMAIN, unique_id):
-        return False
-    point = device.management_point(embedded_id)
-    climate_control = point.climate_control if point is not None else None
-    setpoint_types = CLIMATE_SETPOINT_TYPES | set(
-        climate_control.setpoint_types if climate_control is not None else ()
-    )
-    for setpoint_type in setpoint_types:
-        other_unique_id = management_point_unique_id(
-            device.id, embedded_id, setpoint_type
-        )
-        if other_unique_id == unique_id:
-            continue
-        entity_id = registry.async_get_entity_id(
-            Platform.CLIMATE.value, DOMAIN, other_unique_id
-        )
-        entry = registry.async_get(entity_id) if entity_id is not None else None
-        if (
-            entry is not None
-            and entry.disabled_by is None
-            and entry.config_entry_id == coordinator.config_entry.entry_id
-        ):
-            return True
-    return False
 
 
 class DaikinClimate(DaikinScheduleEntity, ClimateEntity):
