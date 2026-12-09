@@ -418,7 +418,7 @@ def _create_removed_entity_issue(
 ) -> None:
     """Tell the user an enabled entity was removed, and where it was used."""
     placeholders = {"entity_id": entry.entity_id}
-    if items := _references(hass, entry.entity_id):
+    if items := _references(hass, entry):
         translation_key = f"{translation_key}_used"
         placeholders["items"] = "\n".join(items)
     elif only_when_used:
@@ -437,15 +437,20 @@ def _create_removed_entity_issue(
     )
 
 
-def _references(hass: HomeAssistant, entity_id: str) -> list[str]:
-    """Return Markdown links to the automations and scripts using an entity."""
+def _references(hass: HomeAssistant, entry: er.RegistryEntry) -> list[str]:
+    """Return Markdown links to the automations and scripts using an entity.
+
+    Actions can target an entity by its registry ID instead of its entity ID,
+    and Home Assistant keeps that ID in the references, so look up both.
+    """
     registry = er.async_get(hass)
     items: list[str] = []
     for domain, find in (
         ("automation", automations_with_entity),
         ("script", scripts_with_entity),
     ):
-        for reference in sorted(find(hass, entity_id)):
+        references = {*find(hass, entry.entity_id), *find(hass, entry.id)}
+        for reference in sorted(references):
             state = hass.states.get(reference)
             name = state.name if state is not None else reference
             reference_entry = registry.async_get(reference)

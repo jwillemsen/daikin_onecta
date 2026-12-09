@@ -399,6 +399,53 @@ async def test_upgrade_enables_recreated_zone_climate_with_used_entity_id(
     assert entity_registry.async_get(deleted.entity_id) is None
 
 
+async def test_upgrade_reports_removal_when_entity_id_is_taken(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Keep the zone as it is when its new entity ID is already in use."""
+    gateway = _load_gateway_devices("altherma")[0]
+    climate_point = gateway.management_point("climateControlMainZone")
+    assert climate_point is not None
+    room_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "roomTemperature"
+    )
+    offset_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, LEAVING_WATER_OFFSET
+    )
+    zone = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        room_unique_id,
+        config_entry=config_entry,
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )
+    entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        offset_unique_id,
+        config_entry=config_entry,
+        suggested_object_id="altherma",
+    )
+    # A state without a registry entry still claims the entity ID
+    hass.states.async_set("climate.altherma", "heat")
+    hass.config_entries.async_update_entry(config_entry, minor_version=5)
+
+    await _async_setup_fixture(hass, config_entry, "altherma")
+
+    kept = entity_registry.async_get(zone.entity_id)
+    assert kept is not None
+    assert kept.disabled_by is er.RegistryEntryDisabler.USER
+    assert entity_registry.async_get("climate.altherma") is None
+    issue = issue_registry.async_get_issue(
+        DOMAIN, f"v5_removed_climate_{offset_unique_id}"
+    )
+    assert issue is not None
+    assert issue.translation_key == "climate_target_removed"
+
+
 async def test_upgrade_does_not_report_disabled_removed_entities(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
@@ -596,7 +643,37 @@ async def test_upgrade_reports_removed_entity_used_by_script(
                         "action": "water_heater.turn_off",
                         "target": {"entity_id": removed.entity_id},
                     },
-                }
+                },
+                # Targets the entity by its registry ID
+                "hot_water_on": {
+                    "alias": "Hot water on",
+                    "sequence": {
+                        "action": "water_heater.turn_on",
+                        "target": {"entity_id": removed.id},
+                    },
+                },
+                "both": {
+                    "alias": "Both",
+                    "sequence": {
+                        "action": "water_heater.turn_on",
+                        "target": {"entity_id": [removed.entity_id, removed.id]},
+                    },
+                },
+            }
+        },
+    )
+    # Without an ID, an automation has no editor page to link to
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": {
+                "alias": "Hot water at night",
+                "triggers": {"trigger": "event", "event_type": "test"},
+                "actions": {
+                    "action": "water_heater.turn_on",
+                    "target": {"entity_id": removed.entity_id},
+                },
             }
         },
     )
@@ -612,7 +689,12 @@ async def test_upgrade_reports_removed_entity_used_by_script(
     assert issue.translation_key == "entity_removed_used"
     assert issue.translation_placeholders == {
         "entity_id": removed.entity_id,
-        "items": "- [Hot water off](/config/script/edit/hot_water_off)",
+        "items": (
+            "- Hot water at night\n"
+            "- [Both](/config/script/edit/both)\n"
+            "- [Hot water off](/config/script/edit/hot_water_off)\n"
+            "- [Hot water on](/config/script/edit/hot_water_on)"
+        ),
     }
 
 
