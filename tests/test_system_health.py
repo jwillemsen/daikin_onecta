@@ -2,7 +2,6 @@
 
 from unittest.mock import MagicMock, PropertyMock, patch
 
-from daikin_onecta.client import ONECTA_API_URL
 from daikin_onecta.rate_limit import RateLimit
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
@@ -12,6 +11,7 @@ from syrupy.assertion import SnapshotAssertion
 
 from custom_components.daikin_onecta.const import DOMAIN, OAUTH2_AUTHORIZE
 from custom_components.daikin_onecta.system_health import (
+    API_HEALTH_URL,
     async_register,
     system_health_info,
 )
@@ -49,7 +49,7 @@ async def test_system_health_info(
         minute_limit=10, day_limit=200, minute_remaining=9, day_remaining=199
     )
 
-    aioclient_mock.get(ONECTA_API_URL, status=503)
+    aioclient_mock.get(API_HEALTH_URL, status=503)
     aioclient_mock.get(OAUTH2_AUTHORIZE, status=200)
     coordinator = config_entry.runtime_data
     cached_rate_limits = coordinator.rate_limits
@@ -99,7 +99,7 @@ async def test_system_health_reports_every_loaded_account(
     )
     entry_ids = [config_entry.entry_id, second_entry.entry_id]
 
-    aioclient_mock.get(ONECTA_API_URL, status=503)
+    aioclient_mock.get(API_HEALTH_URL, status=401)
     aioclient_mock.get(OAUTH2_AUTHORIZE, status=200)
     info = await system_health_info(hass)
 
