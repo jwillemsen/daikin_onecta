@@ -383,7 +383,12 @@ def _hand_over_climate_entries(
         )
         if zone_entity_id is not None:
             zone_entry = registry.async_get(zone_entity_id)
-            if zone_entry is None or zone_entry.disabled_by is None:
+            if (
+                zone_entry is None
+                or zone_entry.disabled_by is None
+                # Another account that shares the gateway owns it
+                or zone_entry.config_entry_id != entry.config_entry_id
+            ):
                 continue
             registry.async_remove(zone_entity_id)
         registry.async_update_entity(entry.entity_id, new_unique_id=zone_unique_id)

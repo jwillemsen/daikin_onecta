@@ -427,6 +427,57 @@ async def test_upgrade_enables_recreated_zone_climate_with_used_entity_id(
     assert entity_registry.async_get(deleted.entity_id) is None
 
 
+async def test_upgrade_keeps_zone_climate_of_other_account(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Leave the zone's climate entity of another account sharing the gateway."""
+    other_entry = MockConfigEntry(
+        domain=DOMAIN, title="Other account", unique_id="account-2"
+    )
+    other_entry.add_to_hass(hass)
+    gateway = _load_gateway_devices("altherma")[0]
+    climate_point = gateway.management_point("climateControlMainZone")
+    assert climate_point is not None
+    room_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "roomTemperature"
+    )
+    offset_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, LEAVING_WATER_OFFSET
+    )
+    other_zone = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        room_unique_id,
+        config_entry=other_entry,
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )
+    used = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        offset_unique_id,
+        config_entry=config_entry,
+        suggested_object_id="altherma",
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=5)
+
+    await _async_setup_fixture(hass, config_entry, "altherma")
+
+    kept = entity_registry.async_get(other_zone.entity_id)
+    assert kept is not None
+    assert kept.id == other_zone.id
+    assert kept.config_entry_id == other_entry.entry_id
+    assert kept.disabled_by is er.RegistryEntryDisabler.USER
+    assert entity_registry.async_get(used.entity_id) is None
+    issue = issue_registry.async_get_issue(
+        DOMAIN, f"v5_removed_climate_{offset_unique_id}"
+    )
+    assert issue is not None
+    assert issue.translation_key == "climate_target_removed"
+
+
 async def test_upgrade_does_not_report_disabled_removed_entities(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
