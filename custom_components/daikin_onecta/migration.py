@@ -2,11 +2,18 @@
 
 from collections import defaultdict
 from collections.abc import Iterable
+from dataclasses import dataclass
 
+from homeassistant.components.automation import automations_with_entity
+from homeassistant.components.script import scripts_with_entity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.core import HomeAssistant, split_entity_id
+from homeassistant.helpers import (
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from homeassistant.helpers.device_registry import (
     CONNECTION_NETWORK_MAC,
     ChildDeviceEntry,
@@ -16,6 +23,7 @@ from homeassistant.helpers.device_registry import (
 from daikin_onecta.models import GatewayDevice
 
 from .const import (
+    CLIMATE_SETPOINT_PRIORITY,
     CLIMATE_SETPOINT_TYPES,
     DOMAIN,
     ENERGY_AGGREGATE_PERIODS,
@@ -25,11 +33,16 @@ from .const import (
 from .device import DaikinOnectaDevice
 from .discovery import (
     has_firmware_update_entity,
+    has_setpoint_number,
     has_water_heater_control,
     primary_climate_setpoint,
     scalar_platform_for_point,
 )
 from .utils import management_point_unique_id
+
+UPGRADE_NOTES_URL = (
+    "https://github.com/jwillemsen/daikin_onecta#upgrading-from-version-5"
+)
 
 
 def legacy_gateway_ids_for_cleanup(
@@ -201,13 +214,29 @@ def migrate_legacy_registry_entries(
     _migrate_entity_unique_ids(hass, config_entry, devices)
 
 
+@dataclass(frozen=True, kw_only=True)
+class _ClimateTarget:
+    """A climate target of a zone that no longer has its own climate entity."""
+
+    zone_unique_id: str
+    setpoint_type: str
+    is_number: bool
+
+
 def remove_obsolete_v5_entities(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
     devices: dict[str, DaikinOnectaDevice],
 ) -> None:
-    """Remove entries of earlier releases that are now exposed differently, once."""
-    obsolete: set[tuple[str, str]] = set()
+    """Remove entries of earlier releases that are now exposed differently, once.
+
+    A removed entity that was enabled gets a repair issue, so its user learns
+    what replaced it and which automations and scripts use it. When the zone's
+    climate entity is missing or disabled, it takes over the entity ID of the
+    removed climate entity the user had enabled, so its HVAC mode and power
+    keep working under that ID.
+    """
+    obsolete: dict[tuple[str, str], _ClimateTarget | None] = {}
     scalar_domains = {
         Platform.BINARY_SENSOR.value,
         Platform.SENSOR.value,
@@ -217,22 +246,22 @@ def remove_obsolete_v5_entities(
     for device in devices.values():
         for point in device.device.management_points:
             if point.firmware is not None and not has_firmware_update_entity(point):
-                obsolete.add(
+                obsolete[
                     (
                         Platform.UPDATE.value,
                         management_point_unique_id(
                             device.id, point.embedded_id, "firmware"
                         ),
                     )
-                )
+                ] = None
 
             if not has_water_heater_control(point):
-                obsolete.add(
+                obsolete[
                     (
                         Platform.WATER_HEATER.value,
                         management_point_unique_id(device.id, point.embedded_id),
                     )
-                )
+                ] = None
 
             climate_control = point.climate_control
             if climate_control is not None:
@@ -240,25 +269,39 @@ def remove_obsolete_v5_entities(
                 # calculated ones that v6 exposes as sensors.
                 obsolete.update(
                     (
-                        Platform.CLIMATE.value,
-                        management_point_unique_id(
-                            device.id, point.embedded_id, setpoint_type
+                        (
+                            Platform.CLIMATE.value,
+                            management_point_unique_id(
+                                device.id, point.embedded_id, setpoint_type
+                            ),
                         ),
+                        None,
                     )
                     for setpoint_type in climate_control.setpoint_types
                     if setpoint_type not in CLIMATE_SETPOINT_TYPES
                 )
-            if climate_control is not None:
                 # A zone has one climate entity, for its primary target. Earlier
                 # releases created one for every target type of the zone. Also
                 # remove targets that Daikin no longer advertises, for example
                 # after the installer changed the control mode.
                 if (primary := primary_climate_setpoint(climate_control)) is not None:
+                    zone_unique_id = management_point_unique_id(
+                        device.id, point.embedded_id, primary
+                    )
                     obsolete.update(
                         (
-                            Platform.CLIMATE.value,
-                            management_point_unique_id(
-                                device.id, point.embedded_id, setpoint_type
+                            (
+                                Platform.CLIMATE.value,
+                                management_point_unique_id(
+                                    device.id, point.embedded_id, setpoint_type
+                                ),
+                            ),
+                            _ClimateTarget(
+                                zone_unique_id=zone_unique_id,
+                                setpoint_type=setpoint_type,
+                                is_number=has_setpoint_number(
+                                    climate_control, setpoint_type
+                                ),
                             ),
                         )
                         for setpoint_type in CLIMATE_SETPOINT_TYPES - {primary}
@@ -273,15 +316,128 @@ def remove_obsolete_v5_entities(
                     device.id, point.embedded_id, name
                 )
                 obsolete.update(
-                    (domain, unique_id)
+                    ((domain, unique_id), None)
                     for domain in scalar_domains
                     if domain != expected_domain
                 )
 
     registry = er.async_get(hass)
-    for entry in er.async_entries_for_config_entry(registry, config_entry.entry_id):
-        if entry.platform == DOMAIN and (entry.domain, entry.unique_id) in obsolete:
-            registry.async_remove(entry.entity_id)
+    removed = [
+        entry
+        for entry in er.async_entries_for_config_entry(registry, config_entry.entry_id)
+        if entry.platform == DOMAIN and (entry.domain, entry.unique_id) in obsolete
+    ]
+    for entry in removed:
+        registry.async_remove(entry.entity_id)
+
+    used = [entry for entry in removed if entry.disabled_by is None]
+    taken_over = _hand_over_climate_entity_ids(hass, config_entry, used, obsolete)
+    for entry in used:
+        target = obsolete[(entry.domain, entry.unique_id)]
+        if entry.entity_id in taken_over:
+            translation_key = "climate_target_moved"
+        elif target is not None and target.is_number:
+            translation_key = "climate_target_removed"
+        else:
+            translation_key = "entity_removed"
+        _create_removed_entity_issue(hass, config_entry, entry, translation_key)
+
+
+def _hand_over_climate_entity_ids(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    removed: list[er.RegistryEntry],
+    obsolete: dict[tuple[str, str], _ClimateTarget | None],
+) -> set[str]:
+    """Give a removed, enabled climate entity ID to its zone's climate entity.
+
+    Only when the zone's climate entity is missing or disabled, because the user
+    then used the removed one to control the zone. Return the moved entity IDs.
+    """
+    registry = er.async_get(hass)
+    priority = {
+        setpoint_type: index
+        for index, setpoint_type in enumerate(CLIMATE_SETPOINT_PRIORITY)
+    }
+    candidates: dict[str, tuple[int, er.RegistryEntry]] = {}
+    for entry in removed:
+        target = obsolete[(entry.domain, entry.unique_id)]
+        if target is None:
+            continue
+        rank = priority.get(target.setpoint_type, len(priority))
+        current = candidates.get(target.zone_unique_id)
+        if current is None or rank < current[0]:
+            candidates[target.zone_unique_id] = (rank, entry)
+
+    moved: set[str] = set()
+    for zone_unique_id, (_, entry) in candidates.items():
+        zone_entity_id = registry.async_get_entity_id(
+            Platform.CLIMATE.value, DOMAIN, zone_unique_id
+        )
+        if zone_entity_id is None:
+            registry.async_get_or_create(
+                Platform.CLIMATE.value,
+                DOMAIN,
+                zone_unique_id,
+                config_entry=config_entry,
+                device_id=entry.device_id,
+                suggested_object_id=split_entity_id(entry.entity_id)[1],
+            )
+        else:
+            zone_entry = registry.async_get(zone_entity_id)
+            if zone_entry is None or zone_entry.disabled_by is None:
+                continue
+            registry.async_update_entity(
+                zone_entity_id, new_entity_id=entry.entity_id, disabled_by=None
+            )
+        moved.add(entry.entity_id)
+    return moved
+
+
+def _create_removed_entity_issue(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    entry: er.RegistryEntry,
+    translation_key: str,
+) -> None:
+    """Tell the user an enabled entity was removed, and where it was used."""
+    placeholders = {"entity_id": entry.entity_id}
+    if items := _references(hass, entry.entity_id):
+        translation_key = f"{translation_key}_used"
+        placeholders["items"] = "\n".join(items)
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        f"v5_removed_{entry.domain}_{entry.unique_id}",
+        config_entry_id=config_entry.entry_id,
+        is_fixable=False,
+        is_persistent=True,
+        learn_more_url=UPGRADE_NOTES_URL,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=translation_key,
+        translation_placeholders=placeholders,
+    )
+
+
+def _references(hass: HomeAssistant, entity_id: str) -> list[str]:
+    """Return Markdown links to the automations and scripts using an entity."""
+    registry = er.async_get(hass)
+    items: list[str] = []
+    for domain, find in (
+        ("automation", automations_with_entity),
+        ("script", scripts_with_entity),
+    ):
+        for reference in sorted(find(hass, entity_id)):
+            state = hass.states.get(reference)
+            name = state.name if state is not None else reference
+            reference_entry = registry.async_get(reference)
+            if reference_entry is not None and reference_entry.unique_id:
+                items.append(
+                    f"- [{name}](/config/{domain}/edit/{reference_entry.unique_id})"
+                )
+            else:
+                items.append(f"- {name}")
+    return items
 
 
 def is_missing_v5_management_points(

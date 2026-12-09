@@ -673,6 +673,32 @@
       "message": "Kunne ikkje slå på {device}"
     }
   },
+  "issues": {
+    "climate_target_moved": {
+      "title": "{entity_id} er no klimaentiteten til sona",
+      "description": "Versjon 6 har éin klimaentitet per sone. Den separate klimaentiteten `{entity_id}` er fjerna, og entitets-ID-en er flytt til klimaentiteten til sona, som er slått på. HVAC-modus og av/på fungerer framleis. Temperaturen han stilte inn er no ein talentitet på same eininga; endra han med `number.set_value` i staden for `climate.set_temperature`. Kontroller automasjonar, skript og dashbord som brukar han."
+    },
+    "climate_target_moved_used": {
+      "title": "{entity_id} er no klimaentiteten til sona",
+      "description": "Versjon 6 har éin klimaentitet per sone. Den separate klimaentiteten `{entity_id}` er fjerna, og entitets-ID-en er flytt til klimaentiteten til sona, som er slått på. HVAC-modus og av/på fungerer framleis. Temperaturen han stilte inn er no ein talentitet på same eininga; endra han med `number.set_value` i staden for `climate.set_temperature`. Desse automasjonane og skripta brukar han:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har éin klimaentitet per sone, difor er den separate klimaentiteten `{entity_id}` fjerna. Temperaturen han stilte inn er no ein talentitet på same eininga; endra han med `number.set_value`. HVAC-modus og av/på finst på klimaentiteten til sona. Kontroller automasjonar, skript og dashbord som brukar han."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har éin klimaentitet per sone, difor er den separate klimaentiteten `{entity_id}` fjerna. Temperaturen han stilte inn er no ein talentitet på same eininga; endra han med `number.set_value`. HVAC-modus og av/på finst på klimaentiteten til sona. Desse automasjonane og skripta brukar han:\n\n{items}"
+    },
+    "entity_removed": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har fjerna `{entity_id}`: ein annan entitet på same eininga leverer han no, eller han er ikkje lenger støtta. Kontroller automasjonar, skript og dashbord som brukar han."
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har fjerna `{entity_id}`: ein annan entitet på same eininga leverer han no, eller han er ikkje lenger støtta. Desse automasjonane og skripta brukar han:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

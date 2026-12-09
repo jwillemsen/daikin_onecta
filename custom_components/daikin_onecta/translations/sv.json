@@ -673,6 +673,32 @@
       "message": "Det gick inte att slå på {device}"
     }
   },
+  "issues": {
+    "climate_target_moved": {
+      "title": "{entity_id} är nu zonens klimatentitet",
+      "description": "Version 6 har en klimatentitet per zon. Den separata klimatentiteten `{entity_id}` har tagits bort och dess entitets-ID har flyttats till zonens klimatentitet, som har aktiverats. HVAC-läge och på/av fungerar som förut. Temperaturen den ställde in är nu en nummerentitet på samma enhet; ändra den med `number.set_value` i stället för `climate.set_temperature`. Kontrollera automationer, skript och instrumentpaneler som använder den."
+    },
+    "climate_target_moved_used": {
+      "title": "{entity_id} är nu zonens klimatentitet",
+      "description": "Version 6 har en klimatentitet per zon. Den separata klimatentiteten `{entity_id}` har tagits bort och dess entitets-ID har flyttats till zonens klimatentitet, som har aktiverats. HVAC-läge och på/av fungerar som förut. Temperaturen den ställde in är nu en nummerentitet på samma enhet; ändra den med `number.set_value` i stället för `climate.set_temperature`. Dessa automationer och skript använder den:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har en klimatentitet per zon, därför har den separata klimatentiteten `{entity_id}` tagits bort. Temperaturen den ställde in är nu en nummerentitet på samma enhet; ändra den med `number.set_value`. HVAC-läge och på/av finns på zonens klimatentitet. Kontrollera automationer, skript och instrumentpaneler som använder den."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har en klimatentitet per zon, därför har den separata klimatentiteten `{entity_id}` tagits bort. Temperaturen den ställde in är nu en nummerentitet på samma enhet; ändra den med `number.set_value`. HVAC-läge och på/av finns på zonens klimatentitet. Dessa automationer och skript använder den:\n\n{items}"
+    },
+    "entity_removed": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har tagit bort `{entity_id}`: en annan entitet på samma enhet tillhandahåller den nu, eller så stöds den inte längre. Kontrollera automationer, skript och instrumentpaneler som använder den."
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har tagit bort `{entity_id}`: en annan entitet på samma enhet tillhandahåller den nu, eller så stöds den inte längre. Dessa automationer och skript använder den:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

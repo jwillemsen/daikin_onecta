@@ -147,6 +147,14 @@ registry entries for gateways that are present. Gateways that are temporarily
 offline remain queued for cleanup until they return, so their entities are not
 removed based on incomplete cloud data.
 
+Each removed entity that was enabled gets a repair issue under **Settings →
+Repairs**. It says what replaces the entity and lists the automations and
+scripts that use it. When the zone's climate entity was disabled while you used
+another climate entity of the zone, for example the leaving-water offset, the
+zone's climate entity is enabled and takes over that entity ID. HVAC mode and
+on/off keep working through it; the offset is set with `number.set_value` on
+the offset number entity.
+
 ## Climate zones and leaving-water targets
 
 A Daikin climate zone, such as the main zone of an Altherma, can advertise more

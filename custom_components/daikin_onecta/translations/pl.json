@@ -673,6 +673,32 @@
       "message": "Nie udało się włączyć {device}"
     }
   },
+  "issues": {
+    "climate_target_moved": {
+      "title": "{entity_id} jest teraz encją klimatu strefy",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę. Osobna encja klimatu `{entity_id}` została usunięta, a jej identyfikator encji przeniesiono do encji klimatu strefy, która została włączona. Tryb HVAC oraz włączanie/wyłączanie nadal działają. Temperatura, którą ustawiała, jest teraz encją liczbową tego samego urządzenia; zmieniaj ją za pomocą `number.set_value` zamiast `climate.set_temperature`. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."
+    },
+    "climate_target_moved_used": {
+      "title": "{entity_id} jest teraz encją klimatu strefy",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę. Osobna encja klimatu `{entity_id}` została usunięta, a jej identyfikator encji przeniesiono do encji klimatu strefy, która została włączona. Tryb HVAC oraz włączanie/wyłączanie nadal działają. Temperatura, którą ustawiała, jest teraz encją liczbową tego samego urządzenia; zmieniaj ją za pomocą `number.set_value` zamiast `climate.set_temperature`. Tych automatyzacji i skryptów jej używają:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę, dlatego osobna encja klimatu `{entity_id}` została usunięta. Temperatura, którą ustawiała, jest teraz encją liczbową tego samego urządzenia; zmieniaj ją za pomocą `number.set_value`. Tryb HVAC oraz włączanie/wyłączanie są w encji klimatu strefy. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."
+    },
+    "climate_target_removed_used": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę, dlatego osobna encja klimatu `{entity_id}` została usunięta. Temperatura, którą ustawiała, jest teraz encją liczbową tego samego urządzenia; zmieniaj ją za pomocą `number.set_value`. Tryb HVAC oraz włączanie/wyłączanie są w encji klimatu strefy. Tych automatyzacji i skryptów jej używają:\n\n{items}"
+    },
+    "entity_removed": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 usunęła `{entity_id}`: zapewnia to teraz inna encja tego samego urządzenia albo nie jest to już obsługiwane. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."
+    },
+    "entity_removed_used": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 usunęła `{entity_id}`: zapewnia to teraz inna encja tego samego urządzenia albo nie jest to już obsługiwane. Tych automatyzacji i skryptów jej używają:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

@@ -16,6 +16,8 @@ from .const import (
     CLIMATE_SETPOINT_PRIORITY,
     CLIMATE_SETPOINT_TYPES,
     ENERGY_AGGREGATE_PERIODS,
+    LEAVING_WATER_OFFSET,
+    LEAVING_WATER_TEMPERATURE,
     SENSOR_KEYS,
     SWITCH_KEYS,
 )
@@ -46,6 +48,24 @@ def has_settable_setpoint(climate_control: ClimateControl, setpoint_type: str) -
         and setpoint.settable
         for mode in temperature_control.value.operation_modes.values()
     )
+
+
+def has_setpoint_number(climate_control: ClimateControl, setpoint_type: str) -> bool:
+    """Return whether a target of the zone is a number entity.
+
+    The leaving-water offset is always a number. The absolute leaving-water
+    target is one when the zone's climate entity uses another target, such as
+    the room temperature, and a mode can write it, such as fixed cooling.
+    """
+    if setpoint_type == LEAVING_WATER_OFFSET:
+        return LEAVING_WATER_OFFSET in climate_control.setpoint_types
+    if setpoint_type == LEAVING_WATER_TEMPERATURE:
+        return primary_climate_setpoint(
+            climate_control
+        ) != LEAVING_WATER_TEMPERATURE and has_settable_setpoint(
+            climate_control, LEAVING_WATER_TEMPERATURE
+        )
+    return False
 
 
 def has_firmware_update_entity(point: ManagementPoint) -> bool:

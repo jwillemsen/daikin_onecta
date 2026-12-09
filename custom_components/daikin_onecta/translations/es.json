@@ -673,6 +673,32 @@
       "message": "No se ha podido encender {device}"
     }
   },
+  "issues": {
+    "climate_target_moved": {
+      "title": "{entity_id} es ahora la entidad de clima de la zona",
+      "description": "La versión 6 tiene una entidad de clima por zona. La entidad de clima independiente `{entity_id}` se ha eliminado y su ID de entidad se ha trasladado a la entidad de clima de la zona, que se ha habilitado. El modo HVAC y el encendido/apagado siguen funcionando. La temperatura que ajustaba es ahora una entidad numérica del mismo dispositivo; cámbiala con `number.set_value` en lugar de `climate.set_temperature`. Revisa las automatizaciones, scripts y paneles que la usan."
+    },
+    "climate_target_moved_used": {
+      "title": "{entity_id} es ahora la entidad de clima de la zona",
+      "description": "La versión 6 tiene una entidad de clima por zona. La entidad de clima independiente `{entity_id}` se ha eliminado y su ID de entidad se ha trasladado a la entidad de clima de la zona, que se ha habilitado. El modo HVAC y el encendido/apagado siguen funcionando. La temperatura que ajustaba es ahora una entidad numérica del mismo dispositivo; cámbiala con `number.set_value` en lugar de `climate.set_temperature`. Estas automatizaciones y scripts la usan:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} se ha eliminado",
+      "description": "La versión 6 tiene una entidad de clima por zona, por eso se ha eliminado la entidad de clima independiente `{entity_id}`. La temperatura que ajustaba es ahora una entidad numérica del mismo dispositivo; cámbiala con `number.set_value`. El modo HVAC y el encendido/apagado están en la entidad de clima de la zona. Revisa las automatizaciones, scripts y paneles que la usan."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} se ha eliminado",
+      "description": "La versión 6 tiene una entidad de clima por zona, por eso se ha eliminado la entidad de clima independiente `{entity_id}`. La temperatura que ajustaba es ahora una entidad numérica del mismo dispositivo; cámbiala con `number.set_value`. El modo HVAC y el encendido/apagado están en la entidad de clima de la zona. Estas automatizaciones y scripts la usan:\n\n{items}"
+    },
+    "entity_removed": {
+      "title": "{entity_id} se ha eliminado",
+      "description": "La versión 6 ha eliminado `{entity_id}`: ahora la proporciona otra entidad del mismo dispositivo o ya no es compatible. Revisa las automatizaciones, scripts y paneles que la usan."
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} se ha eliminado",
+      "description": "La versión 6 ha eliminado `{entity_id}`: ahora la proporciona otra entidad del mismo dispositivo o ya no es compatible. Estas automatizaciones y scripts la usan:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

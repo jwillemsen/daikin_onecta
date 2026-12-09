@@ -673,6 +673,32 @@
       "message": "Failed to turn on {device}"
     }
   },
+  "issues": {
+    "climate_target_moved": {
+      "title": "{entity_id} is now the zone's climate entity",
+      "description": "Version 6 has one climate entity per zone. The separate climate entity `{entity_id}` was removed and its entity ID moved to the zone's climate entity, which was enabled. HVAC mode and on/off keep working. The temperature it set is now a number entity of the same device; change it with `number.set_value` instead of `climate.set_temperature`. Check the automations, scripts and dashboards that use it."
+    },
+    "climate_target_moved_used": {
+      "title": "{entity_id} is now the zone's climate entity",
+      "description": "Version 6 has one climate entity per zone. The separate climate entity `{entity_id}` was removed and its entity ID moved to the zone's climate entity, which was enabled. HVAC mode and on/off keep working. The temperature it set is now a number entity of the same device; change it with `number.set_value` instead of `climate.set_temperature`. These automations and scripts use it:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} was removed",
+      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. The temperature it set is now a number entity of the same device; change it with `number.set_value`. HVAC mode and on/off are on the zone's climate entity. Check the automations, scripts and dashboards that use it."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} was removed",
+      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. The temperature it set is now a number entity of the same device; change it with `number.set_value`. HVAC mode and on/off are on the zone's climate entity. These automations and scripts use it:\n\n{items}"
+    },
+    "entity_removed": {
+      "title": "{entity_id} was removed",
+      "description": "Version 6 removed `{entity_id}`: another entity of the same device now provides it, or it is no longer supported. Check the automations, scripts and dashboards that use it."
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} was removed",
+      "description": "Version 6 removed `{entity_id}`: another entity of the same device now provides it, or it is no longer supported. These automations and scripts use it:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {
