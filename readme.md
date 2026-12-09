@@ -152,6 +152,12 @@ gets a repair issue under **Settings → Repairs**. It says what replaces the
 entity and lists the automations and scripts that use it. Other removed entities
 only get a repair issue when an automation or script uses them.
 
+The repair only lists the references Home Assistant can detect: automations and
+scripts that target the entity by its entity ID or registry ID. Templates such
+as `{{ states('water_heater.…') }}`, device actions and dashboards are not
+detected, so a removed entity used only there gets no repair issue. Check them
+yourself after the upgrade.
+
 HVAC mode and on/off are on the zone's climate entity; enable it when it is
 disabled. A removed target that can still be changed, such as the leaving-water
 offset, is a number entity of the same device, set with `number.set_value`. The
