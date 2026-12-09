@@ -11,6 +11,10 @@ from daikin_onecta.client import ONECTA_API_URL
 from .const import DOMAIN, OAUTH2_AUTHORIZE
 from .coordinator import DaikinOnectaConfigEntry
 
+# The API root does not answer, so probe an endpoint (#935). The request carries
+# no token, so it is not an account request; Daikin quickly answers it with 401.
+API_HEALTH_URL = f"{ONECTA_API_URL}/v1/gateway-devices"
+
 
 def _entry_info(config_entry: DaikinOnectaConfigEntry) -> dict[str, Any]:
     """Return locally cached health data for an account entry."""
@@ -56,7 +60,7 @@ async def system_health_info(hass: HomeAssistant) -> dict[str, Any]:
         return {}
 
     info: dict[str, Any] = {
-        "api_status": system_health.async_check_can_reach_url(hass, ONECTA_API_URL),
+        "api_status": system_health.async_check_can_reach_url(hass, API_HEALTH_URL),
         "oauth2_status": system_health.async_check_can_reach_url(
             hass, OAUTH2_AUTHORIZE
         ),
