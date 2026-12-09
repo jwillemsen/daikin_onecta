@@ -230,7 +230,7 @@ def remove_obsolete_v5_entities(
 ) -> None:
     """Remove entries of earlier releases that are now exposed differently, once.
 
-    A removed climate target that was enabled gets a repair issue, so its user
+    A removed climate entity that was enabled gets a repair issue, so its user
     learns what replaced it and which automations and scripts use it. Other
     removed entities only get one when an automation or script uses them. When
     the zone's
@@ -267,46 +267,43 @@ def remove_obsolete_v5_entities(
 
             climate_control = point.climate_control
             if climate_control is not None:
-                # v5 created a climate entity for every setpoint type, including
-                # calculated ones that v6 exposes as sensors.
-                obsolete.update(
-                    (
+                # A zone has one climate entity, for its primary target. v5
+                # created one for every target type of the zone, including
+                # calculated ones that v6 exposes as sensors. Also remove targets
+                # that Daikin no longer advertises, for example after the
+                # installer changed the control mode.
+                primary = primary_climate_setpoint(climate_control)
+                zone_unique_id = (
+                    management_point_unique_id(device.id, point.embedded_id, primary)
+                    if primary is not None
+                    else None
+                )
+                calculated = {
+                    setpoint_type
+                    for setpoint_type in climate_control.setpoint_types
+                    if setpoint_type not in CLIMATE_SETPOINT_TYPES
+                }
+                secondary = (
+                    CLIMATE_SETPOINT_TYPES - {primary} if primary is not None else set()
+                )
+                for setpoint_type in calculated | secondary:
+                    obsolete[
                         (
                             Platform.CLIMATE.value,
                             management_point_unique_id(
                                 device.id, point.embedded_id, setpoint_type
                             ),
-                        ),
-                        None,
-                    )
-                    for setpoint_type in climate_control.setpoint_types
-                    if setpoint_type not in CLIMATE_SETPOINT_TYPES
-                )
-                # A zone has one climate entity, for its primary target. Earlier
-                # releases created one for every target type of the zone. Also
-                # remove targets that Daikin no longer advertises, for example
-                # after the installer changed the control mode.
-                if (primary := primary_climate_setpoint(climate_control)) is not None:
-                    zone_unique_id = management_point_unique_id(
-                        device.id, point.embedded_id, primary
-                    )
-                    obsolete.update(
-                        (
-                            (
-                                Platform.CLIMATE.value,
-                                management_point_unique_id(
-                                    device.id, point.embedded_id, setpoint_type
-                                ),
-                            ),
-                            _ClimateTarget(
-                                zone_unique_id=zone_unique_id,
-                                setpoint_type=setpoint_type,
-                                is_number=has_setpoint_number(
-                                    climate_control, setpoint_type
-                                ),
+                        )
+                    ] = (
+                        _ClimateTarget(
+                            zone_unique_id=zone_unique_id,
+                            setpoint_type=setpoint_type,
+                            is_number=has_setpoint_number(
+                                climate_control, setpoint_type
                             ),
                         )
-                        for setpoint_type in CLIMATE_SETPOINT_TYPES - {primary}
+                        if zone_unique_id is not None
+                        else None
                     )
 
             for name in point.scalar_characteristics():
@@ -336,19 +333,20 @@ def remove_obsolete_v5_entities(
     taken_over = _hand_over_climate_entity_ids(hass, config_entry, used, obsolete)
     for entry in used:
         target = obsolete[(entry.domain, entry.unique_id)]
-        if entry.entity_id in taken_over:
-            translation_key = "climate_target_moved"
-        elif target is not None and target.is_number:
-            translation_key = "climate_target_removed"
-        else:
+        if target is None:
             # Other removals only matter where something still refers to them
-            translation_key = "entity_removed"
+            _create_removed_entity_issue(
+                hass, config_entry, entry, "entity_removed", only_when_used=True
+            )
+            continue
+        kind = "target" if target.is_number else "entity"
+        change = "moved" if entry.entity_id in taken_over else "removed"
         _create_removed_entity_issue(
             hass,
             config_entry,
             entry,
-            translation_key,
-            only_when_used=translation_key == "entity_removed",
+            f"climate_{kind}_{change}",
+            only_when_used=False,
         )
 
 
@@ -384,21 +382,28 @@ def _hand_over_climate_entity_ids(
             Platform.CLIMATE.value, DOMAIN, zone_unique_id
         )
         if zone_entity_id is None:
-            registry.async_get_or_create(
+            # Recreating a deleted entry restores its old entity ID and
+            # disabled state, and new entries can be disabled by preference,
+            # so set both after creating it.
+            zone_entity_id = registry.async_get_or_create(
                 Platform.CLIMATE.value,
                 DOMAIN,
                 zone_unique_id,
                 config_entry=config_entry,
                 device_id=entry.device_id,
                 suggested_object_id=split_entity_id(entry.entity_id)[1],
-            )
-        else:
-            zone_entry = registry.async_get(zone_entity_id)
-            if zone_entry is None or zone_entry.disabled_by is None:
-                continue
+            ).entity_id
+        elif (
+            zone_entry := registry.async_get(zone_entity_id)
+        ) is None or zone_entry.disabled_by is None:
+            continue
+        try:
             registry.async_update_entity(
                 zone_entity_id, new_entity_id=entry.entity_id, disabled_by=None
             )
+        except ValueError:
+            # Another entity took the ID meanwhile; report a plain removal
+            continue
         moved.add(entry.entity_id)
     return moved
 

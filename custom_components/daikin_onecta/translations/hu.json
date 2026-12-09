@@ -674,13 +674,29 @@
     }
   },
   "issues": {
+    "climate_entity_moved": {
+      "title": "A(z) {entity_id} mostantól a zóna klímaentitása",
+      "description": "A 6-os verzióban zónánként egy klímaentitás van. A különálló `{entity_id}` klímaentitás eltávolításra került, az entitásazonosítója pedig átkerült a zóna klímaentitására, amely engedélyezve lett. A HVAC mód és a be/ki kapcsolás továbbra is működik. Ellenőrizd az ezt használó automatizálásokat, szkripteket és irányítópultokat."
+    },
+    "climate_entity_moved_used": {
+      "title": "A(z) {entity_id} mostantól a zóna klímaentitása",
+      "description": "A 6-os verzióban zónánként egy klímaentitás van. A különálló `{entity_id}` klímaentitás eltávolításra került, az entitásazonosítója pedig átkerült a zóna klímaentitására, amely engedélyezve lett. A HVAC mód és a be/ki kapcsolás továbbra is működik. Ezek az automatizálások és szkriptek használják:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "A(z) {entity_id} eltávolításra került",
+      "description": "A 6-os verzióban zónánként egy klímaentitás van, ezért a különálló `{entity_id}` klímaentitás eltávolításra került. A HVAC mód és a be/ki kapcsolás a zóna klímaentitásán érhető el. Ellenőrizd az ezt használó automatizálásokat, szkripteket és irányítópultokat."
+    },
+    "climate_entity_removed_used": {
+      "title": "A(z) {entity_id} eltávolításra került",
+      "description": "A 6-os verzióban zónánként egy klímaentitás van, ezért a különálló `{entity_id}` klímaentitás eltávolításra került. A HVAC mód és a be/ki kapcsolás a zóna klímaentitásán érhető el. Ezek az automatizálások és szkriptek használják:\n\n{items}"
+    },
     "climate_target_moved": {
       "title": "A(z) {entity_id} mostantól a zóna klímaentitása",
-      "description": "A 6-os verzióban zónánként egy klímaentitás van. A különálló `{entity_id}` klímaentitás eltávolításra került, az entitásazonosítója pedig átkerült a zóna klímaentitására, amely be lett kapcsolva. A HVAC mód és a be/ki kapcsolás továbbra is működik. Az általa beállított hőmérséklet mostantól ugyanannak az eszköznek egy szám entitása; a `climate.set_temperature` helyett a `number.set_value` szolgáltatással módosítsd. Ellenőrizd az ezt használó automatizálásokat, szkripteket és irányítópultokat."
+      "description": "A 6-os verzióban zónánként egy klímaentitás van. A különálló `{entity_id}` klímaentitás eltávolításra került, az entitásazonosítója pedig átkerült a zóna klímaentitására, amely engedélyezve lett. A HVAC mód és a be/ki kapcsolás továbbra is működik. Az általa beállított hőmérséklet mostantól ugyanannak az eszköznek egy szám entitása; a `climate.set_temperature` helyett a `number.set_value` szolgáltatással módosítsd. Ellenőrizd az ezt használó automatizálásokat, szkripteket és irányítópultokat."
     },
     "climate_target_moved_used": {
       "title": "A(z) {entity_id} mostantól a zóna klímaentitása",
-      "description": "A 6-os verzióban zónánként egy klímaentitás van. A különálló `{entity_id}` klímaentitás eltávolításra került, az entitásazonosítója pedig átkerült a zóna klímaentitására, amely be lett kapcsolva. A HVAC mód és a be/ki kapcsolás továbbra is működik. Az általa beállított hőmérséklet mostantól ugyanannak az eszköznek egy szám entitása; a `climate.set_temperature` helyett a `number.set_value` szolgáltatással módosítsd. Ezek az automatizálások és szkriptek használják:\n\n{items}"
+      "description": "A 6-os verzióban zónánként egy klímaentitás van. A különálló `{entity_id}` klímaentitás eltávolításra került, az entitásazonosítója pedig átkerült a zóna klímaentitására, amely engedélyezve lett. A HVAC mód és a be/ki kapcsolás továbbra is működik. Az általa beállított hőmérséklet mostantól ugyanannak az eszköznek egy szám entitása; a `climate.set_temperature` helyett a `number.set_value` szolgáltatással módosítsd. Ezek az automatizálások és szkriptek használják:\n\n{items}"
     },
     "climate_target_removed": {
       "title": "A(z) {entity_id} eltávolításra került",

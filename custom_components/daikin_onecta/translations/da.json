@@ -674,6 +674,22 @@
     }
   },
   "issues": {
+    "climate_entity_moved": {
+      "title": "{entity_id} er nu zonens klimaenhed",
+      "description": "Version 6 har én klimaenhed pr. zone. Den separate klimaenhed `{entity_id}` er fjernet, og dens enheds-ID er flyttet til zonens klimaenhed, som er aktiveret. HVAC-tilstand og tænd/sluk virker fortsat. Kontrollér de automatiseringer, scripts og dashboards, der bruger den."
+    },
+    "climate_entity_moved_used": {
+      "title": "{entity_id} er nu zonens klimaenhed",
+      "description": "Version 6 har én klimaenhed pr. zone. Den separate klimaenhed `{entity_id}` er fjernet, og dens enheds-ID er flyttet til zonens klimaenhed, som er aktiveret. HVAC-tilstand og tænd/sluk virker fortsat. Disse automatiseringer og scripts bruger den:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} er fjernet",
+      "description": "Version 6 har én klimaenhed pr. zone, derfor er den separate klimaenhed `{entity_id}` fjernet. HVAC-tilstand og tænd/sluk findes på zonens klimaenhed. Kontrollér de automatiseringer, scripts og dashboards, der bruger den."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} er fjernet",
+      "description": "Version 6 har én klimaenhed pr. zone, derfor er den separate klimaenhed `{entity_id}` fjernet. HVAC-tilstand og tænd/sluk findes på zonens klimaenhed. Disse automatiseringer og scripts bruger den:\n\n{items}"
+    },
     "climate_target_moved": {
       "title": "{entity_id} er nu zonens klimaenhed",
       "description": "Version 6 har én klimaenhed pr. zone. Den separate klimaenhed `{entity_id}` er fjernet, og dens enheds-ID er flyttet til zonens klimaenhed, som er aktiveret. HVAC-tilstand og tænd/sluk virker fortsat. Temperaturen, den indstillede, er nu en talenhed på samme enhed; ændr den med `number.set_value` i stedet for `climate.set_temperature`. Kontrollér de automatiseringer, scripts og dashboards, der bruger den."

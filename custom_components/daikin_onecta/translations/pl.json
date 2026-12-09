@@ -674,6 +674,22 @@
     }
   },
   "issues": {
+    "climate_entity_moved": {
+      "title": "{entity_id} jest teraz encją klimatu strefy",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę. Osobna encja klimatu `{entity_id}` została usunięta, a jej identyfikator encji przeniesiono do encji klimatu strefy, która została włączona. Tryb HVAC oraz włączanie/wyłączanie nadal działają. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."
+    },
+    "climate_entity_moved_used": {
+      "title": "{entity_id} jest teraz encją klimatu strefy",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę. Osobna encja klimatu `{entity_id}` została usunięta, a jej identyfikator encji przeniesiono do encji klimatu strefy, która została włączona. Tryb HVAC oraz włączanie/wyłączanie nadal działają. Tych automatyzacji i skryptów jej używają:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę, dlatego osobna encja klimatu `{entity_id}` została usunięta. Tryb HVAC oraz włączanie/wyłączanie są w encji klimatu strefy. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."
+    },
+    "climate_entity_removed_used": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę, dlatego osobna encja klimatu `{entity_id}` została usunięta. Tryb HVAC oraz włączanie/wyłączanie są w encji klimatu strefy. Tych automatyzacji i skryptów jej używają:\n\n{items}"
+    },
     "climate_target_moved": {
       "title": "{entity_id} jest teraz encją klimatu strefy",
       "description": "Wersja 6 ma jedną encję klimatu na strefę. Osobna encja klimatu `{entity_id}` została usunięta, a jej identyfikator encji przeniesiono do encji klimatu strefy, która została włączona. Tryb HVAC oraz włączanie/wyłączanie nadal działają. Temperatura, którą ustawiała, jest teraz encją liczbową tego samego urządzenia; zmieniaj ją za pomocą `number.set_value` zamiast `climate.set_temperature`. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."

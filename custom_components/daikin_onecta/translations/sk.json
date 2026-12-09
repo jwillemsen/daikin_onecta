@@ -674,6 +674,22 @@
     }
   },
   "issues": {
+    "climate_entity_moved": {
+      "title": "{entity_id} je teraz klimatizačná entita zóny",
+      "description": "Verzia 6 má jednu klimatizačnú entitu na zónu. Samostatná klimatizačná entita `{entity_id}` bola odstránená a jej ID entity sa presunulo na klimatizačnú entitu zóny, ktorá bola povolená. Režim HVAC a zapnutie/vypnutie naďalej fungujú. Skontrolujte automatizácie, skripty a dashboardy, ktoré ju používajú."
+    },
+    "climate_entity_moved_used": {
+      "title": "{entity_id} je teraz klimatizačná entita zóny",
+      "description": "Verzia 6 má jednu klimatizačnú entitu na zónu. Samostatná klimatizačná entita `{entity_id}` bola odstránená a jej ID entity sa presunulo na klimatizačnú entitu zóny, ktorá bola povolená. Režim HVAC a zapnutie/vypnutie naďalej fungujú. Tieto automatizácie a skripty ju používajú:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} bola odstránená",
+      "description": "Verzia 6 má jednu klimatizačnú entitu na zónu, preto bola samostatná klimatizačná entita `{entity_id}` odstránená. Režim HVAC a zapnutie/vypnutie sú na klimatizačnej entite zóny. Skontrolujte automatizácie, skripty a dashboardy, ktoré ju používajú."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} bola odstránená",
+      "description": "Verzia 6 má jednu klimatizačnú entitu na zónu, preto bola samostatná klimatizačná entita `{entity_id}` odstránená. Režim HVAC a zapnutie/vypnutie sú na klimatizačnej entite zóny. Tieto automatizácie a skripty ju používajú:\n\n{items}"
+    },
     "climate_target_moved": {
       "title": "{entity_id} je teraz klimatizačná entita zóny",
       "description": "Verzia 6 má jednu klimatizačnú entitu na zónu. Samostatná klimatizačná entita `{entity_id}` bola odstránená a jej ID entity sa presunulo na klimatizačnú entitu zóny, ktorá bola povolená. Režim HVAC a zapnutie/vypnutie naďalej fungujú. Teplota, ktorú nastavovala, je teraz číselná entita toho istého zariadenia; mení sa pomocou `number.set_value` namiesto `climate.set_temperature`. Skontrolujte automatizácie, skripty a dashboardy, ktoré ju používajú."

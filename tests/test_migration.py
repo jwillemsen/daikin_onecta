@@ -355,6 +355,50 @@ async def test_upgrade_creates_missing_zone_climate_with_used_entity_id(
     assert issue.translation_key == "climate_target_moved"
 
 
+async def test_upgrade_enables_recreated_zone_climate_with_used_entity_id(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Override a restored deleted entry and the new-entity preference."""
+    hass.config_entries.async_update_entry(config_entry, pref_disable_new_entities=True)
+    gateway = _load_gateway_devices("altherma")[0]
+    climate_point = gateway.management_point("climateControlMainZone")
+    assert climate_point is not None
+    room_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "roomTemperature"
+    )
+    offset_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, LEAVING_WATER_OFFSET
+    )
+    deleted = entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        room_unique_id,
+        config_entry=config_entry,
+        suggested_object_id="old_room",
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )
+    entity_registry.async_remove(deleted.entity_id)
+    entity_registry.async_get_or_create(
+        Platform.CLIMATE,
+        DOMAIN,
+        offset_unique_id,
+        config_entry=config_entry,
+        suggested_object_id="altherma",
+        disabled_by=None,
+    )
+    hass.config_entries.async_update_entry(config_entry, minor_version=5)
+
+    await _async_setup_fixture(hass, config_entry, "altherma")
+
+    zone = entity_registry.async_get("climate.altherma")
+    assert zone is not None
+    assert zone.unique_id == room_unique_id
+    assert zone.disabled_by is None
+    assert entity_registry.async_get(deleted.entity_id) is None
+
+
 async def test_upgrade_does_not_report_disabled_removed_entities(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
@@ -447,6 +491,7 @@ async def test_upgrade_removes_climate_entities_of_disappeared_targets(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
 ) -> None:
     """Remove climate entities of targets the zone no longer advertises."""
     gateway = _load_gateway_devices("altherma3m")[0]
@@ -479,42 +524,52 @@ async def test_upgrade_removes_climate_entities_of_disappeared_targets(
     )
     for entry in disappeared:
         assert entity_registry.async_get(entry.entity_id) is None
+        # Reported even though nothing uses it, and without a number
+        issue = issue_registry.async_get_issue(
+            DOMAIN, f"v5_removed_climate_{entry.unique_id}"
+        )
+        assert issue is not None
+        assert issue.translation_key == "climate_entity_removed"
 
 
 async def test_upgrade_removes_unsupported_climate_and_water_heater(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     entity_registry: er.EntityRegistry,
+    issue_registry: ir.IssueRegistry,
 ) -> None:
     """Remove v5 entities for which v6 has no climate or water heater."""
     gateway = _load_gateway_devices("gas")[0]
     climate_point = gateway.management_points_by_type("climateControl")[0]
     tank_point = gateway.management_points_by_type("domesticHotWaterTank")[0]
-    obsolete = [
-        entity_registry.async_get_or_create(
-            platform, DOMAIN, unique_id, config_entry=config_entry
-        )
-        for platform, unique_id in (
-            (
-                Platform.CLIMATE,
-                management_point_unique_id(
-                    gateway.id,
-                    climate_point.embedded_id,
-                    "calculatedLeavingWaterTemperature",
-                ),
-            ),
-            (
-                Platform.WATER_HEATER,
-                management_point_unique_id(gateway.id, tank_point.embedded_id),
-            ),
-        )
-    ]
+    calculated_unique_id = management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "calculatedLeavingWaterTemperature"
+    )
+    calculated = entity_registry.async_get_or_create(
+        Platform.CLIMATE, DOMAIN, calculated_unique_id, config_entry=config_entry
+    )
+    water_heater = entity_registry.async_get_or_create(
+        Platform.WATER_HEATER,
+        DOMAIN,
+        management_point_unique_id(gateway.id, tank_point.embedded_id),
+        config_entry=config_entry,
+    )
     hass.config_entries.async_update_entry(config_entry, minor_version=3)
 
     await _async_setup_fixture(hass, config_entry, "gas")
 
-    for entry in obsolete:
-        assert entity_registry.async_get(entry.entity_id) is None
+    assert entity_registry.async_get(water_heater.entity_id) is None
+    # The zone had no climate entity, so it takes over the calculated one's ID
+    zone = entity_registry.async_get(calculated.entity_id)
+    assert zone is not None
+    assert zone.unique_id == management_point_unique_id(
+        gateway.id, climate_point.embedded_id, "roomTemperature"
+    )
+    issue = issue_registry.async_get_issue(
+        DOMAIN, f"v5_removed_climate_{calculated_unique_id}"
+    )
+    assert issue is not None
+    assert issue.translation_key == "climate_entity_moved"
 
 
 async def test_upgrade_reports_removed_entity_used_by_script(

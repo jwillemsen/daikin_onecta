@@ -674,6 +674,22 @@
     }
   },
   "issues": {
+    "climate_entity_moved": {
+      "title": "{entity_id} je zdaj klimatska entiteta cone",
+      "description": "Različica 6 ima eno klimatsko entiteto na cono. Ločena klimatska entiteta `{entity_id}` je bila odstranjena, njen ID entitete pa je bil prenesen na klimatsko entiteto cone, ki je bila omogočena. Način HVAC ter vklop/izklop še naprej delujeta. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo."
+    },
+    "climate_entity_moved_used": {
+      "title": "{entity_id} je zdaj klimatska entiteta cone",
+      "description": "Različica 6 ima eno klimatsko entiteto na cono. Ločena klimatska entiteta `{entity_id}` je bila odstranjena, njen ID entitete pa je bil prenesen na klimatsko entiteto cone, ki je bila omogočena. Način HVAC ter vklop/izklop še naprej delujeta. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
+    },
     "climate_target_moved": {
       "title": "{entity_id} je zdaj klimatska entiteta cone",
       "description": "Različica 6 ima eno klimatsko entiteto na cono. Ločena klimatska entiteta `{entity_id}` je bila odstranjena, njen ID entitete pa je bil prenesen na klimatsko entiteto cone, ki je bila omogočena. Način HVAC ter vklop/izklop še naprej delujeta. Temperatura, ki jo je nastavljala, je zdaj številska entiteta iste naprave; spreminjajte jo z `number.set_value` namesto `climate.set_temperature`. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo."

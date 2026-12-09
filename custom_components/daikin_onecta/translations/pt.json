@@ -674,6 +674,22 @@
     }
   },
   "issues": {
+    "climate_entity_moved": {
+      "title": "{entity_id} é agora a entidade de clima da zona",
+      "description": "A versão 6 tem uma entidade de clima por zona. A entidade de clima separada `{entity_id}` foi removida e o seu ID de entidade passou para a entidade de clima da zona, que foi ativada. O modo HVAC e ligar/desligar continuam a funcionar. Verifique as automatizações, scripts e painéis que a utilizam."
+    },
+    "climate_entity_moved_used": {
+      "title": "{entity_id} é agora a entidade de clima da zona",
+      "description": "A versão 6 tem uma entidade de clima por zona. A entidade de clima separada `{entity_id}` foi removida e o seu ID de entidade passou para a entidade de clima da zona, que foi ativada. O modo HVAC e ligar/desligar continuam a funcionar. Estas automatizações e scripts utilizam-na:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} foi removida",
+      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Verifique as automatizações, scripts e painéis que a utilizam."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} foi removida",
+      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Estas automatizações e scripts utilizam-na:\n\n{items}"
+    },
     "climate_target_moved": {
       "title": "{entity_id} é agora a entidade de clima da zona",
       "description": "A versão 6 tem uma entidade de clima por zona. A entidade de clima separada `{entity_id}` foi removida e o seu ID de entidade passou para a entidade de clima da zona, que foi ativada. O modo HVAC e ligar/desligar continuam a funcionar. A temperatura que definia é agora uma entidade numérica do mesmo dispositivo; altere-a com `number.set_value` em vez de `climate.set_temperature`. Verifique as automatizações, scripts e painéis que a utilizam."
