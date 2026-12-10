@@ -684,19 +684,19 @@
     },
     "climate_entity_removed": {
       "title": "{entity_id} was removed",
-      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. HVAC mode and on/off are on the zone's climate entity. Enable that entity if it is disabled. Check the automations, scripts and dashboards that use it."
+      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. HVAC mode and on/off are on the zone's climate entity. Enable that entity if it is disabled. Check the automations, scripts and dashboards that use `{entity_id}`."
     },
     "climate_entity_removed_used": {
       "title": "{entity_id} was removed",
-      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. HVAC mode and on/off are on the zone's climate entity. Enable that entity if it is disabled. Check the automations, scripts and dashboards that use it. These automations and scripts use it:\n\n{items}"
+      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. HVAC mode and on/off are on the zone's climate entity. Enable that entity if it is disabled. Check the automations, scripts and dashboards that use `{entity_id}`. These automations and scripts use it:\n\n{items}"
     },
     "climate_target_removed": {
       "title": "{entity_id} was removed",
-      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. The temperature it set is now a number entity of the same device; change it with `number.set_value`. HVAC mode and on/off are on the zone's climate entity. Enable that entity if it is disabled. Check the automations, scripts and dashboards that use it."
+      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. The temperature it set is now a number entity of the same device; change it with `number.set_value`. HVAC mode and on/off are on the zone's climate entity. Enable that entity if it is disabled. Check the automations, scripts and dashboards that use `{entity_id}`."
     },
     "climate_target_removed_used": {
       "title": "{entity_id} was removed",
-      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. The temperature it set is now a number entity of the same device; change it with `number.set_value`. HVAC mode and on/off are on the zone's climate entity. Enable that entity if it is disabled. Check the automations, scripts and dashboards that use it. These automations and scripts use it:\n\n{items}"
+      "description": "Version 6 has one climate entity per zone, so the separate climate entity `{entity_id}` was removed. The temperature it set is now a number entity of the same device; change it with `number.set_value`. HVAC mode and on/off are on the zone's climate entity. Enable that entity if it is disabled. Check the automations, scripts and dashboards that use `{entity_id}`. These automations and scripts use it:\n\n{items}"
     },
     "entity_removed_used": {
       "title": "{entity_id} was removed",

@@ -684,19 +684,19 @@
     },
     "climate_entity_removed": {
       "title": "{entity_id} wurde entfernt",
-      "description": "Version 6 hat eine Klima-Entität pro Zone, daher wurde die separate Klima-Entität `{entity_id}` entfernt. HVAC-Modus und Ein/Aus befinden sich an der Klima-Entität der Zone. Aktiviere diese Entität, falls sie deaktiviert ist. Prüfe die Automationen, Skripte und Dashboards, die sie verwenden."
+      "description": "Version 6 hat eine Klima-Entität pro Zone, daher wurde die separate Klima-Entität `{entity_id}` entfernt. HVAC-Modus und Ein/Aus befinden sich an der Klima-Entität der Zone. Aktiviere diese Entität, falls sie deaktiviert ist. Prüfe die Automationen, Skripte und Dashboards, die `{entity_id}` verwenden."
     },
     "climate_entity_removed_used": {
       "title": "{entity_id} wurde entfernt",
-      "description": "Version 6 hat eine Klima-Entität pro Zone, daher wurde die separate Klima-Entität `{entity_id}` entfernt. HVAC-Modus und Ein/Aus befinden sich an der Klima-Entität der Zone. Aktiviere diese Entität, falls sie deaktiviert ist. Prüfe die Automationen, Skripte und Dashboards, die sie verwenden. Diese Automationen und Skripte verwenden sie:\n\n{items}"
+      "description": "Version 6 hat eine Klima-Entität pro Zone, daher wurde die separate Klima-Entität `{entity_id}` entfernt. HVAC-Modus und Ein/Aus befinden sich an der Klima-Entität der Zone. Aktiviere diese Entität, falls sie deaktiviert ist. Prüfe die Automationen, Skripte und Dashboards, die `{entity_id}` verwenden. Diese Automationen und Skripte verwenden sie:\n\n{items}"
     },
     "climate_target_removed": {
       "title": "{entity_id} wurde entfernt",
-      "description": "Version 6 hat eine Klima-Entität pro Zone, daher wurde die separate Klima-Entität `{entity_id}` entfernt. Die Temperatur, die sie eingestellt hat, ist jetzt eine Zahlen-Entität desselben Geräts; ändere sie mit `number.set_value`. HVAC-Modus und Ein/Aus befinden sich an der Klima-Entität der Zone. Aktiviere diese Entität, falls sie deaktiviert ist. Prüfe die Automationen, Skripte und Dashboards, die sie verwenden."
+      "description": "Version 6 hat eine Klima-Entität pro Zone, daher wurde die separate Klima-Entität `{entity_id}` entfernt. Die Temperatur, die sie eingestellt hat, ist jetzt eine Zahlen-Entität desselben Geräts; ändere sie mit `number.set_value`. HVAC-Modus und Ein/Aus befinden sich an der Klima-Entität der Zone. Aktiviere diese Entität, falls sie deaktiviert ist. Prüfe die Automationen, Skripte und Dashboards, die `{entity_id}` verwenden."
     },
     "climate_target_removed_used": {
       "title": "{entity_id} wurde entfernt",
-      "description": "Version 6 hat eine Klima-Entität pro Zone, daher wurde die separate Klima-Entität `{entity_id}` entfernt. Die Temperatur, die sie eingestellt hat, ist jetzt eine Zahlen-Entität desselben Geräts; ändere sie mit `number.set_value`. HVAC-Modus und Ein/Aus befinden sich an der Klima-Entität der Zone. Aktiviere diese Entität, falls sie deaktiviert ist. Prüfe die Automationen, Skripte und Dashboards, die sie verwenden. Diese Automationen und Skripte verwenden sie:\n\n{items}"
+      "description": "Version 6 hat eine Klima-Entität pro Zone, daher wurde die separate Klima-Entität `{entity_id}` entfernt. Die Temperatur, die sie eingestellt hat, ist jetzt eine Zahlen-Entität desselben Geräts; ändere sie mit `number.set_value`. HVAC-Modus und Ein/Aus befinden sich an der Klima-Entität der Zone. Aktiviere diese Entität, falls sie deaktiviert ist. Prüfe die Automationen, Skripte und Dashboards, die `{entity_id}` verwenden. Diese Automationen und Skripte verwenden sie:\n\n{items}"
     },
     "entity_removed_used": {
       "title": "{entity_id} wurde entfernt",

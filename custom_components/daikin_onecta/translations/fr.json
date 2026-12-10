@@ -684,19 +684,19 @@
     },
     "climate_entity_removed": {
       "title": "{entity_id} a été supprimée",
-      "description": "La version 6 a une entité climat par zone, l'entité climat distincte `{entity_id}` a donc été supprimée. Le mode CVC et marche/arrêt se trouvent sur l'entité climat de la zone. Activez cette entité si elle est désactivée. Vérifiez les automatisations, scripts et tableaux de bord qui l'utilisent."
+      "description": "La version 6 a une entité climat par zone, l'entité climat distincte `{entity_id}` a donc été supprimée. Le mode CVC et marche/arrêt se trouvent sur l'entité climat de la zone. Activez cette entité si elle est désactivée. Vérifiez les automatisations, scripts et tableaux de bord qui utilisent `{entity_id}`."
     },
     "climate_entity_removed_used": {
       "title": "{entity_id} a été supprimée",
-      "description": "La version 6 a une entité climat par zone, l'entité climat distincte `{entity_id}` a donc été supprimée. Le mode CVC et marche/arrêt se trouvent sur l'entité climat de la zone. Activez cette entité si elle est désactivée. Vérifiez les automatisations, scripts et tableaux de bord qui l'utilisent. Ces automatisations et scripts l'utilisent :\n\n{items}"
+      "description": "La version 6 a une entité climat par zone, l'entité climat distincte `{entity_id}` a donc été supprimée. Le mode CVC et marche/arrêt se trouvent sur l'entité climat de la zone. Activez cette entité si elle est désactivée. Vérifiez les automatisations, scripts et tableaux de bord qui utilisent `{entity_id}`. Ces automatisations et scripts l'utilisent :\n\n{items}"
     },
     "climate_target_removed": {
       "title": "{entity_id} a été supprimée",
-      "description": "La version 6 a une entité climat par zone, l'entité climat distincte `{entity_id}` a donc été supprimée. La température qu'elle réglait est désormais une entité nombre du même appareil ; modifiez-la avec `number.set_value`. Le mode CVC et marche/arrêt se trouvent sur l'entité climat de la zone. Activez cette entité si elle est désactivée. Vérifiez les automatisations, scripts et tableaux de bord qui l'utilisent."
+      "description": "La version 6 a une entité climat par zone, l'entité climat distincte `{entity_id}` a donc été supprimée. La température qu'elle réglait est désormais une entité nombre du même appareil ; modifiez-la avec `number.set_value`. Le mode CVC et marche/arrêt se trouvent sur l'entité climat de la zone. Activez cette entité si elle est désactivée. Vérifiez les automatisations, scripts et tableaux de bord qui utilisent `{entity_id}`."
     },
     "climate_target_removed_used": {
       "title": "{entity_id} a été supprimée",
-      "description": "La version 6 a une entité climat par zone, l'entité climat distincte `{entity_id}` a donc été supprimée. La température qu'elle réglait est désormais une entité nombre du même appareil ; modifiez-la avec `number.set_value`. Le mode CVC et marche/arrêt se trouvent sur l'entité climat de la zone. Activez cette entité si elle est désactivée. Vérifiez les automatisations, scripts et tableaux de bord qui l'utilisent. Ces automatisations et scripts l'utilisent :\n\n{items}"
+      "description": "La version 6 a une entité climat par zone, l'entité climat distincte `{entity_id}` a donc été supprimée. La température qu'elle réglait est désormais une entité nombre du même appareil ; modifiez-la avec `number.set_value`. Le mode CVC et marche/arrêt se trouvent sur l'entité climat de la zone. Activez cette entité si elle est désactivée. Vérifiez les automatisations, scripts et tableaux de bord qui utilisent `{entity_id}`. Ces automatisations et scripts l'utilisent :\n\n{items}"
     },
     "entity_removed_used": {
       "title": "{entity_id} a été supprimée",

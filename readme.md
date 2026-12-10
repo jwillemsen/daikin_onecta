@@ -147,16 +147,17 @@ registry entries for gateways that are present. Gateways that are temporarily
 offline remain queued for cleanup until they return, so their entities are not
 removed based on incomplete cloud data.
 
-A removed climate entity that was enabled, such as the leaving-water offset,
-gets a repair issue under **Settings → Repairs**. It says what replaces the
-entity and lists the automations and scripts that use it. Other removed entities
-only get a repair issue when an automation or script uses them.
+Every removed climate entity that was enabled gets a notice under **Settings →
+Repairs**, even if Home Assistant finds no references to it. The notice explains
+what replaces the entity. For other removed entities, a notice appears only if
+the entity was enabled and Home Assistant finds an automation or script that
+references it.
 
-The repair only lists the references Home Assistant can detect: automations and
-scripts that target the entity by its entity ID or registry ID. Templates such
-as `{{ states('water_heater.…') }}`, device actions and dashboards are not
-detected, so a removed entity used only there gets no repair issue. Check them
-yourself after the upgrade.
+The notice lists the automations and scripts Home Assistant can identify,
+including device actions whose entity ID Home Assistant resolved during
+validation. After upgrading, also check dashboards, templates such as
+`{{ states('water_heater.…') }}`, and device actions that do not appear in the
+list.
 
 HVAC mode and on/off are on the zone's climate entity; enable it when it is
 disabled. A removed target that can still be changed, such as the leaving-water

@@ -684,19 +684,19 @@
     },
     "climate_entity_removed": {
       "title": "{entity_id} è stata rimossa",
-      "description": "La versione 6 ha un'entità clima per zona, quindi l'entità clima separata `{entity_id}` è stata rimossa. La modalità HVAC e acceso/spento si trovano sull'entità clima della zona. Abilita quell'entità se è disabilitata. Controlla le automazioni, gli script e le plance che la usano."
+      "description": "La versione 6 ha un'entità clima per zona, quindi l'entità clima separata `{entity_id}` è stata rimossa. La modalità HVAC e acceso/spento si trovano sull'entità clima della zona. Abilita quell'entità se è disabilitata. Controlla le automazioni, gli script e le plance che usano `{entity_id}`."
     },
     "climate_entity_removed_used": {
       "title": "{entity_id} è stata rimossa",
-      "description": "La versione 6 ha un'entità clima per zona, quindi l'entità clima separata `{entity_id}` è stata rimossa. La modalità HVAC e acceso/spento si trovano sull'entità clima della zona. Abilita quell'entità se è disabilitata. Controlla le automazioni, gli script e le plance che la usano. Queste automazioni e script la usano:\n\n{items}"
+      "description": "La versione 6 ha un'entità clima per zona, quindi l'entità clima separata `{entity_id}` è stata rimossa. La modalità HVAC e acceso/spento si trovano sull'entità clima della zona. Abilita quell'entità se è disabilitata. Controlla le automazioni, gli script e le plance che usano `{entity_id}`. Queste automazioni e script la usano:\n\n{items}"
     },
     "climate_target_removed": {
       "title": "{entity_id} è stata rimossa",
-      "description": "La versione 6 ha un'entità clima per zona, quindi l'entità clima separata `{entity_id}` è stata rimossa. La temperatura che impostava è ora un'entità numero dello stesso dispositivo; modificala con `number.set_value`. La modalità HVAC e acceso/spento si trovano sull'entità clima della zona. Abilita quell'entità se è disabilitata. Controlla le automazioni, gli script e le plance che la usano."
+      "description": "La versione 6 ha un'entità clima per zona, quindi l'entità clima separata `{entity_id}` è stata rimossa. La temperatura che impostava è ora un'entità numero dello stesso dispositivo; modificala con `number.set_value`. La modalità HVAC e acceso/spento si trovano sull'entità clima della zona. Abilita quell'entità se è disabilitata. Controlla le automazioni, gli script e le plance che usano `{entity_id}`."
     },
     "climate_target_removed_used": {
       "title": "{entity_id} è stata rimossa",
-      "description": "La versione 6 ha un'entità clima per zona, quindi l'entità clima separata `{entity_id}` è stata rimossa. La temperatura che impostava è ora un'entità numero dello stesso dispositivo; modificala con `number.set_value`. La modalità HVAC e acceso/spento si trovano sull'entità clima della zona. Abilita quell'entità se è disabilitata. Controlla le automazioni, gli script e le plance che la usano. Queste automazioni e script la usano:\n\n{items}"
+      "description": "La versione 6 ha un'entità clima per zona, quindi l'entità clima separata `{entity_id}` è stata rimossa. La temperatura che impostava è ora un'entità numero dello stesso dispositivo; modificala con `number.set_value`. La modalità HVAC e acceso/spento si trovano sull'entità clima della zona. Abilita quell'entità se è disabilitata. Controlla le automazioni, gli script e le plance che usano `{entity_id}`. Queste automazioni e script la usano:\n\n{items}"
     },
     "entity_removed_used": {
       "title": "{entity_id} è stata rimossa",

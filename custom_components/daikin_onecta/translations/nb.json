@@ -684,19 +684,19 @@
     },
     "climate_entity_removed": {
       "title": "{entity_id} er fjernet",
-      "description": "Versjon 6 har én klimaentitet per sone, derfor er den separate klimaentiteten `{entity_id}` fjernet. HVAC-modus og av/på finnes på sonens klimaentitet. Aktiver den entiteten hvis den er deaktivert. Kontroller automasjoner, skript og dashbord som bruker den."
+      "description": "Versjon 6 har én klimaentitet per sone, derfor er den separate klimaentiteten `{entity_id}` fjernet. HVAC-modus og av/på finnes på sonens klimaentitet. Aktiver den entiteten hvis den er deaktivert. Kontroller automasjoner, skript og dashbord som bruker `{entity_id}`."
     },
     "climate_entity_removed_used": {
       "title": "{entity_id} er fjernet",
-      "description": "Versjon 6 har én klimaentitet per sone, derfor er den separate klimaentiteten `{entity_id}` fjernet. HVAC-modus og av/på finnes på sonens klimaentitet. Aktiver den entiteten hvis den er deaktivert. Kontroller automasjoner, skript og dashbord som bruker den. Disse automasjonene og skriptene bruker den:\n\n{items}"
+      "description": "Versjon 6 har én klimaentitet per sone, derfor er den separate klimaentiteten `{entity_id}` fjernet. HVAC-modus og av/på finnes på sonens klimaentitet. Aktiver den entiteten hvis den er deaktivert. Kontroller automasjoner, skript og dashbord som bruker `{entity_id}`. Disse automasjonene og skriptene bruker den:\n\n{items}"
     },
     "climate_target_removed": {
       "title": "{entity_id} er fjernet",
-      "description": "Versjon 6 har én klimaentitet per sone, derfor er den separate klimaentiteten `{entity_id}` fjernet. Temperaturen den stilte inn er nå en tallentitet på samme enhet; endre den med `number.set_value`. HVAC-modus og av/på finnes på sonens klimaentitet. Aktiver den entiteten hvis den er deaktivert. Kontroller automasjoner, skript og dashbord som bruker den."
+      "description": "Versjon 6 har én klimaentitet per sone, derfor er den separate klimaentiteten `{entity_id}` fjernet. Temperaturen den stilte inn er nå en tallentitet på samme enhet; endre den med `number.set_value`. HVAC-modus og av/på finnes på sonens klimaentitet. Aktiver den entiteten hvis den er deaktivert. Kontroller automasjoner, skript og dashbord som bruker `{entity_id}`."
     },
     "climate_target_removed_used": {
       "title": "{entity_id} er fjernet",
-      "description": "Versjon 6 har én klimaentitet per sone, derfor er den separate klimaentiteten `{entity_id}` fjernet. Temperaturen den stilte inn er nå en tallentitet på samme enhet; endre den med `number.set_value`. HVAC-modus og av/på finnes på sonens klimaentitet. Aktiver den entiteten hvis den er deaktivert. Kontroller automasjoner, skript og dashbord som bruker den. Disse automasjonene og skriptene bruker den:\n\n{items}"
+      "description": "Versjon 6 har én klimaentitet per sone, derfor er den separate klimaentiteten `{entity_id}` fjernet. Temperaturen den stilte inn er nå en tallentitet på samme enhet; endre den med `number.set_value`. HVAC-modus og av/på finnes på sonens klimaentitet. Aktiver den entiteten hvis den er deaktivert. Kontroller automasjoner, skript og dashbord som bruker `{entity_id}`. Disse automasjonene og skriptene bruker den:\n\n{items}"
     },
     "entity_removed_used": {
       "title": "{entity_id} er fjernet",

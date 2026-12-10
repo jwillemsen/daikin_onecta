@@ -684,19 +684,19 @@
     },
     "climate_entity_removed": {
       "title": "{entity_id} foi removida",
-      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Ative essa entidade se estiver desativada. Verifique as automatizações, scripts e painéis que a utilizam."
+      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Ative essa entidade se estiver desativada. Verifique as automatizações, scripts e painéis que utilizam `{entity_id}`."
     },
     "climate_entity_removed_used": {
       "title": "{entity_id} foi removida",
-      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Ative essa entidade se estiver desativada. Verifique as automatizações, scripts e painéis que a utilizam. Estas automatizações e scripts utilizam-na:\n\n{items}"
+      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Ative essa entidade se estiver desativada. Verifique as automatizações, scripts e painéis que utilizam `{entity_id}`. Estas automatizações e scripts utilizam-na:\n\n{items}"
     },
     "climate_target_removed": {
       "title": "{entity_id} foi removida",
-      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. A temperatura que definia é agora uma entidade numérica do mesmo dispositivo; altere-a com `number.set_value`. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Ative essa entidade se estiver desativada. Verifique as automatizações, scripts e painéis que a utilizam."
+      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. A temperatura que definia é agora uma entidade numérica do mesmo dispositivo; altere-a com `number.set_value`. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Ative essa entidade se estiver desativada. Verifique as automatizações, scripts e painéis que utilizam `{entity_id}`."
     },
     "climate_target_removed_used": {
       "title": "{entity_id} foi removida",
-      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. A temperatura que definia é agora uma entidade numérica do mesmo dispositivo; altere-a com `number.set_value`. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Ative essa entidade se estiver desativada. Verifique as automatizações, scripts e painéis que a utilizam. Estas automatizações e scripts utilizam-na:\n\n{items}"
+      "description": "A versão 6 tem uma entidade de clima por zona, por isso a entidade de clima separada `{entity_id}` foi removida. A temperatura que definia é agora uma entidade numérica do mesmo dispositivo; altere-a com `number.set_value`. O modo HVAC e ligar/desligar estão na entidade de clima da zona. Ative essa entidade se estiver desativada. Verifique as automatizações, scripts e painéis que utilizam `{entity_id}`. Estas automatizações e scripts utilizam-na:\n\n{items}"
     },
     "entity_removed_used": {
       "title": "{entity_id} foi removida",

@@ -684,19 +684,19 @@
     },
     "climate_entity_removed": {
       "title": "{entity_id} je bila odstranjena",
-      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo."
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki uporabljajo `{entity_id}`."
     },
     "climate_entity_removed_used": {
       "title": "{entity_id} je bila odstranjena",
-      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki uporabljajo `{entity_id}`. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
     },
     "climate_target_removed": {
       "title": "{entity_id} je bila odstranjena",
-      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Temperatura, ki jo je nastavljala, je zdaj številska entiteta iste naprave; spreminjajte jo z `number.set_value`. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo."
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Temperatura, ki jo je nastavljala, je zdaj številska entiteta iste naprave; spreminjajte jo z `number.set_value`. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki uporabljajo `{entity_id}`."
     },
     "climate_target_removed_used": {
       "title": "{entity_id} je bila odstranjena",
-      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Temperatura, ki jo je nastavljala, je zdaj številska entiteta iste naprave; spreminjajte jo z `number.set_value`. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Temperatura, ki jo je nastavljala, je zdaj številska entiteta iste naprave; spreminjajte jo z `number.set_value`. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki uporabljajo `{entity_id}`. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
     },
     "entity_removed_used": {
       "title": "{entity_id} je bila odstranjena",
