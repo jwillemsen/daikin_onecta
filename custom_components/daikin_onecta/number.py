@@ -19,7 +19,7 @@ from daikin_onecta.models import Setpoint
 from .const import LEAVING_WATER_OFFSET, LEAVING_WATER_TEMPERATURE
 from .coordinator import DaikinOnectaConfigEntry, OnectaDataUpdateCoordinator
 from .device import DaikinOnectaDevice
-from .discovery import has_settable_setpoint, primary_climate_setpoint
+from .discovery import has_setpoint_number, primary_climate_setpoint
 from .entity import (
     DaikinManagementPointEntity,
     EntityIdChecker,
@@ -70,19 +70,6 @@ async def async_setup_entry(
     )
 
 
-def _has_leaving_water_temperature_number(climate_control: ClimateControl) -> bool:
-    """Return whether the absolute leaving-water target needs a number.
-
-    It is a number when the zone's climate entity uses another target, such as
-    the room temperature, and a mode can write it, such as fixed cooling.
-    """
-    return primary_climate_setpoint(
-        climate_control
-    ) != LEAVING_WATER_TEMPERATURE and has_settable_setpoint(
-        climate_control, LEAVING_WATER_TEMPERATURE
-    )
-
-
 def _create_numbers(
     coordinator: OnectaDataUpdateCoordinator,
     is_known: EntityIdChecker,
@@ -92,19 +79,11 @@ def _create_numbers(
     for device, point in iter_management_points(coordinator):
         if (climate_control := point.climate_control) is None:
             continue
-        for setpoint_type, description, wanted in (
-            (
-                LEAVING_WATER_OFFSET,
-                LEAVING_WATER_OFFSET_DESCRIPTION,
-                LEAVING_WATER_OFFSET in climate_control.setpoint_types,
-            ),
-            (
-                LEAVING_WATER_TEMPERATURE,
-                LEAVING_WATER_TEMPERATURE_DESCRIPTION,
-                _has_leaving_water_temperature_number(climate_control),
-            ),
+        for setpoint_type, description in (
+            (LEAVING_WATER_OFFSET, LEAVING_WATER_OFFSET_DESCRIPTION),
+            (LEAVING_WATER_TEMPERATURE, LEAVING_WATER_TEMPERATURE_DESCRIPTION),
         ):
-            if wanted and not is_known(
+            if has_setpoint_number(climate_control, setpoint_type) and not is_known(
                 Platform.NUMBER,
                 management_point_unique_id(device.id, point.embedded_id, setpoint_type),
             ):

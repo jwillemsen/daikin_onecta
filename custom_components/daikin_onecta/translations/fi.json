@@ -673,6 +673,36 @@
       "message": "Laitteen {device} käynnistäminen epäonnistui"
     }
   },
+  "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} poistettiin",
+      "description": "Versiossa 6 ei ole ilmastointientiteettiä lasketulle asetusarvolle, joten `{entity_id}` poistettiin. Laskettu lämpötila on nyt saman laitteen anturi. Tarkista sitä käyttävät automaatiot, skriptit ja kojelaudat."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} poistettiin",
+      "description": "Versiossa 6 ei ole ilmastointientiteettiä lasketulle asetusarvolle, joten `{entity_id}` poistettiin. Laskettu lämpötila on nyt saman laitteen anturi. Tarkista sitä käyttävät automaatiot, skriptit ja kojelaudat. Nämä automaatiot ja skriptit käyttävät sitä:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} poistettiin",
+      "description": "Versiossa 6 on yksi ilmastointientiteetti vyöhykettä kohden, joten erillinen ilmastointientiteetti `{entity_id}` poistettiin. HVAC-tila ja päälle/pois ovat vyöhykkeen ilmastointientiteetissä. Ota kyseinen entiteetti käyttöön, jos se on poistettu käytöstä. Tarkista kohdetta `{entity_id}` käyttävät automaatiot, skriptit ja kojelaudat."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} poistettiin",
+      "description": "Versiossa 6 on yksi ilmastointientiteetti vyöhykettä kohden, joten erillinen ilmastointientiteetti `{entity_id}` poistettiin. HVAC-tila ja päälle/pois ovat vyöhykkeen ilmastointientiteetissä. Ota kyseinen entiteetti käyttöön, jos se on poistettu käytöstä. Tarkista kohdetta `{entity_id}` käyttävät automaatiot, skriptit ja kojelaudat. Nämä automaatiot ja skriptit käyttävät sitä:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} poistettiin",
+      "description": "Versiossa 6 on yksi ilmastointientiteetti vyöhykettä kohden, joten erillinen ilmastointientiteetti `{entity_id}` poistettiin. Sen asettama lämpötila on nyt saman laitteen numeroentiteetti; muuta sitä palvelulla `number.set_value`. HVAC-tila ja päälle/pois ovat vyöhykkeen ilmastointientiteetissä. Ota kyseinen entiteetti käyttöön, jos se on poistettu käytöstä. Tarkista kohdetta `{entity_id}` käyttävät automaatiot, skriptit ja kojelaudat."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} poistettiin",
+      "description": "Versiossa 6 on yksi ilmastointientiteetti vyöhykettä kohden, joten erillinen ilmastointientiteetti `{entity_id}` poistettiin. Sen asettama lämpötila on nyt saman laitteen numeroentiteetti; muuta sitä palvelulla `number.set_value`. HVAC-tila ja päälle/pois ovat vyöhykkeen ilmastointientiteetissä. Ota kyseinen entiteetti käyttöön, jos se on poistettu käytöstä. Tarkista kohdetta `{entity_id}` käyttävät automaatiot, skriptit ja kojelaudat. Nämä automaatiot ja skriptit käyttävät sitä:\n\n{items}"
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} poistettiin",
+      "description": "Versio 6 poisti entiteetin `{entity_id}`: saman laitteen toinen entiteetti tarjoaa sen nyt, tai sitä ei enää tueta. Tarkista sitä käyttävät automaatiot, skriptit ja kojelaudat. Nämä automaatiot ja skriptit käyttävät sitä:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

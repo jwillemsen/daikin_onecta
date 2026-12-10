@@ -673,6 +673,36 @@
       "message": "Inschakelen is mislukt voor {device}"
     }
   },
+  "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} is verwijderd",
+      "description": "Versie 6 heeft geen klimaatentiteit voor een berekend setpoint, daarom is `{entity_id}` verwijderd. De berekende temperatuur is nu een sensor van hetzelfde apparaat. Controleer de automatiseringen, scripts en dashboards die haar gebruiken."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} is verwijderd",
+      "description": "Versie 6 heeft geen klimaatentiteit voor een berekend setpoint, daarom is `{entity_id}` verwijderd. De berekende temperatuur is nu een sensor van hetzelfde apparaat. Controleer de automatiseringen, scripts en dashboards die haar gebruiken. Deze automatiseringen en scripts gebruiken haar:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} is verwijderd",
+      "description": "Versie 6 heeft één klimaatentiteit per zone, daarom is de aparte klimaatentiteit `{entity_id}` verwijderd. HVAC-modus en aan/uit zitten op de klimaatentiteit van de zone. Schakel die entiteit in als ze is uitgeschakeld. Controleer de automatiseringen, scripts en dashboards die `{entity_id}` gebruiken."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} is verwijderd",
+      "description": "Versie 6 heeft één klimaatentiteit per zone, daarom is de aparte klimaatentiteit `{entity_id}` verwijderd. HVAC-modus en aan/uit zitten op de klimaatentiteit van de zone. Schakel die entiteit in als ze is uitgeschakeld. Controleer de automatiseringen, scripts en dashboards die `{entity_id}` gebruiken. Deze automatiseringen en scripts gebruiken haar:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} is verwijderd",
+      "description": "Versie 6 heeft één klimaatentiteit per zone, daarom is de aparte klimaatentiteit `{entity_id}` verwijderd. De temperatuur die ze instelde is nu een getalentiteit van hetzelfde apparaat; wijzig die met `number.set_value`. HVAC-modus en aan/uit zitten op de klimaatentiteit van de zone. Schakel die entiteit in als ze is uitgeschakeld. Controleer de automatiseringen, scripts en dashboards die `{entity_id}` gebruiken."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} is verwijderd",
+      "description": "Versie 6 heeft één klimaatentiteit per zone, daarom is de aparte klimaatentiteit `{entity_id}` verwijderd. De temperatuur die ze instelde is nu een getalentiteit van hetzelfde apparaat; wijzig die met `number.set_value`. HVAC-modus en aan/uit zitten op de klimaatentiteit van de zone. Schakel die entiteit in als ze is uitgeschakeld. Controleer de automatiseringen, scripts en dashboards die `{entity_id}` gebruiken. Deze automatiseringen en scripts gebruiken haar:\n\n{items}"
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} is verwijderd",
+      "description": "Versie 6 heeft `{entity_id}` verwijderd: een andere entiteit van hetzelfde apparaat levert dit nu, of het wordt niet meer ondersteund. Controleer de automatiseringen, scripts en dashboards die haar gebruiken. Deze automatiseringen en scripts gebruiken haar:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

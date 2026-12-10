@@ -147,6 +147,26 @@ registry entries for gateways that are present. Gateways that are temporarily
 offline remain queued for cleanup until they return, so their entities are not
 removed based on incomplete cloud data.
 
+Every removed climate entity that was enabled gets a notice under **Settings →
+Repairs**, even if Home Assistant finds no references to it. The notice explains
+what replaces the entity. For other removed entities, a notice appears only if
+the entity was enabled and Home Assistant finds an automation or script that
+references it.
+
+The notice lists the automations and scripts Home Assistant can identify,
+including device actions whose entity ID Home Assistant resolved during
+validation. After upgrading, also check dashboards, templates such as
+`{{ states('water_heater.…') }}`, and device actions that do not appear in the
+list.
+
+HVAC mode and on/off are on the zone's climate entity; enable it when it is
+disabled. A removed target that can still be changed, such as the leaving-water
+offset, is a number entity of the same device, set with `number.set_value`. The
+zone's climate entity controls the zone's own target, so you can't simply give
+it the entity ID of the removed one: a `climate.set_temperature` action written
+for the offset would then change a different setpoint. Update those automations
+and scripts instead.
+
 ## Climate zones and leaving-water targets
 
 A Daikin climate zone, such as the main zone of an Altherma, can advertise more

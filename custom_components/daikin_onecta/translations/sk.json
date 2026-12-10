@@ -673,6 +673,36 @@
       "message": "Nepodarilo sa zapnúť {device}"
     }
   },
+  "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} bola odstránená",
+      "description": "Verzia 6 nemá klimatizačnú entitu pre vypočítanú požadovanú hodnotu, preto bola `{entity_id}` odstránená. Vypočítaná teplota je teraz senzor toho istého zariadenia. Skontrolujte automatizácie, skripty a dashboardy, ktoré ju používajú."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} bola odstránená",
+      "description": "Verzia 6 nemá klimatizačnú entitu pre vypočítanú požadovanú hodnotu, preto bola `{entity_id}` odstránená. Vypočítaná teplota je teraz senzor toho istého zariadenia. Skontrolujte automatizácie, skripty a dashboardy, ktoré ju používajú. Tieto automatizácie a skripty ju používajú:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} bola odstránená",
+      "description": "Verzia 6 má jednu klimatizačnú entitu na zónu, preto bola samostatná klimatizačná entita `{entity_id}` odstránená. Režim HVAC a zapnutie/vypnutie sú na klimatizačnej entite zóny. Ak je táto entita vypnutá, zapnite ju. Skontrolujte automatizácie, skripty a dashboardy, ktoré používajú `{entity_id}`."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} bola odstránená",
+      "description": "Verzia 6 má jednu klimatizačnú entitu na zónu, preto bola samostatná klimatizačná entita `{entity_id}` odstránená. Režim HVAC a zapnutie/vypnutie sú na klimatizačnej entite zóny. Ak je táto entita vypnutá, zapnite ju. Skontrolujte automatizácie, skripty a dashboardy, ktoré používajú `{entity_id}`. Tieto automatizácie a skripty ju používajú:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} bola odstránená",
+      "description": "Verzia 6 má jednu klimatizačnú entitu na zónu, preto bola samostatná klimatizačná entita `{entity_id}` odstránená. Teplota, ktorú nastavovala, je teraz číselná entita toho istého zariadenia; mení sa pomocou `number.set_value`. Režim HVAC a zapnutie/vypnutie sú na klimatizačnej entite zóny. Ak je táto entita vypnutá, zapnite ju. Skontrolujte automatizácie, skripty a dashboardy, ktoré používajú `{entity_id}`."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} bola odstránená",
+      "description": "Verzia 6 má jednu klimatizačnú entitu na zónu, preto bola samostatná klimatizačná entita `{entity_id}` odstránená. Teplota, ktorú nastavovala, je teraz číselná entita toho istého zariadenia; mení sa pomocou `number.set_value`. Režim HVAC a zapnutie/vypnutie sú na klimatizačnej entite zóny. Ak je táto entita vypnutá, zapnite ju. Skontrolujte automatizácie, skripty a dashboardy, ktoré používajú `{entity_id}`. Tieto automatizácie a skripty ju používajú:\n\n{items}"
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} bola odstránená",
+      "description": "Verzia 6 odstránila `{entity_id}`: teraz ju poskytuje iná entita toho istého zariadenia alebo už nie je podporovaná. Skontrolujte automatizácie, skripty a dashboardy, ktoré ju používajú. Tieto automatizácie a skripty ju používajú:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

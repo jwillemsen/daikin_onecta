@@ -673,6 +673,36 @@
       "message": "Nie udało się włączyć {device}"
     }
   },
+  "issues": {
+    "climate_calculated_removed": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 nie ma encji klimatu dla obliczanej nastawy, dlatego `{entity_id}` została usunięta. Obliczana temperatura jest teraz czujnikiem tego samego urządzenia. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają."
+    },
+    "climate_calculated_removed_used": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 nie ma encji klimatu dla obliczanej nastawy, dlatego `{entity_id}` została usunięta. Obliczana temperatura jest teraz czujnikiem tego samego urządzenia. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają. Te automatyzacje i skrypty jej używają:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę, dlatego osobna encja klimatu `{entity_id}` została usunięta. Tryb HVAC oraz włączanie/wyłączanie są w encji klimatu strefy. Włącz tę encję, jeśli jest wyłączona. Sprawdź automatyzacje, skrypty i dashboardy, które używają `{entity_id}`."
+    },
+    "climate_entity_removed_used": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę, dlatego osobna encja klimatu `{entity_id}` została usunięta. Tryb HVAC oraz włączanie/wyłączanie są w encji klimatu strefy. Włącz tę encję, jeśli jest wyłączona. Sprawdź automatyzacje, skrypty i dashboardy, które używają `{entity_id}`. Te automatyzacje i skrypty jej używają:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę, dlatego osobna encja klimatu `{entity_id}` została usunięta. Temperatura, którą ustawiała, jest teraz encją liczbową tego samego urządzenia; zmieniaj ją za pomocą `number.set_value`. Tryb HVAC oraz włączanie/wyłączanie są w encji klimatu strefy. Włącz tę encję, jeśli jest wyłączona. Sprawdź automatyzacje, skrypty i dashboardy, które używają `{entity_id}`."
+    },
+    "climate_target_removed_used": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 ma jedną encję klimatu na strefę, dlatego osobna encja klimatu `{entity_id}` została usunięta. Temperatura, którą ustawiała, jest teraz encją liczbową tego samego urządzenia; zmieniaj ją za pomocą `number.set_value`. Tryb HVAC oraz włączanie/wyłączanie są w encji klimatu strefy. Włącz tę encję, jeśli jest wyłączona. Sprawdź automatyzacje, skrypty i dashboardy, które używają `{entity_id}`. Te automatyzacje i skrypty jej używają:\n\n{items}"
+    },
+    "entity_removed_used": {
+      "title": "Usunięto {entity_id}",
+      "description": "Wersja 6 usunęła `{entity_id}`: zapewnia to teraz inna encja tego samego urządzenia albo nie jest to już obsługiwane. Sprawdź automatyzacje, skrypty i dashboardy, które jej używają. Te automatyzacje i skrypty jej używają:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

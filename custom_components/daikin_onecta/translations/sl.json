@@ -673,6 +673,36 @@
       "message": "Vklop naprave {device} ni uspel"
     }
   },
+  "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 nima klimatske entitete za izračunano nastavljeno vrednost, zato je bila `{entity_id}` odstranjena. Izračunana temperatura je zdaj senzor iste naprave. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 nima klimatske entitete za izračunano nastavljeno vrednost, zato je bila `{entity_id}` odstranjena. Izračunana temperatura je zdaj senzor iste naprave. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki uporabljajo `{entity_id}`."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki uporabljajo `{entity_id}`. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Temperatura, ki jo je nastavljala, je zdaj številska entiteta iste naprave; spreminjajte jo z `number.set_value`. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki uporabljajo `{entity_id}`."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 ima eno klimatsko entiteto na cono, zato je bila ločena klimatska entiteta `{entity_id}` odstranjena. Temperatura, ki jo je nastavljala, je zdaj številska entiteta iste naprave; spreminjajte jo z `number.set_value`. Način HVAC ter vklop/izklop sta na klimatski entiteti cone. Če je ta entiteta onemogočena, jo omogočite. Preverite avtomatizacije, skripte in nadzorne plošče, ki uporabljajo `{entity_id}`. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} je bila odstranjena",
+      "description": "Različica 6 je odstranila `{entity_id}`: zdaj jo zagotavlja druga entiteta iste naprave ali pa ni več podprta. Preverite avtomatizacije, skripte in nadzorne plošče, ki jo uporabljajo. Te avtomatizacije in skripte jo uporabljajo:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

@@ -673,6 +673,36 @@
       "message": "Kunne ikkje slå på {device}"
     }
   },
+  "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har ingen klimaentitet for eit berekna settpunkt, difor er `{entity_id}` fjerna. Den berekna temperaturen er no ein sensor på same eininga. Kontroller automasjonar, skript og dashbord som brukar han."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har ingen klimaentitet for eit berekna settpunkt, difor er `{entity_id}` fjerna. Den berekna temperaturen er no ein sensor på same eininga. Kontroller automasjonar, skript og dashbord som brukar han. Desse automasjonane og skripta brukar han:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har éin klimaentitet per sone, difor er den separate klimaentiteten `{entity_id}` fjerna. HVAC-modus og av/på finst på klimaentiteten til sona. Slå på den entiteten om han er slått av. Kontroller automasjonar, skript og dashbord som brukar `{entity_id}`."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har éin klimaentitet per sone, difor er den separate klimaentiteten `{entity_id}` fjerna. HVAC-modus og av/på finst på klimaentiteten til sona. Slå på den entiteten om han er slått av. Kontroller automasjonar, skript og dashbord som brukar `{entity_id}`. Desse automasjonane og skripta brukar han:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har éin klimaentitet per sone, difor er den separate klimaentiteten `{entity_id}` fjerna. Temperaturen han stilte inn er no ein talentitet på same eininga; endra han med `number.set_value`. HVAC-modus og av/på finst på klimaentiteten til sona. Slå på den entiteten om han er slått av. Kontroller automasjonar, skript og dashbord som brukar `{entity_id}`."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har éin klimaentitet per sone, difor er den separate klimaentiteten `{entity_id}` fjerna. Temperaturen han stilte inn er no ein talentitet på same eininga; endra han med `number.set_value`. HVAC-modus og av/på finst på klimaentiteten til sona. Slå på den entiteten om han er slått av. Kontroller automasjonar, skript og dashbord som brukar `{entity_id}`. Desse automasjonane og skripta brukar han:\n\n{items}"
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} er fjerna",
+      "description": "Versjon 6 har fjerna `{entity_id}`: ein annan entitet på same eininga leverer han no, eller han er ikkje lenger støtta. Kontroller automasjonar, skript og dashbord som brukar han. Desse automasjonane og skripta brukar han:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {

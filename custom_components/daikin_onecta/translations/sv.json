@@ -673,6 +673,36 @@
       "message": "Det gick inte att slå på {device}"
     }
   },
+  "issues": {
+    "climate_calculated_removed": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har ingen klimatentitet för ett beräknat börvärde, därför har `{entity_id}` tagits bort. Den beräknade temperaturen är nu en sensor på samma enhet. Kontrollera automationer, skript och instrumentpaneler som använder den."
+    },
+    "climate_calculated_removed_used": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har ingen klimatentitet för ett beräknat börvärde, därför har `{entity_id}` tagits bort. Den beräknade temperaturen är nu en sensor på samma enhet. Kontrollera automationer, skript och instrumentpaneler som använder den. Dessa automationer och skript använder den:\n\n{items}"
+    },
+    "climate_entity_removed": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har en klimatentitet per zon, därför har den separata klimatentiteten `{entity_id}` tagits bort. HVAC-läge och på/av finns på zonens klimatentitet. Aktivera den entiteten om den är inaktiverad. Kontrollera automationer, skript och instrumentpaneler som använder `{entity_id}`."
+    },
+    "climate_entity_removed_used": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har en klimatentitet per zon, därför har den separata klimatentiteten `{entity_id}` tagits bort. HVAC-läge och på/av finns på zonens klimatentitet. Aktivera den entiteten om den är inaktiverad. Kontrollera automationer, skript och instrumentpaneler som använder `{entity_id}`. Dessa automationer och skript använder den:\n\n{items}"
+    },
+    "climate_target_removed": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har en klimatentitet per zon, därför har den separata klimatentiteten `{entity_id}` tagits bort. Temperaturen den ställde in är nu en nummerentitet på samma enhet; ändra den med `number.set_value`. HVAC-läge och på/av finns på zonens klimatentitet. Aktivera den entiteten om den är inaktiverad. Kontrollera automationer, skript och instrumentpaneler som använder `{entity_id}`."
+    },
+    "climate_target_removed_used": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har en klimatentitet per zon, därför har den separata klimatentiteten `{entity_id}` tagits bort. Temperaturen den ställde in är nu en nummerentitet på samma enhet; ändra den med `number.set_value`. HVAC-läge och på/av finns på zonens klimatentitet. Aktivera den entiteten om den är inaktiverad. Kontrollera automationer, skript och instrumentpaneler som använder `{entity_id}`. Dessa automationer och skript använder den:\n\n{items}"
+    },
+    "entity_removed_used": {
+      "title": "{entity_id} har tagits bort",
+      "description": "Version 6 har tagit bort `{entity_id}`: en annan entitet på samma enhet tillhandahåller den nu, eller så stöds den inte längre. Kontrollera automationer, skript och instrumentpaneler som använder den. Dessa automationer och skript använder den:\n\n{items}"
+    }
+  },
   "options": {
     "step": {
       "init": {
