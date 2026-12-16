@@ -5,8 +5,8 @@ from unittest.mock import MagicMock
 from daikin_onecta.models import Characteristic
 from homeassistant.components.select import (
     DOMAIN as SELECT_DOMAIN,
-    SERVICE_SELECT_OPTION,
     SelectEntityCapabilityAttribute,
+    SelectService,
     SelectServiceArgument,
 )
 from homeassistant.const import ATTR_ENTITY_ID
@@ -39,7 +39,7 @@ async def test_schedule_select_updates_cached_selection(
 
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             ATTR_ENTITY_ID: MASTER_SCHEDULE_ENTITY_ID,
             SelectServiceArgument.OPTION: "1",
@@ -67,7 +67,7 @@ async def test_schedule_select_ignores_current_option(
 
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             ATTR_ENTITY_ID: state.entity_id,
             SelectServiceArgument.OPTION: state.state,
@@ -112,7 +112,7 @@ async def test_read_only_schedule_only_advertises_current_option(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             SELECT_DOMAIN,
-            SERVICE_SELECT_OPTION,
+            SelectService.SELECT_OPTION,
             {
                 ATTR_ENTITY_ID: state.entity_id,
                 SelectServiceArgument.OPTION: "Automatic 2",
@@ -165,7 +165,7 @@ async def test_schedule_select_rejects_missing_selection(
 
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             ATTR_ENTITY_ID: MASTER_SCHEDULE_ENTITY_ID,
             SelectServiceArgument.OPTION: "Schedule",
@@ -183,7 +183,7 @@ async def test_schedule_select_rejects_unadvertised_option(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             SELECT_DOMAIN,
-            SERVICE_SELECT_OPTION,
+            SelectService.SELECT_OPTION,
             {
                 ATTR_ENTITY_ID: MASTER_SCHEDULE_ENTITY_ID,
                 SelectServiceArgument.OPTION: "not-advertised",
@@ -225,7 +225,7 @@ async def test_schedule_named_off_does_not_disable_schedule(
 
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             ATTR_ENTITY_ID: state.entity_id,
             SelectServiceArgument.OPTION: SCHEDULE_DISABLED,
@@ -246,7 +246,7 @@ async def test_schedule_named_off_does_not_disable_schedule(
     mock_onecta_client.put_management_point.reset_mock()
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             ATTR_ENTITY_ID: state.entity_id,
             SelectServiceArgument.OPTION: native_off_option,
@@ -300,7 +300,7 @@ async def test_duplicate_schedule_names_have_unique_select_options(
     option = f"Workday ({schedules[2].id})"
     await hass.services.async_call(
         SELECT_DOMAIN,
-        SERVICE_SELECT_OPTION,
+        SelectService.SELECT_OPTION,
         {
             ATTR_ENTITY_ID: state.entity_id,
             SelectServiceArgument.OPTION: option,

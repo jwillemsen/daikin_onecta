@@ -9,14 +9,11 @@ from homeassistant.components.water_heater import (
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_TEMP,
     DOMAIN as WATER_HEATER_DOMAIN,
-    SERVICE_SET_OPERATION_MODE as WATER_HEATER_SERVICE_SET_OPERATION_MODE,
-    SERVICE_SET_TEMPERATURE as WATER_HEATER_SERVICE_SET_TEMPERATURE,
-    SERVICE_TURN_OFF as WATER_HEATER_SERVICE_TURN_OFF,
-    SERVICE_TURN_ON as WATER_HEATER_SERVICE_TURN_ON,
     STATE_HEAT_PUMP,
     STATE_OFF,
     STATE_PERFORMANCE,
     WaterHeaterEntityFeature,
+    WaterHeaterService,
     WaterHeaterServiceArgument,
     WaterHeaterStateAttribute,
 )
@@ -79,7 +76,7 @@ async def test_water_heater_error_uses_gateway_and_point_names(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             WATER_HEATER_DOMAIN,
-            WATER_HEATER_SERVICE_SET_TEMPERATURE,
+            WaterHeaterService.SET_TEMPERATURE,
             {
                 ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
                 WaterHeaterServiceArgument.TEMPERATURE: 50,
@@ -148,10 +145,10 @@ async def test_water_heater_features_follow_power_capability(
 @pytest.mark.parametrize(
     ("service", "power_value", "service_data"),
     [
-        pytest.param(WATER_HEATER_SERVICE_TURN_ON, "off", {}, id="turn-on"),
-        pytest.param(WATER_HEATER_SERVICE_TURN_OFF, "on", {}, id="turn-off"),
+        pytest.param(WaterHeaterService.TURN_ON, "off", {}, id="turn-on"),
+        pytest.param(WaterHeaterService.TURN_OFF, "on", {}, id="turn-off"),
         pytest.param(
-            WATER_HEATER_SERVICE_SET_OPERATION_MODE,
+            WaterHeaterService.SET_OPERATION_MODE,
             "on",
             {WaterHeaterServiceArgument.OPERATION_MODE: STATE_OFF},
             id="operation-mode",
@@ -396,7 +393,7 @@ async def test_water_heater_rejects_unavailable_temperature_control(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             WATER_HEATER_DOMAIN,
-            WATER_HEATER_SERVICE_SET_TEMPERATURE,
+            WaterHeaterService.SET_TEMPERATURE,
             {
                 ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
                 WaterHeaterServiceArgument.TEMPERATURE: 50,
@@ -411,8 +408,8 @@ async def test_water_heater_rejects_unavailable_temperature_control(
 @pytest.mark.parametrize(
     ("power_value", "service"),
     [
-        ("off", WATER_HEATER_SERVICE_TURN_ON),
-        ("on", WATER_HEATER_SERVICE_TURN_OFF),
+        ("off", WaterHeaterService.TURN_ON),
+        ("on", WaterHeaterService.TURN_OFF),
     ],
 )
 async def test_water_heater_rejects_unavailable_power_control(
@@ -464,7 +461,7 @@ async def test_water_heater_rejects_unadvertised_operation_mode(
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             WATER_HEATER_DOMAIN,
-            WATER_HEATER_SERVICE_SET_OPERATION_MODE,
+            WaterHeaterService.SET_OPERATION_MODE,
             {
                 ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
                 "operation_mode": "unsupported_mode",
@@ -505,7 +502,7 @@ async def test_water_heater_rejects_heat_pump_with_read_only_performance_mode(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_OPERATION_MODE,
+        WaterHeaterService.SET_OPERATION_MODE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             "operation_mode": STATE_PERFORMANCE,
@@ -516,7 +513,7 @@ async def test_water_heater_rejects_heat_pump_with_read_only_performance_mode(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             WATER_HEATER_DOMAIN,
-            WATER_HEATER_SERVICE_SET_OPERATION_MODE,
+            WaterHeaterService.SET_OPERATION_MODE,
             {
                 ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
                 "operation_mode": STATE_HEAT_PUMP,
@@ -543,7 +540,7 @@ async def test_water_heater_turn_off_updates_cached_state(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_TURN_OFF,
+        WaterHeaterService.TURN_OFF,
         {ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID},
         blocking=True,
     )
@@ -554,7 +551,7 @@ async def test_water_heater_turn_off_updates_cached_state(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_TURN_ON,
+        WaterHeaterService.TURN_ON,
         {ATTR_ENTITY_ID: state.entity_id},
         blocking=True,
     )
@@ -582,7 +579,7 @@ async def test_water_heater_temperature_updates_typed_cache(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_TEMPERATURE,
+        WaterHeaterService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             WaterHeaterServiceArgument.TEMPERATURE: 50,
@@ -627,7 +624,7 @@ async def test_water_heater_set_temperature_applies_operation_mode_first(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_TEMPERATURE,
+        WaterHeaterService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             WaterHeaterServiceArgument.OPERATION_MODE: STATE_HEAT_PUMP,
@@ -670,7 +667,7 @@ async def test_water_heater_set_temperature_applies_temperature_before_off(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_TEMPERATURE,
+        WaterHeaterService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             WaterHeaterServiceArgument.OPERATION_MODE: STATE_OFF,
@@ -713,7 +710,7 @@ async def test_water_heater_sets_temperature_when_already_off(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_TEMPERATURE,
+        WaterHeaterService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             WaterHeaterServiceArgument.OPERATION_MODE: STATE_OFF,
@@ -747,7 +744,7 @@ async def test_water_heater_rejects_invalid_combined_mode_before_temperature_wri
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             WATER_HEATER_DOMAIN,
-            WATER_HEATER_SERVICE_SET_TEMPERATURE,
+            WaterHeaterService.SET_TEMPERATURE,
             {
                 ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
                 WaterHeaterServiceArgument.OPERATION_MODE: "unsupported_mode",
@@ -777,7 +774,7 @@ async def test_water_heater_temperature_writes_without_power_characteristic(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_TEMPERATURE,
+        WaterHeaterService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             WaterHeaterServiceArgument.TEMPERATURE: 50,
@@ -839,7 +836,7 @@ async def test_water_heater_temperature_rounds_to_native_step(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_TEMPERATURE,
+        WaterHeaterService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             WaterHeaterServiceArgument.TEMPERATURE: service_temperature,
@@ -887,7 +884,7 @@ async def test_water_heater_rounded_current_temperature_does_not_write(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_TEMPERATURE,
+        WaterHeaterService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             WaterHeaterServiceArgument.TEMPERATURE: 48.4,
@@ -932,7 +929,7 @@ async def test_water_heater_temperature_is_rounded_and_clamped(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_TEMPERATURE,
+        WaterHeaterService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             WaterHeaterServiceArgument.TEMPERATURE: requested,
@@ -983,7 +980,7 @@ async def test_water_heater_clamps_to_ha_defaults_without_daikin_limits(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_TEMPERATURE,
+        WaterHeaterService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             WaterHeaterServiceArgument.TEMPERATURE: requested,
@@ -1023,7 +1020,7 @@ async def test_water_heater_publishes_successful_partial_operation_write(
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             WATER_HEATER_DOMAIN,
-            WATER_HEATER_SERVICE_SET_OPERATION_MODE,
+            WaterHeaterService.SET_OPERATION_MODE,
             {
                 ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
                 "operation_mode": STATE_PERFORMANCE,
@@ -1040,20 +1037,20 @@ async def test_water_heater_publishes_successful_partial_operation_write(
 @pytest.mark.parametrize(
     ("service", "service_data", "power_value"),
     [
-        (WATER_HEATER_SERVICE_TURN_ON, {}, None),
-        (WATER_HEATER_SERVICE_TURN_OFF, {}, None),
+        (WaterHeaterService.TURN_ON, {}, None),
+        (WaterHeaterService.TURN_OFF, {}, None),
         (
-            WATER_HEATER_SERVICE_SET_OPERATION_MODE,
+            WaterHeaterService.SET_OPERATION_MODE,
             {"operation_mode": STATE_HEAT_PUMP},
             None,
         ),
         (
-            WATER_HEATER_SERVICE_SET_TEMPERATURE,
+            WaterHeaterService.SET_TEMPERATURE,
             {WaterHeaterServiceArgument.TEMPERATURE: 50},
             None,
         ),
         (
-            WATER_HEATER_SERVICE_SET_TEMPERATURE,
+            WaterHeaterService.SET_TEMPERATURE,
             {WaterHeaterServiceArgument.TEMPERATURE: 50},
             "unknown",
         ),
@@ -1120,7 +1117,7 @@ async def test_water_heater_set_performance_updates_state(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_OPERATION_MODE,
+        WaterHeaterService.SET_OPERATION_MODE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             "operation_mode": STATE_PERFORMANCE,
@@ -1138,7 +1135,7 @@ async def test_water_heater_set_performance_updates_state(
     execute.reset_mock()
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_OPERATION_MODE,
+        WaterHeaterService.SET_OPERATION_MODE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             "operation_mode": STATE_PERFORMANCE,
@@ -1174,7 +1171,7 @@ async def test_water_heater_selecting_heat_pump_disables_powerful_mode_when_off(
 
     await hass.services.async_call(
         WATER_HEATER_DOMAIN,
-        WATER_HEATER_SERVICE_SET_OPERATION_MODE,
+        WaterHeaterService.SET_OPERATION_MODE,
         {
             ATTR_ENTITY_ID: ALTHERMA_WATER_HEATER_ENTITY_ID,
             "operation_mode": STATE_HEAT_PUMP,

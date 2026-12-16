@@ -8,15 +8,14 @@ from daikin_onecta.client import OnectaClient
 from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN
 from homeassistant.components.fan import (
     DOMAIN as FAN_DOMAIN,
-    SERVICE_SET_PERCENTAGE,
-    SERVICE_SET_PRESET_MODE,
     FanEntityStateAttribute,
+    FanService,
     FanServiceArgument,
 )
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.components.water_heater import (
     DOMAIN as WATER_HEATER_DOMAIN,
-    SERVICE_SET_TEMPERATURE as WATER_HEATER_SERVICE_SET_TEMPERATURE,
+    WaterHeaterService,
     WaterHeaterServiceArgument,
     WaterHeaterStateAttribute,
 )
@@ -117,7 +116,7 @@ def test_entity_descriptions_have_translation_keys(descriptions: dict) -> None:
         pytest.param(
             "altherma_boost",
             WATER_HEATER_DOMAIN,
-            WATER_HEATER_SERVICE_SET_TEMPERATURE,
+            WaterHeaterService.SET_TEMPERATURE,
             ALTHERMA_WATER_HEATER_ENTITY_ID,
             {WaterHeaterServiceArgument.TEMPERATURE: 50},
             WaterHeaterStateAttribute.TARGET_TEMPERATURE,
@@ -127,7 +126,7 @@ def test_entity_descriptions_have_translation_keys(descriptions: dict) -> None:
         pytest.param(
             "mc80z",
             FAN_DOMAIN,
-            SERVICE_SET_PRESET_MODE,
+            FanService.SET_PRESET_MODE,
             AIR_PURIFIER_ENTITY_ID,
             {FanServiceArgument.PRESET_MODE: "auto_fan"},
             FanEntityStateAttribute.PRESET_MODE,
@@ -137,7 +136,7 @@ def test_entity_descriptions_have_translation_keys(descriptions: dict) -> None:
         pytest.param(
             "mc80z",
             FAN_DOMAIN,
-            SERVICE_SET_PERCENTAGE,
+            FanService.SET_PERCENTAGE,
             AIR_PURIFIER_ENTITY_ID,
             {FanServiceArgument.PERCENTAGE: 100},
             FanEntityStateAttribute.PERCENTAGE,

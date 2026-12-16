@@ -1,5 +1,6 @@
 -r requirements_dev.txt
-pytest-homeassistant @ git+https://github.com/home-assistant/core.git@2026.12.0#subdirectory=packages/pytest-homeassistant
+# Pin the upstream snapshot_platform fix for disabled-by-default entities (#197161).
+pytest-homeassistant @ git+https://github.com/home-assistant/core.git@862a1b760eadbb2693b34d615385d23a9e1ad0a5#subdirectory=packages/pytest-homeassistant
 pytest-cov
 pytest-timeout
 anyio

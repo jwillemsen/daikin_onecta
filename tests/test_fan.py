@@ -9,13 +9,10 @@ from daikin_onecta.models import ManagementPoint
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.fan import (
     DOMAIN as FAN_DOMAIN,
-    SERVICE_SET_PERCENTAGE,
-    SERVICE_SET_PRESET_MODE,
-    SERVICE_TURN_OFF as FAN_SERVICE_TURN_OFF,
-    SERVICE_TURN_ON as FAN_SERVICE_TURN_ON,
     FanEntityCapabilityAttribute,
     FanEntityFeature,
     FanEntityStateAttribute,
+    FanService,
     FanServiceArgument,
 )
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES, Platform
@@ -92,7 +89,7 @@ async def test_air_purifier_speed_updates_captured_mode_after_model_replacement(
     coordinator.async_execute_command = execute
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PERCENTAGE,
+        FanService.SET_PERCENTAGE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PERCENTAGE: 50,
@@ -118,7 +115,7 @@ async def test_air_purifier_speed_updates_captured_mode_after_model_replacement(
     coordinator.async_execute_command = AsyncMock(side_effect=replace_model)
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PERCENTAGE,
+        FanService.SET_PERCENTAGE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PERCENTAGE: 100,
@@ -185,14 +182,14 @@ def _remove_purifier_fixed_speed(point: ManagementPoint) -> None:
     ("service", "service_data", "make_unavailable", "translation_key"),
     [
         pytest.param(
-            SERVICE_SET_PRESET_MODE,
+            FanService.SET_PRESET_MODE,
             {FanServiceArgument.PRESET_MODE: "auto_fan"},
             _make_purifier_mode_read_only,
             "air_purifier_mode_unavailable",
             id="mode",
         ),
         pytest.param(
-            SERVICE_SET_PERCENTAGE,
+            FanService.SET_PERCENTAGE,
             {FanServiceArgument.PERCENTAGE: 50},
             _remove_purifier_fixed_speed,
             "air_purifier_speed_unavailable",
@@ -245,7 +242,7 @@ async def test_air_purifier_preset_updates_cached_state(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        FanService.SET_PRESET_MODE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PRESET_MODE: "auto_fan",
@@ -274,7 +271,7 @@ async def test_air_purifier_percentage_switches_to_manual_and_updates_cache(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PERCENTAGE,
+        FanService.SET_PERCENTAGE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PERCENTAGE: 100,
@@ -304,7 +301,7 @@ async def test_air_purifier_uses_discrete_speed_percentages(
     )
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PERCENTAGE,
+        FanService.SET_PERCENTAGE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PERCENTAGE: 100,
@@ -315,7 +312,7 @@ async def test_air_purifier_uses_discrete_speed_percentages(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PERCENTAGE,
+        FanService.SET_PERCENTAGE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PERCENTAGE: 25,
@@ -325,7 +322,7 @@ async def test_air_purifier_uses_discrete_speed_percentages(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PERCENTAGE,
+        FanService.SET_PERCENTAGE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PERCENTAGE: 24,
@@ -384,7 +381,7 @@ async def test_air_purifier_preserves_unknown_fixed_speed(
     assert state.attributes[FanEntityStateAttribute.PERCENTAGE] is None
 
 
-@pytest.mark.parametrize("service", [FAN_SERVICE_TURN_ON, FAN_SERVICE_TURN_OFF])
+@pytest.mark.parametrize("service", [FanService.TURN_ON, FanService.TURN_OFF])
 @pytest.mark.parametrize(
     "power_value",
     [pytest.param(None, id="missing"), pytest.param("unexpected", id="unexpected")],
@@ -438,7 +435,7 @@ async def test_air_purifier_percentage_rejects_unknown_power_before_mode_write(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             FAN_DOMAIN,
-            SERVICE_SET_PERCENTAGE,
+            FanService.SET_PERCENTAGE,
             {
                 ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
                 FanServiceArgument.PERCENTAGE: 100,
@@ -463,7 +460,7 @@ async def test_air_purifier_turn_off_then_on_updates_cached_state(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        FAN_SERVICE_TURN_OFF,
+        FanService.TURN_OFF,
         {ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID},
         blocking=True,
     )
@@ -474,7 +471,7 @@ async def test_air_purifier_turn_off_then_on_updates_cached_state(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        FAN_SERVICE_TURN_ON,
+        FanService.TURN_ON,
         {ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID},
         blocking=True,
     )
@@ -501,7 +498,7 @@ async def test_air_purifier_turn_on_rejects_invalid_preset_before_power_write(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             FAN_DOMAIN,
-            FAN_SERVICE_TURN_ON,
+            FanService.TURN_ON,
             {
                 ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
                 FanServiceArgument.PRESET_MODE: "not_a_preset",
@@ -526,7 +523,7 @@ async def test_air_purifier_ignores_unchanged_preset(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        FanService.SET_PRESET_MODE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PRESET_MODE: "econo",
@@ -549,7 +546,7 @@ async def test_air_purifier_percentage_turns_on_and_exits_preset(
     )
     await hass.services.async_call(
         FAN_DOMAIN,
-        FAN_SERVICE_TURN_OFF,
+        FanService.TURN_OFF,
         {ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID},
         blocking=True,
     )
@@ -562,7 +559,7 @@ async def test_air_purifier_percentage_turns_on_and_exits_preset(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PERCENTAGE,
+        FanService.SET_PERCENTAGE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PERCENTAGE: 100,
@@ -589,7 +586,7 @@ async def test_air_purifier_percentage_powers_on_before_mode_and_speed(
     )
     await hass.services.async_call(
         FAN_DOMAIN,
-        FAN_SERVICE_TURN_OFF,
+        FanService.TURN_OFF,
         {ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID},
         blocking=True,
     )
@@ -597,7 +594,7 @@ async def test_air_purifier_percentage_powers_on_before_mode_and_speed(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PERCENTAGE,
+        FanService.SET_PERCENTAGE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PERCENTAGE: 50,
@@ -654,7 +651,7 @@ async def test_air_purifier_percentage_uses_replaced_model_after_turn_on(
     with patch.object(entity, "async_turn_on", side_effect=replace_model):
         await hass.services.async_call(
             FAN_DOMAIN,
-            SERVICE_SET_PERCENTAGE,
+            FanService.SET_PERCENTAGE,
             {
                 ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
                 FanServiceArgument.PERCENTAGE: 50,
@@ -688,7 +685,7 @@ async def test_air_purifier_rejects_manual_speed_as_preset(
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
             FAN_DOMAIN,
-            SERVICE_SET_PRESET_MODE,
+            FanService.SET_PRESET_MODE,
             {
                 ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
                 FanServiceArgument.PRESET_MODE: "manualFan",
@@ -729,7 +726,7 @@ async def test_air_purifier_ignores_missing_mode_value(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        FanService.SET_PRESET_MODE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PRESET_MODE: "auto_fan",
@@ -762,7 +759,7 @@ async def test_air_purifier_does_not_expose_read_only_preset_modes(
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             FAN_DOMAIN,
-            SERVICE_SET_PRESET_MODE,
+            FanService.SET_PRESET_MODE,
             {
                 ATTR_ENTITY_ID: state.entity_id,
                 FanServiceArgument.PRESET_MODE: "auto_fan",
@@ -815,7 +812,7 @@ async def test_air_purifier_hides_invalid_fixed_speed_control(
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             FAN_DOMAIN,
-            SERVICE_SET_PERCENTAGE,
+            FanService.SET_PERCENTAGE,
             {
                 ATTR_ENTITY_ID: state.entity_id,
                 FanServiceArgument.PERCENTAGE: 50,
@@ -843,7 +840,7 @@ async def test_air_purifier_turn_on_rejects_preset_and_percentage(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             FAN_DOMAIN,
-            FAN_SERVICE_TURN_ON,
+            FanService.TURN_ON,
             {
                 ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
                 FanServiceArgument.PRESET_MODE: "auto_fan",
@@ -889,7 +886,7 @@ async def test_air_purifier_turn_on_applies_one_optional_control(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        FAN_SERVICE_TURN_ON,
+        FanService.TURN_ON,
         {ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID, **service_data},
         blocking=True,
     )
@@ -913,7 +910,7 @@ async def test_air_purifier_turn_off_is_noop_when_already_off(
     config_entry.runtime_data.async_execute_command = execute
     await hass.services.async_call(
         FAN_DOMAIN,
-        FAN_SERVICE_TURN_OFF,
+        FanService.TURN_OFF,
         {ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID},
         blocking=True,
     )
@@ -921,7 +918,7 @@ async def test_air_purifier_turn_off_is_noop_when_already_off(
 
     await hass.services.async_call(
         FAN_DOMAIN,
-        FAN_SERVICE_TURN_OFF,
+        FanService.TURN_OFF,
         {ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID},
         blocking=True,
     )
@@ -941,7 +938,7 @@ async def test_air_purifier_zero_percentage_turns_off(
     )
     await hass.services.async_call(
         FAN_DOMAIN,
-        SERVICE_SET_PERCENTAGE,
+        FanService.SET_PERCENTAGE,
         {
             ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
             FanServiceArgument.PERCENTAGE: 0,
@@ -973,7 +970,7 @@ async def test_air_purifier_percentage_rejects_missing_speed_after_mode_change(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             FAN_DOMAIN,
-            SERVICE_SET_PERCENTAGE,
+            FanService.SET_PERCENTAGE,
             {
                 ATTR_ENTITY_ID: AIR_PURIFIER_ENTITY_ID,
                 FanServiceArgument.PERCENTAGE: 50,

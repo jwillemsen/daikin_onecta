@@ -5,8 +5,8 @@ from daikin_onecta.models import GatewayDevice, ManagementPoint
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.number import (
     DOMAIN as NUMBER_DOMAIN,
-    SERVICE_SET_VALUE,
     NumberDeviceClass,
+    NumberService,
     NumberServiceArgument,
 )
 from homeassistant.const import ATTR_ENTITY_ID, UnitOfTemperature
@@ -132,7 +132,7 @@ async def test_leaving_water_offset_number_writes_current_mode_and_updates_state
     )
     await hass.services.async_call(
         NUMBER_DOMAIN,
-        SERVICE_SET_VALUE,
+        NumberService.SET_VALUE,
         {
             ATTR_ENTITY_ID: entity_id,
             NumberServiceArgument.VALUE: -4.2,
@@ -201,7 +201,7 @@ async def test_leaving_water_offset_number_skips_unchanged_write(
 
     await hass.services.async_call(
         NUMBER_DOMAIN,
-        SERVICE_SET_VALUE,
+        NumberService.SET_VALUE,
         {ATTR_ENTITY_ID: entity_id, NumberServiceArgument.VALUE: -3},
         blocking=True,
     )
@@ -282,7 +282,7 @@ async def test_leaving_water_offset_number_translates_cloud_write_failure(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             NUMBER_DOMAIN,
-            SERVICE_SET_VALUE,
+            NumberService.SET_VALUE,
             {ATTR_ENTITY_ID: entity_id, NumberServiceArgument.VALUE: 2},
             blocking=True,
         )
@@ -335,7 +335,7 @@ async def test_leaving_water_temperature_number_writes_in_cooling(
     target = entity.native_min_value
     await hass.services.async_call(
         NUMBER_DOMAIN,
-        SERVICE_SET_VALUE,
+        NumberService.SET_VALUE,
         {ATTR_ENTITY_ID: entity_id, NumberServiceArgument.VALUE: target},
         blocking=True,
     )

@@ -15,8 +15,6 @@ from daikin_onecta.models import (
 )
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.climate import (
-    ATTR_MAX_TEMP,
-    ATTR_MIN_TEMP,
     DEFAULT_MAX_TEMP,
     DEFAULT_MIN_TEMP,
     DOMAIN as CLIMATE_DOMAIN,
@@ -28,17 +26,12 @@ from homeassistant.components.climate import (
     PRESET_BOOST,
     PRESET_ECO,
     PRESET_NONE,
-    SERVICE_SET_FAN_MODE,
-    SERVICE_SET_HVAC_MODE,
-    SERVICE_SET_PRESET_MODE,
-    SERVICE_SET_SWING_HORIZONTAL_MODE,
-    SERVICE_SET_SWING_MODE,
-    SERVICE_SET_TEMPERATURE,
     SWING_OFF,
     SWING_ON,
     ClimateEntityCapabilityAttribute,
     ClimateEntityFeature,
     ClimateEntityStateAttribute,
+    ClimateService,
     ClimateServiceArgument,
     HVACMode,
 )
@@ -216,14 +209,14 @@ def _set_horizontal_swing_on(point: ManagementPoint) -> None:
     [
         pytest.param(
             _set_vertical_swing_on,
-            SERVICE_SET_SWING_MODE,
+            ClimateService.SET_SWING_MODE,
             "swing_mode",
             ClimateEntityStateAttribute.SWING_MODE,
             id="vertical-swing-write-failure",
         ),
         pytest.param(
             _set_horizontal_swing_on,
-            SERVICE_SET_SWING_HORIZONTAL_MODE,
+            ClimateService.SET_SWING_HORIZONTAL_MODE,
             "swing_horizontal_mode",
             ClimateEntityStateAttribute.SWING_HORIZONTAL_MODE,
             id="horizontal-swing-write-failure",
@@ -434,8 +427,12 @@ async def test_offset_only_climate_has_mode_controls_without_temperature_target(
     assert state is not None
     assert ClimateEntityStateAttribute.TARGET_TEMPERATURE not in state.attributes
     assert ClimateEntityCapabilityAttribute.TARGET_TEMP_STEP not in state.attributes
-    assert state.attributes[ATTR_MIN_TEMP] == DEFAULT_MIN_TEMP
-    assert state.attributes[ATTR_MAX_TEMP] == DEFAULT_MAX_TEMP
+    assert (
+        state.attributes[ClimateEntityCapabilityAttribute.MIN_TEMP] == DEFAULT_MIN_TEMP
+    )
+    assert (
+        state.attributes[ClimateEntityCapabilityAttribute.MAX_TEMP] == DEFAULT_MAX_TEMP
+    )
     assert ClimateEntityStateAttribute.CURRENT_TEMPERATURE in state.attributes
     assert entity.target_temperature is None
     assert entity.target_temperature_step is None
@@ -471,7 +468,7 @@ async def test_offset_only_climate_supports_hvac_mode_but_not_set_temperature(
     assert entity_id is not None
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.HEAT},
         blocking=True,
     )
@@ -482,7 +479,7 @@ async def test_offset_only_climate_supports_hvac_mode_but_not_set_temperature(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_TEMPERATURE,
+            ClimateService.SET_TEMPERATURE,
             {
                 ATTR_ENTITY_ID: entity_id,
                 ClimateServiceArgument.TEMPERATURE: 5,
@@ -706,7 +703,7 @@ async def test_climate_service_sets_fixed_fan_speed(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_FAN_MODE,
+        ClimateService.SET_FAN_MODE,
         {ATTR_ENTITY_ID: entity_id, "fan_mode": str(initial_speed + 1)},
         blocking=True,
     )
@@ -768,7 +765,7 @@ async def test_climate_homekit_fan_mode_aliases(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_FAN_MODE,
+        ClimateService.SET_FAN_MODE,
         {ATTR_ENTITY_ID: entity_id, "fan_mode": FAN_LOW},
         blocking=True,
     )
@@ -879,7 +876,7 @@ async def test_climate_service_reselects_read_only_fixed_fan_speed(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_FAN_MODE,
+        ClimateService.SET_FAN_MODE,
         {ATTR_ENTITY_ID: entity_id, "fan_mode": str(fixed_mode.value)},
         blocking=True,
     )
@@ -927,7 +924,7 @@ async def test_climate_service_sets_fixed_mode_on_replaced_model(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_FAN_MODE,
+        ClimateService.SET_FAN_MODE,
         {ATTR_ENTITY_ID: entity_id, "fan_mode": str(target_speed)},
         blocking=True,
     )
@@ -998,7 +995,7 @@ async def test_climate_service_toggles_presets(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        ClimateService.SET_PRESET_MODE,
         {ATTR_ENTITY_ID: entity_id, "preset_mode": preset_mode},
         blocking=True,
     )
@@ -1017,7 +1014,7 @@ async def test_climate_service_toggles_presets(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        ClimateService.SET_PRESET_MODE,
         {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_NONE},
         blocking=True,
     )
@@ -1097,7 +1094,7 @@ async def test_away_preset_publishes_default_holiday_dates(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        ClimateService.SET_PRESET_MODE,
         {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_AWAY},
         blocking=True,
     )
@@ -1536,7 +1533,7 @@ async def test_climate_service_clears_all_active_presets(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        ClimateService.SET_PRESET_MODE,
         {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_NONE},
         blocking=True,
     )
@@ -1589,7 +1586,7 @@ async def test_climate_keeps_requested_active_preset(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        ClimateService.SET_PRESET_MODE,
         {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_AWAY},
         blocking=True,
     )
@@ -1638,7 +1635,7 @@ async def test_climate_clears_other_presets_when_selecting_displayed_preset(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        ClimateService.SET_PRESET_MODE,
         {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_BOOST},
         blocking=True,
     )
@@ -1695,7 +1692,7 @@ async def test_climate_service_preset_failure_keeps_cached_state(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_PRESET_MODE,
+            ClimateService.SET_PRESET_MODE,
             {ATTR_ENTITY_ID: entity_id, "preset_mode": target_preset},
             blocking=True,
         )
@@ -1777,7 +1774,7 @@ async def test_climate_service_publishes_power_before_mode_failure(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_HVAC_MODE,
+            ClimateService.SET_HVAC_MODE,
             {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.HEAT},
             blocking=True,
         )
@@ -1832,7 +1829,7 @@ async def test_climate_service_updates_replaced_management_point(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.COOL},
         blocking=True,
     )
@@ -1888,7 +1885,7 @@ async def test_climate_service_uses_advertised_native_hvac_mode(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.HEAT},
         blocking=True,
     )
@@ -1932,7 +1929,7 @@ async def test_climate_service_sets_operation_mode_off_without_power_control(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.OFF},
         blocking=True,
     )
@@ -1949,7 +1946,7 @@ async def test_climate_service_sets_operation_mode_off_without_power_control(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.HEAT},
         blocking=True,
     )
@@ -1991,7 +1988,7 @@ async def test_climate_service_uses_operation_mode_when_power_is_read_only(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.OFF},
         blocking=True,
     )
@@ -2033,7 +2030,7 @@ async def test_climate_service_rejects_mode_change_while_read_only_power_is_off(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_HVAC_MODE,
+            ClimateService.SET_HVAC_MODE,
             {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.HEAT},
             blocking=True,
         )
@@ -2216,7 +2213,7 @@ async def test_climate_service_rejects_unknown_native_mode(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_HVAC_MODE,
+            ClimateService.SET_HVAC_MODE,
             {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.HEAT},
             blocking=True,
         )
@@ -2317,7 +2314,7 @@ async def test_climate_service_publishes_fixed_mode_before_speed_failure(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_FAN_MODE,
+            ClimateService.SET_FAN_MODE,
             {ATTR_ENTITY_ID: entity_id, "fan_mode": str(initial_speed + 1)},
             blocking=True,
         )
@@ -2353,7 +2350,7 @@ async def test_climate_service_publishes_fixed_mode_before_speed_failure(
     ),
     [
         (
-            SERVICE_SET_FAN_MODE,
+            ClimateService.SET_FAN_MODE,
             "fan_mode",
             "quiet",
             "/operationModes/heating/fanSpeed/currentMode",
@@ -2361,7 +2358,7 @@ async def test_climate_service_publishes_fixed_mode_before_speed_failure(
             "quiet",
         ),
         (
-            SERVICE_SET_SWING_MODE,
+            ClimateService.SET_SWING_MODE,
             "swing_mode",
             SWING_ON,
             "/operationModes/heating/fanDirection/vertical/currentMode",
@@ -2450,7 +2447,7 @@ async def test_climate_service_aborts_preset_replacement_after_failed_disable(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_PRESET_MODE,
+            ClimateService.SET_PRESET_MODE,
             {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_AWAY},
             blocking=True,
         )
@@ -2478,7 +2475,7 @@ async def test_climate_service_clears_hidden_holiday_when_selected_preset_is_cur
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_PRESET_MODE,
+        ClimateService.SET_PRESET_MODE,
         {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_BOOST},
         blocking=True,
     )
@@ -2612,7 +2609,7 @@ async def test_climate_rejects_disabling_read_only_active_preset(
     with pytest.raises(ServiceValidationError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_PRESET_MODE,
+            ClimateService.SET_PRESET_MODE,
             {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_NONE},
             blocking=True,
         )
@@ -2674,7 +2671,7 @@ async def test_climate_service_publishes_preset_disable_before_replacement_failu
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_PRESET_MODE,
+            ClimateService.SET_PRESET_MODE,
             {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_AWAY},
             blocking=True,
         )
@@ -2709,7 +2706,7 @@ async def test_climate_service_updates_entity_state(
     ) = await _async_setup_climate_service_fixture(hass, config_entry, entity_registry)
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_TEMPERATURE,
+        ClimateService.SET_TEMPERATURE,
         {ATTR_ENTITY_ID: entity_id, ClimateServiceArgument.TEMPERATURE: 22},
         blocking=True,
     )
@@ -2749,7 +2746,7 @@ async def test_climate_service_failure_preserves_entity_state(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_TEMPERATURE,
+            ClimateService.SET_TEMPERATURE,
             {ATTR_ENTITY_ID: entity_id, ClimateServiceArgument.TEMPERATURE: 22},
             blocking=True,
         )
@@ -2793,7 +2790,7 @@ async def test_climate_service_rejected_token_preserves_entity_state(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_TEMPERATURE,
+            ClimateService.SET_TEMPERATURE,
             {ATTR_ENTITY_ID: entity_id, ClimateServiceArgument.TEMPERATURE: 22},
             blocking=True,
         )
@@ -2831,7 +2828,7 @@ async def test_climate_service_oauth_connection_error_is_translated(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_TEMPERATURE,
+            ClimateService.SET_TEMPERATURE,
             {ATTR_ENTITY_ID: entity_id, ClimateServiceArgument.TEMPERATURE: 22},
             blocking=True,
         )
@@ -2854,7 +2851,7 @@ async def test_climate_service_oauth_connection_error_is_translated(
         (SERVICE_TURN_ON, {}, "off", HVACMode.OFF, "on", "turn_on_failed"),
         (SERVICE_TURN_OFF, {}, "on", HVACMode.HEAT, "off", "turn_off_failed"),
         (
-            SERVICE_SET_HVAC_MODE,
+            ClimateService.SET_HVAC_MODE,
             {"hvac_mode": HVACMode.OFF},
             "on",
             HVACMode.HEAT,
@@ -2918,7 +2915,7 @@ async def test_climate_service_preserves_power_state_when_command_fails(
     [
         (SERVICE_TURN_ON, {}, "on"),
         (SERVICE_TURN_OFF, {}, "off"),
-        (SERVICE_SET_HVAC_MODE, {"hvac_mode": HVACMode.HEAT}, "on"),
+        (ClimateService.SET_HVAC_MODE, {"hvac_mode": HVACMode.HEAT}, "on"),
     ],
 )
 async def test_climate_service_skips_matching_power_command(
@@ -2983,7 +2980,7 @@ async def test_climate_service_keeps_matching_native_hvac_mode(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {ATTR_ENTITY_ID: entity_id, "hvac_mode": hvac_mode},
         blocking=True,
     )
@@ -3018,7 +3015,7 @@ async def test_climate_service_preserves_native_heating_mode_when_turning_on(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {ATTR_ENTITY_ID: entity_id, "hvac_mode": HVACMode.HEAT},
         blocking=True,
     )
@@ -3064,7 +3061,7 @@ async def test_climate_service_does_not_enable_boost_when_turn_on_fails(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_PRESET_MODE,
+            ClimateService.SET_PRESET_MODE,
             {ATTR_ENTITY_ID: entity_id, "preset_mode": PRESET_BOOST},
             blocking=True,
         )
@@ -3198,21 +3195,21 @@ async def test_native_temperature_unit(
     [
         pytest.param(
             _make_vertical_swing_read_only,
-            SERVICE_SET_SWING_MODE,
+            ClimateService.SET_SWING_MODE,
             {"swing_mode": SWING_OFF},
             "swing_control_unavailable",
             id="vertical-swing-read-only",
         ),
         pytest.param(
             _make_horizontal_swing_read_only,
-            SERVICE_SET_SWING_HORIZONTAL_MODE,
+            ClimateService.SET_SWING_HORIZONTAL_MODE,
             {"swing_horizontal_mode": SWING_OFF},
             "swing_control_unavailable",
             id="horizontal-swing-read-only",
         ),
         pytest.param(
             _make_powerful_mode_read_only,
-            SERVICE_SET_PRESET_MODE,
+            ClimateService.SET_PRESET_MODE,
             {"preset_mode": PRESET_BOOST},
             "preset_mode_unavailable",
             id="boost-read-only",
@@ -3318,21 +3315,21 @@ async def test_climate_platform_services_and_management_points(
             blocking=True,
         )
 
-    await call_service(SERVICE_SET_TEMPERATURE, temperature=21)
-    await call_service(SERVICE_SET_HVAC_MODE, hvac_mode=HVACMode.COOL)
-    await call_service(SERVICE_SET_HVAC_MODE, hvac_mode=HVACMode.COOL)
-    await call_service(SERVICE_SET_TEMPERATURE, temperature=21)
-    await call_service(SERVICE_SET_FAN_MODE, fan_mode="quiet")
-    await call_service(SERVICE_SET_SWING_MODE, swing_mode=SWING_ON)
-    await call_service(SERVICE_SET_SWING_MODE, swing_mode=SWING_ON)
+    await call_service(ClimateService.SET_TEMPERATURE, temperature=21)
+    await call_service(ClimateService.SET_HVAC_MODE, hvac_mode=HVACMode.COOL)
+    await call_service(ClimateService.SET_HVAC_MODE, hvac_mode=HVACMode.COOL)
+    await call_service(ClimateService.SET_TEMPERATURE, temperature=21)
+    await call_service(ClimateService.SET_FAN_MODE, fan_mode="quiet")
+    await call_service(ClimateService.SET_SWING_MODE, swing_mode=SWING_ON)
+    await call_service(ClimateService.SET_SWING_MODE, swing_mode=SWING_ON)
     await call_service(
-        SERVICE_SET_SWING_HORIZONTAL_MODE, swing_horizontal_mode=SWING_ON
+        ClimateService.SET_SWING_HORIZONTAL_MODE, swing_horizontal_mode=SWING_ON
     )
     await call_service(
-        SERVICE_SET_SWING_HORIZONTAL_MODE, swing_horizontal_mode=SWING_ON
+        ClimateService.SET_SWING_HORIZONTAL_MODE, swing_horizontal_mode=SWING_ON
     )
-    await call_service(SERVICE_SET_PRESET_MODE, preset_mode=PRESET_ECO)
-    await call_service(SERVICE_SET_PRESET_MODE, preset_mode=PRESET_ECO)
+    await call_service(ClimateService.SET_PRESET_MODE, preset_mode=PRESET_ECO)
+    await call_service(ClimateService.SET_PRESET_MODE, preset_mode=PRESET_ECO)
     await call_service(SERVICE_TURN_OFF)
     await call_service(SERVICE_TURN_OFF)
 
@@ -3423,38 +3420,38 @@ async def test_climate_platform_services_and_management_points(
     assert current_state is not None
     with pytest.raises(ServiceValidationError) as err:
         await call_service(
-            SERVICE_SET_TEMPERATURE,
+            ClimateService.SET_TEMPERATURE,
             temperature=current_state.attributes[
                 ClimateEntityStateAttribute.TARGET_TEMPERATURE
             ],
         )
     assert err.value.translation_key == "climate_temperature_unavailable"
     with pytest.raises(ServiceValidationError) as err:
-        await call_service(SERVICE_SET_TEMPERATURE, temperature=22)
+        await call_service(ClimateService.SET_TEMPERATURE, temperature=22)
     assert err.value.translation_key == "climate_temperature_unavailable"
 
     with pytest.raises(ServiceValidationError):
         await call_service(
-            SERVICE_SET_TEMPERATURE,
+            ClimateService.SET_TEMPERATURE,
             hvac_mode=HVACMode.HEAT_COOL,
             temperature=22,
         )
 
     with pytest.raises(ServiceValidationError):
-        await call_service(SERVICE_SET_SWING_MODE, swing_mode="unsupported")
+        await call_service(ClimateService.SET_SWING_MODE, swing_mode="unsupported")
 
     climate_controls["living_room"].operation_mode.settable = False
     with pytest.raises(ServiceValidationError) as err:
-        await call_service(SERVICE_SET_HVAC_MODE, hvac_mode=HVACMode.HEAT)
+        await call_service(ClimateService.SET_HVAC_MODE, hvac_mode=HVACMode.HEAT)
     assert err.value.translation_key == "climate_hvac_mode_unavailable"
 
     climate_controls["living_room"].operation_mode = None
     with pytest.raises(ServiceValidationError) as err:
-        await call_service(SERVICE_SET_TEMPERATURE, temperature=22)
+        await call_service(ClimateService.SET_TEMPERATURE, temperature=22)
     assert err.value.translation_key == "climate_operation_mode_unavailable"
 
     with pytest.raises(ServiceValidationError):
-        await call_service(SERVICE_SET_HVAC_MODE, hvac_mode=HVACMode.HEAT)
+        await call_service(ClimateService.SET_HVAC_MODE, hvac_mode=HVACMode.HEAT)
 
     mock_onecta_client.patch_characteristic.assert_not_awaited()
 
@@ -3469,7 +3466,7 @@ async def test_climate_platform_services_and_management_points(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_TEMPERATURE,
+            ClimateService.SET_TEMPERATURE,
             {ATTR_ENTITY_ID: bedroom_entity_id, "temperature": 22},
             blocking=True,
         )
@@ -3484,7 +3481,7 @@ async def test_climate_platform_services_and_management_points(
         "test connection failure", method="PATCH", path="/test"
     )
     with pytest.raises(HomeAssistantError) as err:
-        await call_service(SERVICE_SET_TEMPERATURE, temperature=22)
+        await call_service(ClimateService.SET_TEMPERATURE, temperature=22)
     assert err.value.translation_key == "set_temperature_failed"
     assert err.value.translation_placeholders == {"device": "Renamed living room"}
 
@@ -3550,13 +3547,13 @@ async def test_climate_temperature_rounds_to_native_step(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_TEMPERATURE,
+        ClimateService.SET_TEMPERATURE,
         {ATTR_ENTITY_ID: entity_id, "temperature": service_temperature},
         blocking=True,
     )
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_TEMPERATURE,
+        ClimateService.SET_TEMPERATURE,
         {ATTR_ENTITY_ID: entity_id, "temperature": service_temperature},
         blocking=True,
     )
@@ -3605,7 +3602,7 @@ async def test_climate_temperature_rounding_is_anchored_to_minimum(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_TEMPERATURE,
+        ClimateService.SET_TEMPERATURE,
         {ATTR_ENTITY_ID: entity_id, "temperature": 18},
         blocking=True,
     )
@@ -3645,7 +3642,7 @@ async def test_climate_set_temperature_with_off_writes_target_before_power_off(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_TEMPERATURE,
+        ClimateService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: entity_id,
             ClimateServiceArgument.HVAC_MODE: HVACMode.OFF,
@@ -3691,7 +3688,7 @@ async def test_climate_negative_half_step_rounds_away_from_zero(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_TEMPERATURE,
+        ClimateService.SET_TEMPERATURE,
         {ATTR_ENTITY_ID: entity_id, "temperature": -2.5},
         blocking=True,
     )
@@ -3900,7 +3897,7 @@ def _horizontal_fixed_swing_axis(direction: FanDirection) -> FanDirectionAxis:
         pytest.param(
             _vertical_fixed_swing_axis,
             "vertical",
-            SERVICE_SET_SWING_MODE,
+            ClimateService.SET_SWING_MODE,
             "swing_mode",
             ClimateEntityStateAttribute.SWING_MODE,
             ClimateEntityCapabilityAttribute.SWING_MODES,
@@ -3912,7 +3909,7 @@ def _horizontal_fixed_swing_axis(direction: FanDirection) -> FanDirectionAxis:
         pytest.param(
             _horizontal_fixed_swing_axis,
             "horizontal",
-            SERVICE_SET_SWING_HORIZONTAL_MODE,
+            ClimateService.SET_SWING_HORIZONTAL_MODE,
             "swing_horizontal_mode",
             ClimateEntityStateAttribute.SWING_HORIZONTAL_MODE,
             ClimateEntityCapabilityAttribute.SWING_HORIZONTAL_MODES,
@@ -4045,7 +4042,7 @@ async def test_climate_service_publishes_fixed_mode_when_position_write_fails(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_SWING_MODE,
+            ClimateService.SET_SWING_MODE,
             {ATTR_ENTITY_ID: entity_id, "swing_mode": "3"},
             blocking=True,
         )
@@ -4080,28 +4077,28 @@ async def test_climate_service_publishes_fixed_mode_when_position_write_fails(
     [
         (
             _remove_fan_control,
-            SERVICE_SET_FAN_MODE,
+            ClimateService.SET_FAN_MODE,
             {"fan_mode": "auto"},
             ClimateEntityFeature.FAN_MODE,
             "fan_control_unavailable",
         ),
         (
             _set_fan_speed_read_only,
-            SERVICE_SET_FAN_MODE,
+            ClimateService.SET_FAN_MODE,
             {ClimateServiceArgument.FAN_MODE: "auto"},
             ClimateEntityFeature.FAN_MODE,
             "fan_mode_unavailable",
         ),
         (
             _set_vertical_swing_read_only,
-            SERVICE_SET_SWING_MODE,
+            ClimateService.SET_SWING_MODE,
             {ClimateServiceArgument.SWING_MODE: SWING_ON},
             ClimateEntityFeature.SWING_MODE,
             "swing_control_unavailable",
         ),
         (
             _set_horizontal_swing_read_only,
-            SERVICE_SET_SWING_HORIZONTAL_MODE,
+            ClimateService.SET_SWING_HORIZONTAL_MODE,
             {ClimateServiceArgument.SWING_HORIZONTAL_MODE: SWING_ON},
             ClimateEntityFeature.SWING_HORIZONTAL_MODE,
             "swing_control_unavailable",
@@ -4168,7 +4165,7 @@ async def test_fan_mode_changes_with_hvac_mode(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {
             "entity_id": entity_id,
             ClimateServiceArgument.HVAC_MODE: HVACMode.COOL,
@@ -4182,7 +4179,7 @@ async def test_fan_mode_changes_with_hvac_mode(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        SERVICE_SET_HVAC_MODE,
+        ClimateService.SET_HVAC_MODE,
         {
             "entity_id": entity_id,
             ClimateServiceArgument.HVAC_MODE: HVACMode.DRY,
@@ -4369,7 +4366,7 @@ async def test_climate_service_translates_failed_fan_writes(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             CLIMATE_DOMAIN,
-            SERVICE_SET_FAN_MODE,
+            ClimateService.SET_FAN_MODE,
             {ATTR_ENTITY_ID: entity_id, "fan_mode": requested_mode},
             blocking=True,
         )
