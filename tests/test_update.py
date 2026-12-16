@@ -12,14 +12,14 @@ from daikin_onecta.models import Characteristic, GatewayDevice
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.climate import (
     DOMAIN as CLIMATE_DOMAIN,
-    SERVICE_SET_TEMPERATURE as CLIMATE_SERVICE_SET_TEMPERATURE,
+    ClimateService,
     ClimateServiceArgument,
 )
 from homeassistant.components.update import (
     DOMAIN as UPDATE_DOMAIN,
-    SERVICE_INSTALL,
     UpdateEntityFeature,
     UpdateEntityStateAttribute,
+    UpdateService,
 )
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
@@ -72,7 +72,7 @@ async def test_firmware_install_executes_command(
 
     await hass.services.async_call(
         UPDATE_DOMAIN,
-        SERVICE_INSTALL,
+        UpdateService.INSTALL,
         {ATTR_ENTITY_ID: LIVING_ROOM_FIRMWARE_UPDATE_ENTITY_ID},
         blocking=True,
     )
@@ -93,7 +93,7 @@ async def test_firmware_install_executes_command(
 
     await hass.services.async_call(
         CLIMATE_DOMAIN,
-        CLIMATE_SERVICE_SET_TEMPERATURE,
+        ClimateService.SET_TEMPERATURE,
         {
             ATTR_ENTITY_ID: "climate.living_room_room_temperature",
             ClimateServiceArgument.TEMPERATURE: 25,
@@ -181,7 +181,7 @@ async def test_firmware_pending_install_survives_missing_installed_version(
 
     await hass.services.async_call(
         UPDATE_DOMAIN,
-        SERVICE_INSTALL,
+        UpdateService.INSTALL,
         {ATTR_ENTITY_ID: entity_id},
         blocking=True,
     )
@@ -244,7 +244,7 @@ async def test_firmware_pending_install_with_unknown_baseline(
 
     await hass.services.async_call(
         UPDATE_DOMAIN,
-        SERVICE_INSTALL,
+        UpdateService.INSTALL,
         {ATTR_ENTITY_ID: entity_id},
         blocking=True,
     )
@@ -350,7 +350,7 @@ async def test_firmware_install_records_pending_state_before_waiting_poll(
         install_task = hass.async_create_task(
             hass.services.async_call(
                 UPDATE_DOMAIN,
-                SERVICE_INSTALL,
+                UpdateService.INSTALL,
                 {ATTR_ENTITY_ID: entity_id},
                 blocking=True,
             )
@@ -434,7 +434,7 @@ async def test_firmware_pending_install_survives_failed_refresh(
 
     await hass.services.async_call(
         UPDATE_DOMAIN,
-        SERVICE_INSTALL,
+        UpdateService.INSTALL,
         {ATTR_ENTITY_ID: entity_id},
         blocking=True,
     )
@@ -481,7 +481,7 @@ async def test_firmware_pending_install_keeps_baseline_when_version_is_missing(
     coordinator.async_execute_command = AsyncMock(side_effect=poll_during_install)
     await hass.services.async_call(
         UPDATE_DOMAIN,
-        SERVICE_INSTALL,
+        UpdateService.INSTALL,
         {ATTR_ENTITY_ID: LIVING_ROOM_FIRMWARE_UPDATE_ENTITY_ID},
         blocking=True,
     )
@@ -515,7 +515,7 @@ async def test_firmware_install_schedules_refresh_after_cooldown(
 
     await hass.services.async_call(
         UPDATE_DOMAIN,
-        SERVICE_INSTALL,
+        UpdateService.INSTALL,
         {ATTR_ENTITY_ID: LIVING_ROOM_FIRMWARE_UPDATE_ENTITY_ID},
         blocking=True,
     )
@@ -538,7 +538,7 @@ async def test_failed_firmware_install_clears_pending_state(
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             UPDATE_DOMAIN,
-            SERVICE_INSTALL,
+            UpdateService.INSTALL,
             {ATTR_ENTITY_ID: entity_id},
             blocking=True,
         )
@@ -585,7 +585,7 @@ async def test_failed_firmware_install_preserves_reported_progress(
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             UPDATE_DOMAIN,
-            SERVICE_INSTALL,
+            UpdateService.INSTALL,
             {ATTR_ENTITY_ID: LIVING_ROOM_FIRMWARE_UPDATE_ENTITY_ID},
             blocking=True,
         )
@@ -640,7 +640,7 @@ async def test_firmware_install_rejects_unavailable_firmware(
     with pytest.raises(expected_error) as err:
         await hass.services.async_call(
             UPDATE_DOMAIN,
-            SERVICE_INSTALL,
+            UpdateService.INSTALL,
             {ATTR_ENTITY_ID: LIVING_ROOM_FIRMWARE_UPDATE_ENTITY_ID},
             blocking=True,
         )
@@ -672,7 +672,7 @@ async def test_firmware_install_not_advertised_without_offer(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             UPDATE_DOMAIN,
-            SERVICE_INSTALL,
+            UpdateService.INSTALL,
             {ATTR_ENTITY_ID: LIVING_ROOM_FIRMWARE_UPDATE_ENTITY_ID},
             blocking=True,
         )
@@ -694,7 +694,7 @@ async def test_firmware_state_clears_when_firmware_disappears(
     entity_id = LIVING_ROOM_FIRMWARE_UPDATE_ENTITY_ID
     await hass.services.async_call(
         UPDATE_DOMAIN,
-        SERVICE_INSTALL,
+        UpdateService.INSTALL,
         {ATTR_ENTITY_ID: entity_id},
         blocking=True,
     )

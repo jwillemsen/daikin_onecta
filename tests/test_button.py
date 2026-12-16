@@ -7,7 +7,7 @@ from daikin_onecta.exceptions import OnectaConnectionError, OnectaRateLimitError
 from daikin_onecta.models import GatewayDevice
 from daikin_onecta.rate_limit import RateLimit
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, SERVICE_PRESS
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN, ButtonService
 from homeassistant.components.climate import DOMAIN as CLIMATE_DOMAIN
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
@@ -36,7 +36,7 @@ async def test_refresh_button_requests_coordinator_refresh(
 
     await hass.services.async_call(
         BUTTON_DOMAIN,
-        SERVICE_PRESS,
+        ButtonService.PRESS,
         {ATTR_ENTITY_ID: ACCOUNT_REFRESH_BUTTON_ENTITY_ID},
         blocking=True,
     )
@@ -71,7 +71,7 @@ async def test_refresh_button_reuses_in_flight_poll(
     button_task = hass.async_create_task(
         hass.services.async_call(
             BUTTON_DOMAIN,
-            SERVICE_PRESS,
+            ButtonService.PRESS,
             {ATTR_ENTITY_ID: ACCOUNT_REFRESH_BUTTON_ENTITY_ID},
             blocking=True,
         )
@@ -98,7 +98,7 @@ async def test_refresh_button_reports_failed_refresh(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             BUTTON_DOMAIN,
-            SERVICE_PRESS,
+            ButtonService.PRESS,
             {ATTR_ENTITY_ID: ACCOUNT_REFRESH_BUTTON_ENTITY_ID},
             blocking=True,
         )
@@ -132,7 +132,7 @@ async def test_refresh_button_respects_polling_backoff(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             BUTTON_DOMAIN,
-            SERVICE_PRESS,
+            ButtonService.PRESS,
             {ATTR_ENTITY_ID: ACCOUNT_REFRESH_BUTTON_ENTITY_ID},
             blocking=True,
         )
@@ -158,7 +158,7 @@ async def test_refresh_button_reports_rate_limited_refresh(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             BUTTON_DOMAIN,
-            SERVICE_PRESS,
+            ButtonService.PRESS,
             {ATTR_ENTITY_ID: ACCOUNT_REFRESH_BUTTON_ENTITY_ID},
             blocking=True,
         )
@@ -197,7 +197,7 @@ async def test_refresh_button_reports_post_write_cooldown(
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call(
             BUTTON_DOMAIN,
-            SERVICE_PRESS,
+            ButtonService.PRESS,
             {ATTR_ENTITY_ID: ACCOUNT_REFRESH_BUTTON_ENTITY_ID},
             blocking=True,
         )
@@ -232,7 +232,7 @@ async def test_refresh_button_recovers_after_failed_poll(
     mock_onecta_client.get_gateway_devices.return_value = _load_gateway_devices("dry")
     await hass.services.async_call(
         BUTTON_DOMAIN,
-        SERVICE_PRESS,
+        ButtonService.PRESS,
         {ATTR_ENTITY_ID: ACCOUNT_REFRESH_BUTTON_ENTITY_ID},
         blocking=True,
     )

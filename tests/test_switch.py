@@ -1,11 +1,7 @@
 """Tests for Daikin Onecta switch entities."""
 
 from daikin_onecta.models import Characteristic, ManagementPoint
-from homeassistant.components.switch import (
-    DOMAIN as SWITCH_DOMAIN,
-    SERVICE_TURN_OFF as SWITCH_SERVICE_TURN_OFF,
-    SERVICE_TURN_ON as SWITCH_SERVICE_TURN_ON,
-)
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN, SwitchService
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
@@ -39,7 +35,7 @@ async def test_switch_service_updates_cached_state(
 
     await hass.services.async_call(
         SWITCH_DOMAIN,
-        SWITCH_SERVICE_TURN_OFF,
+        SwitchService.TURN_OFF,
         {ATTR_ENTITY_ID: TEST_LIVING_ROOM_STREAMER_MODE_ENTITY_ID},
         blocking=True,
     )
@@ -50,7 +46,7 @@ async def test_switch_service_updates_cached_state(
 
     await hass.services.async_call(
         SWITCH_DOMAIN,
-        SWITCH_SERVICE_TURN_ON,
+        SwitchService.TURN_ON,
         {ATTR_ENTITY_ID: state.entity_id},
         blocking=True,
     )
@@ -127,7 +123,7 @@ async def test_settable_climate_power_without_setpoint_is_exposed_as_switch(
 
     await hass.services.async_call(
         SWITCH_DOMAIN,
-        SWITCH_SERVICE_TURN_OFF,
+        SwitchService.TURN_OFF,
         {ATTR_ENTITY_ID: entity_id},
         blocking=True,
     )
@@ -142,7 +138,7 @@ async def test_settable_climate_power_without_setpoint_is_exposed_as_switch(
     )
 
 
-@pytest.mark.parametrize("service", [SWITCH_SERVICE_TURN_ON, SWITCH_SERVICE_TURN_OFF])
+@pytest.mark.parametrize("service", [SwitchService.TURN_ON, SwitchService.TURN_OFF])
 async def test_switch_rejects_unknown_state(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
