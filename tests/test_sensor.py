@@ -414,6 +414,48 @@ async def test_boolean_value_is_not_exposed_as_numeric_sensor(
     assert state is not None and state.state == "unknown"
 
 
+@pytest.mark.parametrize(
+    ("point_type", "unit", "entity_id", "expected_code"),
+    [
+        pytest.param(
+            "climateControl",
+            "",
+            "sensor.test_office_error_code",
+            "U0-00",
+            id="empty-unit",
+        ),
+        pytest.param(
+            "outdoorUnit",
+            "None",
+            "sensor.test_office_outdoor_unit_error_code",
+            "00-",
+            id="unit-string",
+        ),
+    ],
+)
+async def test_error_code_ignores_unit(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    point_type: str,
+    unit: str,
+    entity_id: str,
+    expected_code: str,
+) -> None:
+    """Expose the original diagnostic code even when Daikin supplies a unit."""
+    devices = _load_gateway_devices("climate_fixedfanmode")
+    point = devices[0].management_points_by_type(point_type)[0]
+    assert point.error_code is not None
+    point.error_code.unit = unit
+    await _async_setup_fixture(
+        hass, config_entry, "climate_fixedfanmode", gateway_devices=devices
+    )
+
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == expected_code
+    assert "unit_of_measurement" not in state.attributes
+
+
 async def test_empty_error_code_is_unknown(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

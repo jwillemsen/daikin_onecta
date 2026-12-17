@@ -82,7 +82,7 @@ _ENERGY_AGGREGATE_PERIOD_ORDER = {
 
 def _native_unit(unit: str | None, description: SensorEntityDescription) -> str | None:
     """Return the Daikin unit or the entity-description default."""
-    if unit is None:
+    if unit is None or description.key == "errorCode":
         return description.native_unit_of_measurement
     try:
         if description.device_class == SensorDeviceClass.ENERGY:
