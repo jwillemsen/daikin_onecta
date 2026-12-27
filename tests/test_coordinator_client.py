@@ -52,6 +52,60 @@ async def test_scheduled_poll_marks_connection_error_unsuccessful(
     assert not coordinator.last_update_success
 
 
+@pytest.mark.parametrize(
+    ("quota", "first_delay"),
+    [
+        pytest.param(RateLimit(day_remaining=156, minute_remaining=19), 60, id="early"),
+        pytest.param(RateLimit(day_remaining=1), 600, id="last-daily-call"),
+        pytest.param(
+            RateLimit(day_remaining=156, minute_remaining=0), 600, id="minute-exhausted"
+        ),
+        pytest.param(RateLimit(), 600, id="unknown-budget"),
+    ],
+)
+async def test_connection_retry_schedule(
+    config_entry: MockConfigEntry,
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    mock_onecta_client: MockOnectaClient,
+    quota: RateLimit,
+    first_delay: int,
+) -> None:
+    """Retry once when quota allows, then recover on the regular schedule."""
+    hass.config_entries.async_update_entry(
+        config_entry, options={"high_scan_interval": 10, "low_scan_interval": 10}
+    )
+    await _async_setup_fixture(hass, config_entry, "minimal_data")
+    coordinator = config_entry.runtime_data
+    coordinator.client.rate_limit = quota
+    failure = OnectaConnectionError(
+        "network unavailable", method="GET", path="/v1/gateway-devices"
+    )
+    mock_onecta_client.get_gateway_devices.side_effect = [failure, failure, []]
+    await _async_fire_coordinator_update(hass, coordinator, freezer)
+    assert not coordinator.last_update_success
+    assert mock_onecta_client.get_gateway_devices.await_count == 1
+
+    freezer.tick(timedelta(seconds=first_delay - 2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert mock_onecta_client.get_gateway_devices.await_count == 1
+    freezer.tick(timedelta(seconds=3))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert mock_onecta_client.get_gateway_devices.await_count == 2
+
+    freezer.tick(timedelta(minutes=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert mock_onecta_client.get_gateway_devices.await_count == 2
+    freezer.tick(timedelta(minutes=8, seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert mock_onecta_client.get_gateway_devices.await_count == 3
+    assert coordinator.last_update_success
+
+
 async def test_access_token(coordinator: OnectaDataUpdateCoordinator) -> None:
     """Return the OAuth access token after ensuring it is valid."""
     assert await coordinator.async_get_access_token() == FAKE_ACCESS_TOKEN
