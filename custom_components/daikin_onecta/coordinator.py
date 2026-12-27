@@ -66,6 +66,8 @@ from .utils import management_point_unique_id
 
 _LOGGER = logging.getLogger(__name__)
 
+_CONNECTION_RETRY_INTERVAL = timedelta(minutes=1)
+
 # The defaults keep scheduled polling within about 55% of Daikin's 200 calls a
 # day. Intervals the user configures are used as they are.
 _HIGH_SCAN_INTERVAL = timedelta(minutes=10)
@@ -668,7 +670,7 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
         else:
             # Restore the normal polling interval before fetching. If the
             # request fails, retries must not remain at the cooldown cadence.
-            self.update_interval = self._determine_update_interval()
+            self.update_interval = poll_interval = self._determine_update_interval()
             try:
                 cloud_devices = await self._async_get_cloud_devices()
             except OAuth2TokenRequestReauthError as err:
@@ -698,7 +700,23 @@ class OnectaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, DaikinOnectaDe
                     retry_after=err.retry_after,
                 ) from err
             except OnectaConnectionError as err:
+                quota = self._client.rate_limit
+                # Only bring forward the first retry after a successful poll.
+                # Reserve the last known daily call for normal use.
+                retry_early = (
+                    previous_devices is not None
+                    and self.last_update_success
+                    and poll_interval > _CONNECTION_RETRY_INTERVAL
+                    and quota.day_remaining is not None
+                    and quota.day_remaining > 1
+                    and quota.minute_remaining != 0
+                )
                 raise UpdateFailedUnreachable(
+                    retry_after=(
+                        _CONNECTION_RETRY_INTERVAL.total_seconds()
+                        if retry_early
+                        else None
+                    ),
                     translation_domain=DOMAIN,
                     translation_key="connection_failed",
                 ) from err

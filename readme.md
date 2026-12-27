@@ -131,7 +131,10 @@ intentional changes after upgrading:
 - Polling intervals can be changed in the integration options. The defaults
   keep scheduled polling within about 55% of the daily API-call quota, leaving
   the rest for commands. Configured intervals are used as they are, so shorter
-  ones can use up the quota.
+  ones can use up the quota. After a successful poll, the first connection
+  failure brings the next poll forward to one minute if the normal interval is
+  longer and the reported quota allows it. A second failure resumes the normal
+  interval. Daikin’s Retry-After takes precedence when rate limited.
 - Version 5's rate-limit repair issues are no longer created. Current quota,
   remaining calls, Retry-After, and reset information remain available through
   System Health. The account device also has disabled-by-default diagnostic
