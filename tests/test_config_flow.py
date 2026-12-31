@@ -37,6 +37,7 @@ from custom_components.daikin_onecta.const import (
 )
 
 from .conftest import FAKE_ACCESS_TOKEN
+from .platform_helpers import _async_setup_fixture
 
 TEST_CLIENT_ID = "test-client-id"
 TEST_CLIENT_SECRET = "test-client-secret"
@@ -214,6 +215,7 @@ async def test_options_flow_preserves_configurable_polling(
         },
     )
 
+    await _async_setup_fixture(hass, config_entry, "dry")
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
 
     assert result["type"] is FlowResultType.FORM
